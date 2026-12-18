@@ -1,0 +1,11 @@
+{
+  "retopo04": {
+    "rest.blend": "1a64071e4ceacc1134a1f18848443ac8ccf332b309cc4a85b2fd5eed0464947c",
+    "seat.blend": "bdb39a44c52680aecef942091712843a615631cfc736c7610a1ebc3a4c4c0ff3",
+    "flex.blend": "8d96ca71ec6d6f6235ab230765e0d4a00d23b3047bdec7722f97aaaa55efb13b"
+  },
+  "rig05": {
+    "queen.blend": "fad46dd2296a2a5756beeb1cd4923fb5453294bc92866acbc1cf9d288e0a19d4",
+    "queen.glb": "5e8ef867ed7b061747f4bfa7c9cda1975bbd09b22b67b1c326993256b86c34e4"
+  }
+}
