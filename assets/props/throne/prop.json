@@ -1,0 +1,13 @@
+{
+  "family": "rigid",
+  "sourceObject": "queen_throne",
+  "name": "ThroneMesh",
+  "root": "ThroneRoot",
+  "label": "Ngai",
+  "boundary": 0,
+  "socketSource": "Rig 05, ThroneRoot local, Blender Z-up",
+  "socketsMm": {
+    "Grip_L": [8.25296, 19.46842, 47.07257],
+    "Grip_R": [-8.65535, 19.50021, 47.39548]
+  }
+}

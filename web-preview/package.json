@@ -1,0 +1,23 @@
+{
+  "name": "chessmen-preview",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "dev": "npm run validate && vite --host 127.0.0.1",
+    "build": "npm run validate && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "smoke": "node tests/browser.mjs",
+    "test": "node --test tests/contract.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.65.2",
+    "vite": "7.3.8"
+  }
+}

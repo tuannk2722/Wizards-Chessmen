@@ -5,6 +5,7 @@
 /assets/masters/
 /assets/game-ready/
 /assets/characters/*/textures/
+/assets/props/*/textures/
 /validation/
 /artifacts/
 /web-preview/public/preview/
@@ -16,3 +17,4 @@ node_modules/
 __pycache__/
 .env*
 *.log
+/web-preview/.draft/

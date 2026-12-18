@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wizard’s Chessmen · Xưởng mô hình</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <svg width="34" height="36" viewBox="0 0 34 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M3 10l8 7 6-12 6 12 8-7-5 15H8zM8 29h18M11 33h12M17 16l-2 4 2 2 2-2z"/>
+      <circle cx="3" cy="8" r="1.5"/><circle cx="17" cy="3" r="1.5"/><circle cx="31" cy="8" r="1.5"/>
+    </svg>
+    Wizard’s Chessmen <span>Xưởng mô hình</span>
+  </header>
+  <main>
+    <section aria-label="Mô hình 3D">
+      <div id="stage"></div>
+      <div id="views" aria-label="Góc nhìn">
+        <button data-view="hero" aria-pressed="true">Góc ¾</button>
+        <button data-view="front">Trước</button><button data-view="left">Trái</button>
+        <button data-view="right">Phải</button><button data-view="back">Sau</button>
+        <button data-view="top">Trên</button>
+      </div>
+      <div id="notice" role="status">Đang tải mô hình…</div>
+      <footer>Kéo để xoay <i>◇</i> Cuộn để thu phóng <i>◇</i> Kéo chuột phải để dịch</footer>
+    </section>
+    <aside>
+      <div class="eyebrow">Bản thử tĩnh</div>
+      <h1 id="title">…</h1>
+      <select id="character" aria-label="Quân cờ" hidden></select>
+      <div id="poses" aria-label="Tư thế"></div>
+      <h2>Lớp hiển thị</h2>
+      <div id="layers"></div>
+      <h2>Bề mặt</h2>
+      <label><input type="checkbox" id="detail" checked> Nét chạm</label>
+      <label><input type="checkbox" id="wire"> Lưới tam giác</label>
+      <dl>
+        <dt>Chiều cao</dt><dd id="height">—</dd>
+        <dt>Tam giác</dt><dd id="triangles">—</dd>
+      </dl>
+      <button id="reset">Đặt lại góc nhìn</button>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

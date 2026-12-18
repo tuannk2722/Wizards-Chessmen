@@ -1,0 +1,32 @@
+{
+  "queen": {
+    "humanoid": ["queen_body.figure"],
+    "clothing": ["queen_body.fabric", "queen_body.sleeveL", "queen_body.sleeveR"],
+    "rigid": ["queen_throne"]
+  },
+  "king": {
+    "humanoid": ["king_body.figure"],
+    "clothing": ["king_body.fabric", "king_body.sleeveL", "king_body.sleeveR", "king_cloak"],
+    "rigid": ["king_sword", "king_scabbard", "king_throne"]
+  },
+  "bishop": {
+    "humanoid": ["bishop_body.figure"],
+    "clothing": ["bishop_body.fabric", "bishop_body.sleeveL", "bishop_body.sleeveR", "bishop_cope"],
+    "rigid": ["bishop_book", "bishop_crozier"]
+  },
+  "rook": {
+    "humanoid": ["rook_body.figure"],
+    "clothing": ["rook_body.fabric", "rook_body.sleeveL", "rook_body.sleeveR"],
+    "rigid": ["rook_sword", "rook_shield"]
+  },
+  "knight": {
+    "humanoid": ["knight_rider.figure"],
+    "quadruped": ["horse"],
+    "clothing": ["knight_rider.fabric", "knight_rider.sleeveL", "knight_rider.sleeveR"],
+    "equipment": ["seat", "frameL", "frameR", "strapL", "strapR"],
+    "rigid": ["knight_spear", "knight_shield"]
+  },
+  "pawn": {
+    "rigid": ["pawn_body_01"]
+  }
+}
