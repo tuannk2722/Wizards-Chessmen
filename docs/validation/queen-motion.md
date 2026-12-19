@@ -1,6 +1,6 @@
 # Hậu · Kiểm tra vận động 3A
 
-Chủ dự án yêu cầu kiểm tra vận động trên Master Rig đã duyệt. Codex thực hiện và tự rà soát theo [ADR-015](../decisions/015-queen-motion.md). Chưa có rà soát kỹ thuật độc lập hoặc phê duyệt mỹ thuật 3A. Dùng công cụ cục bộ, không dùng credit dịch vụ.
+Chủ dự án đã duyệt 3A tại `413e515` và mở [3B](queen-posture.md). Codex thực hiện và tự rà soát theo [ADR-015](../decisions/015-queen-motion.md). Chưa có rà soát kỹ thuật độc lập. Dùng công cụ cục bộ, không dùng credit dịch vụ.
 
 ## Mở và đánh giá
 

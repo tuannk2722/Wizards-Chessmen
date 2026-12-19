@@ -15,16 +15,17 @@ study = len(args) == 3 and args[:2] == ["queen", "--study"] and args[2] in ("T",
 master = args == ["queen", "--master"]
 support = args == ["queen", "--support"]
 motion = args == ["queen", "--motion"]
-if len(args) != 1 and not (study or master or support or motion):
-    raise ValueError("Expected queen [--study T|A | --master | --support | --motion]")
+posture = args == ["queen", "--posture"]
+if len(args) != 1 and not (study or master or support or motion or posture):
+    raise ValueError("Expected queen [--study T|A | --master | --support | --motion | --posture]")
 folder = REPORTS / "queen-bind" if study else REPORTS / "queen-rig" if master or support else REPORTS
 asset = "seated.blend" if support else "rig.blend" if master else "model.blend"
 path = folder / (args[2] + ".blend") if study else ASSETS / "characters" / name / asset
 if args == ["throne"]:
     path = ASSETS / "props/throne/model.blend"
     folder = REPORTS / "throne"
-if motion:
-    folder = REPORTS / "queen-motion"
+if motion or posture:
+    folder = REPORTS / ("queen-posture" if posture else "queen-motion")
     path = folder / "motion.blend"
 bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False, use_scripts=False)
 scene = bpy.context.scene
@@ -55,7 +56,10 @@ for pos, energy in [((-.18, -.23, .25), 5), ((.15, -.14, .08), 1.4), ((.06, .09,
     obj.location = pos
     obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
 folder.mkdir(parents=True, exist_ok=True)
-if motion:
+if posture:
+    shots = [(0, 45), (20, -65), (35, 90), (47, 0), (55, 45), (66, 180),
+             (72, -90), (92, 90), (116, 45), (136, -90), (160, -45), (181, 75)]
+elif motion:
     shots = [(0, 0), (0, 45), (0, 90), (0, -90), (0, 180), (266, 0),
              (403, 45), (483, 90), (643, -90), (711, 90), (730, 45), (845, -90)]
 elif support:
@@ -80,6 +84,14 @@ else:
     shots = [(None, 0), (None, 135)]
 for pose, angle in shots:
     elevation = .10
+    if posture:
+        scene.frame_set(pose)
+        name = f"frame-{pose}"
+        target = Vector((0, -.009, .05))
+        camera.data.ortho_scale = .114
+        if pose in (20, 181):
+            target = Vector((0, -.005, .037))
+            camera.data.ortho_scale = .061
     if motion:
         name = f"frame-{pose}"
         scene.frame_set(pose)

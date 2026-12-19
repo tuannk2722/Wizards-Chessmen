@@ -9,6 +9,7 @@
     "study:smoke": "node tests/bind-study.mjs",
     "support:smoke": "node tests/support.mjs",
     "motion:smoke": "node tests/motion.mjs",
+    "posture:smoke": "node tests/motion.mjs --posture",
     "validate": "node scripts/validate.mjs",
     "dev": "npm run validate && vite --host 127.0.0.1",
     "build": "npm run validate && vite build",

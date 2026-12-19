@@ -4,6 +4,7 @@ Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. M
 
 ## Mở bản có sẵn
 
+- Mở [bản thử 3B](validation/latest/queen-posture/index.html) trong Chrome và nhấn **Phát** để xem Hậu đứng lên, bước ra, lùi về và ngồi xuống. Chọn góc **Trái** và bỏ chọn **Trang phục** để xem chân trụ. Xem [báo cáo](docs/validation/queen-posture.md).
 - Mở `validation/latest/queen-motion/index.html` trong Chrome để xem [bài vận động 3A](docs/validation/queen-motion.md). Chọn từng nhóm khớp, nhấn **Phát**, thử tốc độ chậm và bỏ chọn **Trang phục** để xem chân. Mở `standing.blend` hoặc `motion.blend` trong cùng thư mục để chỉnh bản thử trong Blender.
 - Mở `assets/characters/queen/seated.blend` để chỉnh dáng ngồi cùng ngai. Tay phải của Hậu tựa trên đùi và tay trái buông qua tay vịn. Mở `validation/latest/queen-rig/seated.html` trong Chrome để xoay bản tĩnh và bật tắt tay áo.
 - Mở `assets/characters/queen/rig.blend` để điều khiển Hậu trong Pose Mode. Xem [cách sử dụng và giới hạn](docs/validation/queen-master.md).
@@ -29,6 +30,7 @@ python -m unittest discover -s blender/tests -v
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/audit.py
 blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/build.py -- queen
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- throne
 npm.cmd --prefix web-preview ci --ignore-scripts --no-fund
 npm.cmd --prefix web-preview run build
 npm.cmd --prefix web-preview test
@@ -73,4 +75,15 @@ blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P ble
 blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/export_motion.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --motion
 npm.cmd --prefix web-preview run motion:smoke
+~~~
+
+## Đứng lên và ngồi xuống · 3B
+
+Dựng lại model Hậu và ngai, sau đó chạy bước dựng Master Rig nếu còn dùng bản trước ADR-016. Dùng thư viện web đã cài. Chạy từ gốc, dừng khi có lỗi. Các lệnh dưới đây ghi lại bài thử trong `validation/latest/queen-posture`. Giữ bản chỉnh tay ở nơi khác.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/posture_queen.py
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/export_motion.py -- --posture
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --posture
+npm.cmd --prefix web-preview run posture:smoke
 ~~~

@@ -15,6 +15,13 @@ async function main() {
   const mixer = new THREE.AnimationMixer(scene)
   mixer.clipAction(animations[0]).play()
   const meshes = []
+  const throne = scene.getObjectByName('ThroneMesh')
+  if (report.throne) {
+    if (!throne?.isMesh) throw Error('Thiếu ngai')
+    throne.material.color.set(0xc9b48e)
+    throne.material.roughness = .8
+    document.title = document.querySelector('h1').textContent = 'Hậu · Đứng lên và ngồi xuống'
+  }
   scene.traverse(obj => {
     if (!obj.isSkinnedMesh) return
     meshes.push(obj)
@@ -39,7 +46,7 @@ async function main() {
     camera.position.set(.26 * Math.sin(angle), .061, .26 * Math.cos(angle))
     camera.zoom = 1
     camera.updateProjectionMatrix()
-    orbit.target.set(0, .052, 0)
+    orbit.target.set(0, .052, throne ? .009 : 0)
     orbit.update()
     draw()
   }
@@ -102,10 +109,15 @@ async function main() {
   }
   if (location.hash === '#qa') {
     let error = 0
-    for (let i = 0; i <= last; i += 9) {
+    const checked = throne ? [...meshes, throne] : meshes
+    for (let i = 0; i <= last; i += throne ? 4 : 9) {
       mixer.setTime(i / fps)
       scene.updateMatrixWorld(true)
-      for (const mesh of meshes) {
+      for (const mesh of checked) {
+        if (report.morphs && mesh.isSkinnedMesh &&
+          Math.abs(mesh.morphTargetInfluences[0] - report.morphs[i][mesh.name]) > .0001) {
+          throw Error('Sai biến dạng tại ' + i + ' · ' + mesh.name)
+        }
         const box = new THREE.Box3().setFromObject(mesh, true)
         const [lo, hi] = frames[i][mesh.name]
         const expected = [lo[0], lo[2], -hi[1], hi[0], hi[2], -lo[1]]

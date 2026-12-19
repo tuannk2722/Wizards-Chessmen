@@ -45,6 +45,12 @@ Theo [ADR-014](decisions/014-queen-support.md), `characters/queen/support.py` đ
 
 Theo [ADR-015](decisions/015-queen-motion.md), `characters/queen/mobility.py` mô tả dáng đứng và bài thử bằng các điều khiển của Master Rig. `motion_queen.py` ghi và kiểm tra cảnh thử, `export_motion.py` kiểm tra bản bake. Tệp trong `validation/latest/queen-motion` chỉ phục vụ đối chiếu cùng lần chạy. Xem [phạm vi và giới hạn](validation/queen-motion.md).
 
+## Chuyển tư thế Hậu · 3B
+
+Ngai dùng mặt chân đế mới theo [ADR-016](decisions/016-throne.md). Mã hoàn thiện đạo cụ ở `blender/props/throne.py`. Ngai tĩnh, bản ngồi có rig và bản thử chuyển động phải dùng cùng hình học. Kiểm tra lại điểm cầm mỗi lần dựng.
+
+Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` giải khớp chân trên mặt phẳng. `characters/queen/posture.py` đặt nhịp, bước và điều khiển trang phục của Hậu. `posture_queen.py` đọc rig, cảnh ngồi và ngai. Bản bake 3B giữ cả chuyển động xương và hiệu chỉnh hình dạng. [Bài kiểm tra](validation/queen-posture.md) nằm riêng ở `validation/latest/queen-posture`.
+
 ## Các bước sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.
