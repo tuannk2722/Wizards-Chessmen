@@ -8,7 +8,7 @@
   "defaultPose": "seat",
   "anatomy": "m3b/rest-masters/queen_body.blend",
   "poses": {
-    "rest": {"source": "retopo04/rest.blend", "label": "Đứng", "triangles": 43047},
+    "rest": {"source": "retopo04/rest.blend", "label": "T-Pose", "triangles": 43047},
     "seat": {"source": "retopo04/seat.blend", "label": "Ngồi", "triangles": 49947, "prop": "throne"},
     "flex": {"source": "retopo04/flex.blend", "label": "Gập khớp", "triangles": 43047}
   },

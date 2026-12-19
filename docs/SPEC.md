@@ -31,9 +31,19 @@ Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiệ
 - Vite + Three.js + JavaScript phục vụ lab theo ADR-001. React, R3F và TypeScript vẫn dành cho sản phẩm sau lab. Khi tích hợp game, luật cờ quyết định trạng thái. Diễn xuất chỉ đọc giao dịch hợp lệ, không thay kết quả.
 - Chưa nghiệm thu mỹ thuật, phát hành, hiệu năng toàn bàn hay quyền phân phối. Hình, clip nghiên cứu, dữ liệu lớn và bí mật nằm ngoài Git. Tài sản mới cần hồ sơ nguồn, phiên bản, chi phí thực tế, người duyệt và mã băm theo SPEC cũ §6.6.
 
+## Thử tư thế gắn xương
+
+Theo [ADR-012](decisions/012-queen-bind-study.md), thử hai nền T và A cho Hậu. Cấu hình khớp và trọng số dùng chung thuộc `blender/characters/queen/binding.py`, bài thử thuộc `bind_study.py`. Đo hình học dùng chung ở `blender/pipeline/validation/bind.py`. Lệnh `study_queen.py` đọc model đã chuẩn hóa và nguồn đã kiểm tra. Trang so sánh trong `web-preview/study` chỉ dùng cho QA. Các bước kiểm tra có thể đọc lại đầu ra cùng lần thử trong `validation/latest/queen-bind`. Không đưa chúng vào danh mục sản xuất.
+
+## Master Rig Hậu
+
+Theo [ADR-013](decisions/013-queen-master.md), dùng T đã sửa làm tư thế gắn xương. Lệnh `rig_queen.py` kiểm tra `model.blend` với nguồn 04 và mốc giải phẫu, sửa bản trong bộ nhớ rồi dựng `rig.blend`. `characters/queen/shoulder.py` xử lý lưới cục bộ và đường ráp. `characters/queen/master.py` định nghĩa điều khiển riêng. Dùng `pipeline/rigging` cho khung xương, IK/FK và trọng số, `pipeline/clothing/queen.py` cho hình dạng trang phục theo khớp. Mở lại tệp và kiểm tra bằng `pipeline/validation/queen_rig.py`. [Báo cáo mới](validation/queen-master.md) thay cho kết luận của lần thử đầu.
+
+Theo [ADR-014](decisions/014-queen-support.md), `characters/queen/support.py` đặt tay trên mặt đỡ và tạo hiệu chỉnh nếp ngồi, độ ép từng ống tay. `seated.blend` là cảnh chỉnh sửa dựng lại từ Master Rig cùng ngai. `preview_support.py` xuất riêng hình học sau biến dạng cho kiểm tra tĩnh bằng trình xem chung. Dáng ngồi của trang so sánh T/A vẫn là bài thử khớp không kèm ngai.
+
 ## Các bước sau mốc hiện tại
 
-1. Chốt vùng lưới cần chỉnh trước rig. Mở `rigging` và `clothing` trong pipeline khi xây một `rig.blend` từ `model.blend`. Xương theo `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Điều khiển trọng tâm, vai, xoắn chi, IK/FK, gót, mũi, ngón cái đối diện, xương váy và cổ tay áo, hiệu chỉnh theo góc. Tách xương điều khiển và xương xuất.
+1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.
 2. Trên đúng Master Rig, kiểm tra đứng, ngồi, chuyển hai chiều, cúi, xoay thân, nâng tay, gập khuỷu, xoay cổ tay, thả tay, mở và nắm, cầm vật nhỏ và lớn, nắm mép ngai, bước và quay tại chỗ. Kiểm tra riêng đầu, vai, hông, gối, gót, chân trụ, nâng và đặt ngai. Thử có và không có áo ở tốc độ thường và chậm, năm góc. Lưu lỗi thành ca hồi quy.
 3. Thử tái sử dụng trên Vua ngay khi Hậu vận hành ổn. Đo dáng đứng, bước, tay áo, bàn tay, dung lượng, thời gian và số lần sửa so với Rig 05. Không lấy dữ liệu bản tĩnh thay cho so sánh chuyển động.
 4. So sánh cùng bài đi bộ và đứng lên bằng thư viện, mocap video, hỗ trợ vật lý và keyframe. Chấm tự nhiên, phù hợp, thời gian làm, thời gian sửa, khả năng tái sử dụng và dung lượng. Chưa chốt dịch vụ hay Rigify.

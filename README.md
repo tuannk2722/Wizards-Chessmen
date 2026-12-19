@@ -1,12 +1,15 @@
 # Wizard’s Chessmen
 
-Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Mốc hiện tại gồm kho nguồn sáu quân và Hậu ở ba tư thế tĩnh. Xem [kiến trúc](docs/SPEC.md), [kiểm toán](docs/validation/audit.md) và [kết quả kiểm tra](docs/validation/foundation.md).
+Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Mốc hiện tại gồm kho nguồn sáu quân, các mẫu Hậu tĩnh, so sánh T-Pose với A-Pose và [Master Rig Hậu trên nền T đã sửa](docs/validation/queen-master.md). Xem [kiến trúc](docs/SPEC.md), [kiểm toán](docs/validation/audit.md) và [kết quả kiểm tra nền](docs/validation/foundation.md).
 
 ## Mở bản có sẵn
 
+- Mở `assets/characters/queen/seated.blend` để chỉnh dáng ngồi cùng ngai. Tay phải của Hậu tựa trên đùi và tay trái buông qua tay vịn. Mở `validation/latest/queen-rig/seated.html` trong Chrome để xoay bản tĩnh và bật tắt tay áo.
+- Mở `assets/characters/queen/rig.blend` để điều khiển Hậu trong Pose Mode. Xem [cách sử dụng và giới hạn](docs/validation/queen-master.md).
 - Mở `assets/characters/queen/model.blend` để xem thân đứng, váy và hai ống tay. Bật `COL_Anatomy` và hiển thị Extras để xem 54 mốc. Mở `assets/props/throne/model.blend` để xem ngai và hai điểm cầm.
 - Từ thư mục gốc chạy `npm.cmd --prefix web-preview run preview` rồi mở địa chỉ cục bộ Vite in ra. Dùng `run dev` khi sửa mã. Máy này đã có bản build.
-- Chọn Ngồi, Đứng hoặc Gập khớp. Kéo chuột trái để xoay, cuộn để thu phóng, kéo chuột phải để dịch. Tắt từng lớp và Nét chạm để so bề mặt. Đế, ánh sáng và màu ngà ấm chỉ dùng cho phòng xem.
+- Chọn Ngồi, T-Pose hoặc Gập khớp. Kéo chuột trái để xoay, cuộn để thu phóng, kéo chuột phải để dịch. Tắt từng lớp và Nét chạm để so bề mặt. Đế, ánh sáng và màu ngà ấm chỉ dùng cho phòng xem.
+- Mở trực tiếp `validation/latest/queen-bind/index.html` trong Chrome để so hai tư thế gắn xương và từng bài biến dạng. Chọn **Đứng hạ tay** hoặc **Ngồi thử**, bấm **Cận vai** để xem đường ráp. Hai tệp Blender thử nằm cùng thư mục.
 
 ## Dựng lại trên Windows
 
@@ -35,3 +38,27 @@ npm.cmd --prefix web-preview run preview
 Dùng `-t 1` khi xuất để ổn định dữ liệu tiếp tuyến. Lệnh build Blender tạo lại hai `model.blend`, giữ một bản trước ở `model.blend1`. Lưu chỉnh sửa thủ công sang tệp khác trước khi dựng lại. Khi đổi nguồn chủ động, cập nhật bảng kê sau duyệt và quản lý texture mới riêng. Không chỉnh tệp trong `web-preview/public` hoặc `dist`.
 
 Có thể dọn `validation` rồi chạy lại mà không cần kho cũ. Kiểm tra `validation/latest/audit.json`, `queen.json`, `validator.json`, ảnh Cycles và `browser/`. Nếu thiếu model, chạy lại lệnh Blender. Nếu SHA-256 sai, khôi phục đúng tệp từ bản lưu. [Cài lại các skill](.agents/README.md).
+
+## Thử tư thế gắn xương Hậu
+
+Sau khi có model và đã cài thư viện web, chạy từ gốc. Lệnh thử ghi lại các tệp trong `validation/latest/queen-bind`. Trang HTML gói sẵn hai GLB và Three.js, có thể xem ngoại tuyến.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/study_queen.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --study T
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --study A
+npm.cmd --prefix web-preview run study
+npm.cmd --prefix web-preview run study:smoke
+~~~
+
+## Dựng lại Master Rig Hậu
+
+Chạy sau khi đã dựng model Hậu và ngai. Không cần dựng hai bản thử trước. Lệnh đầu kiểm tra lại cả `rig.blend` và `seated.blend` trước khi thay, giữ bản trước cùng tên với đuôi `.blend1`. Các lệnh tiếp theo ghi ảnh, GLB tĩnh và trang xem ngoại tuyến vào `validation/latest/queen-rig`.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --master
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --support
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/preview_support.py
+npm.cmd --prefix web-preview run support:smoke
+~~~

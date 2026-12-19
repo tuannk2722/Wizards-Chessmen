@@ -5,6 +5,9 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "study": "node scripts/bind-study.mjs",
+    "study:smoke": "node tests/bind-study.mjs",
+    "support:smoke": "node tests/support.mjs",
     "validate": "node scripts/validate.mjs",
     "dev": "npm run validate && vite --host 127.0.0.1",
     "build": "npm run validate && vite build",
