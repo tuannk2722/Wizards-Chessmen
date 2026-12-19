@@ -12,6 +12,7 @@ from characters.queen import binding, master as queen, prepare, shoulder, suppor
 from pipeline.sources import ASSETS, REPORTS, digest, master
 from pipeline.validation.queen_rig import verify, verify_support
 from pipeline.validation.static import corners
+from props import throne
 
 DIRECTORY = ASSETS / "characters/queen"
 MODEL = DIRECTORY / "model.blend"
@@ -38,7 +39,9 @@ def build():
         name = spec["parts"][key]["name"]
         reference[name], triangles, _ = corners(scene.objects[key])
         np.testing.assert_array_equal(triangles, source[name][1])
-    chair = corners(scene.objects["queen_throne"])
+    prop = json.loads(CHAIR.with_name("prop.json").read_text(encoding="utf-8"))
+    throne.finish(scene.objects[prop["sourceObject"]], prop)
+    chair = corners(scene.objects[prop["sourceObject"]])
     guides = prepare.anatomy(spec)
     scene = open_file(MODEL)
     prepare.verify_saved(scene, guides)

@@ -9,12 +9,19 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from characters.queen import prepare as queen
+from props import throne
 from pipeline.export.preview import export_preview
 from pipeline.interaction.attachments import attach_prop
 from pipeline.materials.normal_map import normalize_material
 from pipeline.sources import ASSETS, REPORTS, ROOT, digest, master
 
 PREPARERS = {"queen": queen}
+PROP_FINISHERS = {"throne": throne.finish}
+
+
+def finish_prop(key, mesh, spec):
+    if key in PROP_FINISHERS:
+        PROP_FINISHERS[key](mesh, spec)
 
 
 def save_model(path):
@@ -78,6 +85,7 @@ def assemble(directory, spec, key, pose, guides):
         owner = ASSETS / "props" / pose["prop"] if layer == "props" else directory
         textures[obj.name] = normalize_material(obj, owner / "textures")
         if layer == "props":
+            finish_prop(pose["prop"], obj, prop)
             attach_prop(layers[layer], obj, root, prop)
     bpy.context.view_layer.update()
     if key == "rest":
@@ -111,6 +119,7 @@ def save_prop(folder, source):
     mesh.name = mesh.data.name = spec["name"]
     scene.collection.objects.link(mesh)
     normalize_material(mesh, folder / "textures")
+    finish_prop(folder.name, mesh, spec)
     attach_prop(scene.collection, mesh, None, spec)
     bpy.context.view_layer.update()
     save_model(folder / "model.pending.blend")

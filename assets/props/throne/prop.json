@@ -5,6 +5,7 @@
   "root": "ThroneRoot",
   "label": "Ngai",
   "boundary": 0,
+  "plinthMm": {"front": -2.5, "height": 21},
   "socketSource": "Rig 05, ThroneRoot local, Blender Z-up",
   "socketsMm": {
     "Grip_L": [8.25296, 19.46842, 47.07257],

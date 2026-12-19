@@ -20,6 +20,9 @@ if len(args) != 1 and not (study or master or support or motion):
 folder = REPORTS / "queen-bind" if study else REPORTS / "queen-rig" if master or support else REPORTS
 asset = "seated.blend" if support else "rig.blend" if master else "model.blend"
 path = folder / (args[2] + ".blend") if study else ASSETS / "characters" / name / asset
+if args == ["throne"]:
+    path = ASSETS / "props/throne/model.blend"
+    folder = REPORTS / "throne"
 if motion:
     folder = REPORTS / "queen-motion"
     path = folder / "motion.blend"
@@ -71,6 +74,8 @@ elif study or master:
         shots.extend([("stand", 40), ("stand", 180), ("seat", 0),
                       ("reach", 25), ("grip", 25), ("closed", 110),
                       ("neck", 0), ("head", 0)])
+elif args == ["throne"]:
+    shots = [(None, 0), (None, 45), (None, 90), (None, 180)]
 else:
     shots = [(None, 0), (None, 135)]
 for pose, angle in shots:
