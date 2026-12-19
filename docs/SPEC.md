@@ -41,6 +41,10 @@ Theo [ADR-013](decisions/013-queen-master.md), dùng T đã sửa làm tư thế
 
 Theo [ADR-014](decisions/014-queen-support.md), `characters/queen/support.py` đặt tay trên mặt đỡ và tạo hiệu chỉnh nếp ngồi, độ ép từng ống tay. `seated.blend` là cảnh chỉnh sửa dựng lại từ Master Rig cùng ngai. `preview_support.py` xuất riêng hình học sau biến dạng cho kiểm tra tĩnh bằng trình xem chung. Dáng ngồi của trang so sánh T/A vẫn là bài thử khớp không kèm ngai.
 
+## Kiểm tra vận động Hậu · 3A
+
+Theo [ADR-015](decisions/015-queen-motion.md), `characters/queen/mobility.py` mô tả dáng đứng và bài thử bằng các điều khiển của Master Rig. `motion_queen.py` ghi và kiểm tra cảnh thử, `export_motion.py` kiểm tra bản bake. Tệp trong `validation/latest/queen-motion` chỉ phục vụ đối chiếu cùng lần chạy. Xem [phạm vi và giới hạn](validation/queen-motion.md).
+
 ## Các bước sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.

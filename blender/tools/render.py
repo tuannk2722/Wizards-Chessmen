@@ -14,11 +14,15 @@ name = args[0]
 study = len(args) == 3 and args[:2] == ["queen", "--study"] and args[2] in ("T", "A")
 master = args == ["queen", "--master"]
 support = args == ["queen", "--support"]
-if len(args) != 1 and not (study or master or support):
-    raise ValueError("Expected queen [--study T|A | --master | --support]")
+motion = args == ["queen", "--motion"]
+if len(args) != 1 and not (study or master or support or motion):
+    raise ValueError("Expected queen [--study T|A | --master | --support | --motion]")
 folder = REPORTS / "queen-bind" if study else REPORTS / "queen-rig" if master or support else REPORTS
 asset = "seated.blend" if support else "rig.blend" if master else "model.blend"
 path = folder / (args[2] + ".blend") if study else ASSETS / "characters" / name / asset
+if motion:
+    folder = REPORTS / "queen-motion"
+    path = folder / "motion.blend"
 bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False, use_scripts=False)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
@@ -48,7 +52,10 @@ for pos, energy in [((-.18, -.23, .25), 5), ((.15, -.14, .08), 1.4), ((.06, .09,
     obj.location = pos
     obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
 folder.mkdir(parents=True, exist_ok=True)
-if support:
+if motion:
+    shots = [(0, 0), (0, 45), (0, 90), (0, -90), (0, 180), (266, 0),
+             (403, 45), (483, 90), (643, -90), (711, 90), (730, 45), (845, -90)]
+elif support:
     shots = [("throne", 0), ("contact", 0), ("contact", 75), ("contact", -75),
              ("contact", 135), ("tilt", 0), ("turn", -25)]
 elif study or master:
@@ -68,6 +75,15 @@ else:
     shots = [(None, 0), (None, 135)]
 for pose, angle in shots:
     elevation = .10
+    if motion:
+        name = f"frame-{pose}"
+        scene.frame_set(pose)
+        scene.collection.children["COL_Clothing"].hide_render = pose >= 711
+        target = Vector((0, 0, .052))
+        camera.data.ortho_scale = .116
+        if pose >= 711:
+            target = Vector((0, -.005, .025))
+            camera.data.ortho_scale = .058
     if support:
         name = pose
         target = Vector((0, -.003, .037))

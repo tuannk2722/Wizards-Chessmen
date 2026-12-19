@@ -4,6 +4,7 @@ Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. M
 
 ## Mở bản có sẵn
 
+- Mở `validation/latest/queen-motion/index.html` trong Chrome để xem [bài vận động 3A](docs/validation/queen-motion.md). Chọn từng nhóm khớp, nhấn **Phát**, thử tốc độ chậm và bỏ chọn **Trang phục** để xem chân. Mở `standing.blend` hoặc `motion.blend` trong cùng thư mục để chỉnh bản thử trong Blender.
 - Mở `assets/characters/queen/seated.blend` để chỉnh dáng ngồi cùng ngai. Tay phải của Hậu tựa trên đùi và tay trái buông qua tay vịn. Mở `validation/latest/queen-rig/seated.html` trong Chrome để xoay bản tĩnh và bật tắt tay áo.
 - Mở `assets/characters/queen/rig.blend` để điều khiển Hậu trong Pose Mode. Xem [cách sử dụng và giới hạn](docs/validation/queen-master.md).
 - Mở `assets/characters/queen/model.blend` để xem thân đứng, váy và hai ống tay. Bật `COL_Anatomy` và hiển thị Extras để xem 54 mốc. Mở `assets/props/throne/model.blend` để xem ngai và hai điểm cầm.
@@ -61,4 +62,15 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --support
 blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/preview_support.py
 npm.cmd --prefix web-preview run support:smoke
+~~~
+
+## Kiểm tra vận động 3A
+
+Dùng Master Rig đã dựng và các thư viện web đã cài. Chạy từ gốc theo thứ tự, dừng nếu có lỗi. Các lệnh ghi lại thư mục thử nghiệm `validation/latest/queen-motion`. Lưu chỉnh sửa thủ công ở nơi khác trước khi chạy lại.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/motion_queen.py
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/export_motion.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --motion
+npm.cmd --prefix web-preview run motion:smoke
 ~~~
