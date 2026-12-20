@@ -2,6 +2,24 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 3F · Kiểm tra lại toàn bộ Hậu
+
+Phạm vi hiện tại chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
+
+Nếu máy chưa có kết quả, cài công cụ theo **Dựng lại trên Windows**, dựng model, rig và bản ngồi, xuất trang ngồi bằng `preview_support.py`, sau đó chạy lần lượt 3A, 3B, 3B.5, 3C, 3D, 3E bên dưới. Riêng 3B.5 chỉ cần `runtime_queen.py -- 20` với ba luồng cho lượt kiểm tra này. Không cần dựng bảng đo toàn bàn. Dùng cả 20 và Master cho mỗi bài 3C–3E. Khi có đủ các cảnh, chạy từ gốc và dừng ngay khi một lệnh lỗi.
+
+~~~powershell
+python -m ruff check blender
+python -m unittest discover -s blender/tests -v
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py -- --check-sync
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py -- --check-studies
+npm.cmd --prefix web-preview run queen:check
+git diff --check
+git diff --cached --check
+~~~
+
+`--check-sync` đối chiếu các tư thế đến 3B. `--check-studies` đối chiếu sáu cảnh 3C–3E với Front, rig và lưới 20k. `queen:check` chạy build, kiểm thử Node và Chrome, gồm cả kiểm tra khóa 3B.5. Đối chiếu trực tiếp ảnh trước và sau theo AGENTS.md. Các lệnh này không duyệt mỹ thuật hoặc phát hành.
+
 ## 3E · Nâng, xoay và đặt ngai
 
 Chạy `npm.cmd --prefix web-preview run lift` từ gốc dự án. Mở [xoay trái](http://127.0.0.1:8773/?clip=LiftLeft) hoặc [xoay phải](http://127.0.0.1:8773/?clip=LiftRight) và nhấn **Phát**. Chọn mốc để dừng ở một tư thế. Xem [hai tay khi xoay](http://127.0.0.1:8773/?clip=LiftLeft&time=120&zoom=hands&angle=45&grid=0) và [đế vừa chạm sàn](http://127.0.0.1:8773/?clip=LiftRight&time=178&angle=0). Có thể ẩn riêng ngai và trang phục. Hai bài độc lập dài 8 giây ở 30 fps.

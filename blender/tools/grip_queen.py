@@ -11,27 +11,55 @@ sys.path[:0] = [
     str(Path(__file__).resolve().parent),
     str(Path(__file__).resolve().parents[1]),
 ]
-from characters.queen import grip, master
+from characters.queen import grip
 from export_motion import export_motion
+from queen_checks import SizeAudit
 from runtime_queen import (
-    APPROVED,
     REPORTS,
     SOURCE,
     attach_throne,
-    bind,
     digest,
     evaluate,
-    geometry,
-    open_scene,
-    prepare,
+    prepare_rig,
     standing,
-    verify,
+    study_output,
 )
 
 OUT = REPORTS / "queen-grip"
 
 
-def objects(scene):
+def order_ball(mesh, tag):
+    """Reproduce the approved UV sphere face order without touching vertex data."""
+    import bmesh
+
+    # Blender's UV sphere builder can start each meridian at a different
+    # latitude across processes. Store the original traversal in ring numbers
+    # (north to south, 1..12). The two approved exports used different starts.
+    rings = (4, 11, 1, 8, 5, 12, 2, 9, 6, 3, 10, 7)
+    starts = {
+        "20": (4, 2, 11, 3, 12, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 1, 10, 2, 11, 3, 12, 4, 3),
+        "Master": (5, 10, 2, 11, 3, 12, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 1, 10, 2, 11, 3, 12, 4),
+    }[tag]
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        faces = list(bm.faces)
+        if len(faces) != len(starts) * len(rings):
+            raise ValueError("Unexpected sphere resolution")
+        rank = {}
+        for sector, first in enumerate(starts):
+            offset = sector * len(rings)
+            band = faces[offset : offset + len(rings)]
+            by_height = sorted(band, key=lambda f: -f.calc_center_median().z)
+            for latitude, face in enumerate(by_height, 1):
+                rank[face] = offset + (rings.index(latitude) - rings.index(first)) % len(rings)
+        bm.faces.sort(key=rank.__getitem__)
+        bm.to_mesh(mesh)
+    finally:
+        bm.free()
+
+
+def objects(scene, tag):
     attach_throne(scene)
     root = scene.objects["ThroneRoot"]
     items = {"Throne": root}
@@ -40,6 +68,7 @@ def objects(scene):
             continue
         if name == "Ball":
             bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, segments=24, ring_count=12)
+            order_ball(bpy.context.object.data, tag)
         elif name in ("Rod", "Handle"):
             bpy.ops.mesh.primitive_cylinder_add(
                 radius=0.5, depth=1, vertices=32, rotation=(1.570796327, 0, 0)
@@ -57,14 +86,9 @@ def objects(scene):
     return items
 
 
-def build(scene, rig, tag):
-    bpy.ops.object.mode_set(mode="OBJECT")
-    master.extend(rig)
+def build(scene, rig, tag, out):
     grip.share_twist(rig)
-    items = objects(scene)
-    scene.render.fps = 30
-    scene.frame_start = 0
-    scene.timeline_markers.clear()
+    items = objects(scene, tag)
     clips = {"Hands": [0, grip.STUDY]}
     f = grip.STUDY + 1
     for name in grip.PROPS:
@@ -96,109 +120,19 @@ def build(scene, rig, tag):
     rig.animation_data.action.name = "AN_Queen_Hands"
     scene.frame_set(0)
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / (tag + "-grip.blend")))
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / (tag + "-grip.blend")))
     return clips
 
 
 def run(tag):
-    OUT.mkdir(parents=True, exist_ok=True)
-    if tag == "20":
-        lock = json.loads((SOURCE.parent / "runtime.json").read_text())
-        path, report = prepare(20, OUT)
-        if report["triangles"] != lock["triangles"]:
-            raise ValueError("Unexpected reduction")
-        verify(OUT / "normal.png", lock["sha256"]["normal.png"])
-        scene = open_scene(path)
-        rig = scene.objects["ARM_Queen"]
-    else:
-        scene = open_scene(SOURCE)
-        if geometry(scene) != APPROVED:
-            raise ValueError("Wrong bind")
-        rig = bind(scene)
-    clips = build(scene, rig, tag)
-    export(scene, tag, clips)
+    with study_output(OUT, tag, "grip") as out:
+        rebuild(tag, out)
 
 
-class SizeAudit:
-    """Track the same skin samples in each pose, independent of camera and roll."""
-
-    def __init__(self, scene):
-        import numpy as np
-        from pipeline.geometry.inspect_mesh import positions, values
-
-        obj = scene.objects["Body"]
-        rest = positions(obj) * 1000
-        mesh = obj.data
-        digit, arc = np.empty((2, len(rest)), np.float32)
-        for name, data in zip(("Digit", "Arc"), (digit, arc), strict=True):
-            mesh.attributes[name].data.foreach_get("value", data)
-        self.bands = {}
-        self.joints = []
-        bones = scene.objects["ARM_Queen"].pose.bones
-        for side, sign in grip.SIDES.items():
-            for segment in ("UpperArm", "Forearm", "Hand"):
-                bone = bones[f"{segment}_{side}"]
-                self.joints.append((bone, bone.bone.length))
-            for j, label in enumerate(("Thumb", *grip.DIGITS), 1):
-                mask = (digit == j) & (rest[:, 0] * sign > 0)
-                for k, (lo, hi) in enumerate(((0.54, 0.66), (0.72, 0.84))):
-                    idx = np.flatnonzero(mask & (arc >= lo - 1e-5) & (arc < hi))
-                    if len(idx) < 4:
-                        raise ValueError(("Missing digit section", side, label, k))
-                    self.bands[f"{label}_{side}_{k}"] = (idx, self.width(rest[idx]))
-                for k in range(1, 4):
-                    bone = bones[f"{label}_{k:02d}_{side}"]
-                    self.joints.append((bone, bone.bone.length))
-        edges = values(mesh.edges, "vertices", 2)
-        self.web = edges[((digit == 1) & (arc < 0.6))[edges].any(axis=1)]
-        self.lengths = self.edges(rest)
-        self.max_segment_mm = 0
-        self.max_scale_error = 0
-        self.results = {}
-
-    @staticmethod
-    def width(points):
-        import numpy as np
-
-        # Two times RMS radius of a narrow band. This is a relative size
-        # indicator, not a circular fit or a bounding box in world coordinates.
-        return 2 * np.sqrt(((points - points.mean(0)) ** 2).sum() / len(points))
-
-    def edges(self, points):
-        import numpy as np
-
-        a, b = self.web.T
-        return np.linalg.norm(points[a] - points[b], axis=1)
-
-    def sample(self, frame, points, matrices):
-        import numpy as np
-
-        change = max(
-            abs((bone.tail - bone.head).length - base) for bone, base in self.joints
-        )
-        self.max_segment_mm = max(self.max_segment_mm, 1000 * change)
-        scale = max(abs(x - 1) for m in matrices for x in m.to_scale())
-        self.max_scale_error = max(self.max_scale_error, scale)
-        if self.max_segment_mm > 0.001 or scale > 1e-5:
-            raise ValueError(("Unexpected resize", frame, self.max_segment_mm, scale))
-        ratios = {
-            name: round(float(self.width(points[idx]) / base), 5)
-            for name, (idx, base) in self.bands.items()
-        }
-        web = self.edges(points) / self.lengths
-        self.results[frame] = {
-            "widthRatio": ratios,
-            "thumbEdgeRatio": [
-                round(float(v), 4) for v in np.percentile(web, [5, 50, 95])
-            ],
-        }
-
-    def report(self):
-        return {
-            "maxSegmentDeltaMm": self.max_segment_mm,
-            "maxPropScaleError": self.max_scale_error,
-            "frames": self.results,
-        }
+def rebuild(tag, out):
+    scene, rig = prepare_rig(tag, out)
+    clips = build(scene, rig, tag, out)
+    export(scene, tag, clips, out)
 
 
 class GraspAudit:
@@ -258,7 +192,7 @@ class GraspAudit:
         self.frames[frame] = row
 
 
-def export(scene, tag, clips):
+def export(scene, tag, clips, out):
     from pipeline.geometry.inspect_mesh import positions, values
     from pipeline.validation.bind import contacts
 
@@ -325,7 +259,7 @@ def export(scene, tag, clips):
                 if hits:
                     flags[f] = {k: len(v) for k, v in hits.items()}
     stem = tag + "-grip"
-    sha = export_motion(scene, rows, None, OUT, stem, props=props)
+    sha = export_motion(scene, rows, None, out, stem, props=props)
     report = {
         "clips": clips,
         "poses": list(grip.POSES),
@@ -337,7 +271,7 @@ def export(scene, tag, clips):
         "grasp": grasp.frames,
         "contacts": prop_contacts,
     }
-    (OUT / (stem + ".json")).write_text(json.dumps(report), encoding="utf8")
+    (out / (stem + ".json")).write_text(json.dumps(report), encoding="utf8")
 
 
 if __name__ == "__main__":

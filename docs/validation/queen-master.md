@@ -1,6 +1,6 @@
 # Hậu · Đồng bộ model, Master Rig và cảnh ngồi
 
-Ngày 20/12/2026, chủ dự án duyệt đồng bộ hình thể Front trước mốc tiếp theo. Codex thực hiện và tự kiểm tra theo [ADR-013 cập nhật](../decisions/013-queen-master.md). Các thông tin về rig T cuối tài liệu là lịch sử. Trạng thái hiện hành dùng tám lưới, 62 xương biến dạng và 72 điều khiển trên Master. Dáng 3B vẫn chờ chủ dự án duyệt mỹ thuật. Chưa đưa vào game-ready. Không dùng dịch vụ tính phí.
+Ngày 20/12/2026, chủ dự án duyệt đồng bộ hình thể Front trước mốc tiếp theo. Codex thực hiện và tự kiểm tra theo [ADR-013 cập nhật](../decisions/013-queen-master.md). Các thông tin về rig T cuối tài liệu là lịch sử. Trạng thái hiện hành dùng tám lưới, 62 xương biến dạng và 72 điều khiển trên Master. Xem [biên bản 3F](queen-sync.md) cho trạng thái sau các bài chuyển động. Chưa đưa vào game-ready. Không dùng dịch vụ tính phí.
 
 ## Thao tác trên bản hiện hành
 

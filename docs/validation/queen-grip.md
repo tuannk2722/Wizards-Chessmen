@@ -2,6 +2,8 @@
 
 Ngày 20/12/2026, nhánh `feat/queen-sit-stand`, nền `069aac2`. Chủ dự án đã duyệt kết quả [3C](../decisions/019-queen-grip.md) sau lượt chỉnh ba vật nhỏ và mở [3D](queen-gait.md). Codex dựng, kiểm thử và tự rà soát. Chưa có đánh giá độc lập. Dùng công cụ cục bộ, không phát sinh credit dịch vụ. Mở bằng [lệnh trong README](../../README.md). Đầu ra cục bộ ở `validation/latest/queen-grip`.
 
+Khi dựng lại, đối chiếu cả [khóa 3F](queen-sync.md).
+
 ## Cách xem
 
 Chọn **Ngai cố định**, kéo thanh đến 25, 39, 60, 88, 103 và bật Phát. Thử hai chiều ở 1× và 0,25×. Chọn **Tay trái** hoặc **Tay phải** để máy quay theo gốc ngón giữa. Chọn góc **Ngón cái** để theo đốt thứ hai, mặc định là tay trái. Riêng Ball, Box, Rod với **Tay trái**, góc này bám đốt cuối. Chọn **Từ trên** để nhìn dọc trụ và kiểm tra lòng tay. Tắt **Trang phục** khi xem cổ tay. Đổi mô hình để đối chiếu cùng góc đặt sẵn và khung. Kéo chuột xoay tự do. Các số khung trên web tính từ đầu mỗi bài.

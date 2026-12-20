@@ -3,22 +3,16 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import validator from 'gltf-validator'
-import { hash } from '../scripts/contract.mjs'
 import { serve } from '../scripts/runtime.mjs'
-import { samples } from './samples.mjs'
+import { checkStudy, samples } from './samples.mjs'
 
+const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
 const dir = '../validation/latest/queen-gait/'
 const clips = { Walk: [0, 120], TurnLeft: [121, 210], TurnRight: [211, 300] }
-const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
-const source = hash(await readFile('../assets/characters/queen/model.blend'))
 const report = {}
 let channels
 for (const lod of ['20', 'Master']) {
-  const stem = dir + lod + '-gait'
-  const info = JSON.parse(await readFile(stem + '.json'))
-  const bytes = await readFile(stem + '.glb')
-  assert.equal(hash(bytes), info.sha)
-  assert.equal(info.source, source)
+  const { bytes, info } = await checkStudy('gait', lod)
   assert.deepEqual(info.clips, clips)
   assert.deepEqual(info.clashes, {})
   assert.ok(info.flatSlipMm < 0.005)
@@ -37,7 +31,6 @@ for (const lod of ['20', 'Master']) {
   if (channels) assert.deepEqual(tracks, channels)
   else channels = tracks
   if (lod === '20') {
-    assert.equal(hash(await readFile(dir + 'normal.png')), lock.sha256['normal.png'])
     assert.ok(gltf.materials.some((m) => m.name === 'QueenIvory' && m.normalTexture))
   }
   report[lod] = { sha: info.sha, bytes: bytes.length, channels: Object.keys(tracks).length }

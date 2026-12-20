@@ -71,7 +71,11 @@ Chủ dự án duyệt [3D](validation/queen-gait.md) theo [ADR-020](decisions/0
 
 Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài thử dùng lại thế nắm mép 3C và bước xoay 3D trên cùng Master Rig. Ngai dẫn hai cổ tay khi nâng và đổi hướng. Đặt đế xuống sàn trước khi thả tay. Kiểm tra cả hai chiều xoay trên 20k và Master trong [báo cáo](validation/queen-lift.md). Chưa mở đòn tấn công hoặc phát hành game-ready.
 
-## Các bước sau mốc hiện tại
+## 3F · Đóng khung Hậu
+
+Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
+
+## Lộ trình tham khảo sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.
 2. Trên đúng Master Rig, kiểm tra đứng, ngồi, chuyển hai chiều, cúi, xoay thân, nâng tay, gập khuỷu, xoay cổ tay, thả tay, mở và nắm, cầm vật nhỏ và lớn, nắm mép ngai, bước và quay tại chỗ. Kiểm tra riêng đầu, vai, hông, gối, gót, chân trụ, nâng và đặt ngai. Thử có và không có áo ở tốc độ thường và chậm, năm góc. Lưu lỗi thành ca hồi quy.

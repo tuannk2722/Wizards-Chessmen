@@ -11,17 +11,23 @@ from mathutils.bvhtree import BVHTree
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.queen import grip, lift
 from export_motion import export_motion
-from gait_queen import measure, prepare_rig
-from grip_queen import SizeAudit
 from pipeline.geometry.inspect_mesh import positions, values
-from runtime_queen import REPORTS, THRONE, attach_throne, digest
+from queen_checks import SizeAudit, measure
+from runtime_queen import (
+    REPORTS,
+    THRONE,
+    attach_throne,
+    digest,
+    prepare_rig,
+    study_output,
+)
 
 OUT = REPORTS / "queen-lift"
 PROPS = ("ThroneRoot", "ThroneMesh", "Grip_L", "Grip_R")
 
 
-def build(tag):
-    scene, rig = prepare_rig(tag, OUT)
+def build(tag, out):
+    scene, rig = prepare_rig(tag, out)
     grip.share_twist(rig)
     attach_throne(scene)
     throne = scene.objects["ThroneRoot"]
@@ -39,7 +45,7 @@ def build(tag):
     throne.animation_data.action.name = "AN_Throne_Carry"
     scene.frame_set(0)
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / (tag + "-lift.blend")))
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / (tag + "-lift.blend")))
     return scene, targets
 
 
@@ -164,7 +170,12 @@ class CarryAudit:
 
 
 def run(tag):
-    scene, targets = build(tag)
+    with study_output(OUT, tag, "lift") as out:
+        rebuild(tag, out)
+
+
+def rebuild(tag, out):
+    scene, targets = build(tag, out)
     audit = CarryAudit(scene)
     rows, report = measure(scene, tag, targets, lift.CLIPS, audit)
     if audit.errors:
@@ -179,8 +190,8 @@ def run(tag):
         axillaFrames=audit.axilla_frames,
         maxSlipMm=audit.slip,
     )
-    report["sha"] = export_motion(scene, rows, None, OUT, stem, props=PROPS)
-    (OUT / (stem + ".json")).write_text(json.dumps(report), encoding="utf8")
+    report["sha"] = export_motion(scene, rows, None, out, stem, props=PROPS)
+    (out / (stem + ".json")).write_text(json.dumps(report), encoding="utf8")
 
 
 if __name__ == "__main__":

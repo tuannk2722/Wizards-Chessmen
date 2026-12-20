@@ -9,26 +9,13 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lift_queen import OUT, grip, lift
+from review_camera import review_camera
 from runtime_queen import open_scene, standing
 
 
 def review(tag):
     scene = open_scene(OUT / (tag + "-lift.blend"))
-    scene.render.engine = "BLENDER_WORKBENCH"
-    shading = scene.display.shading
-    shading.light = "STUDIO"
-    shading.color_type = "OBJECT"
-    shading.show_cavity = True
-    shading.cavity_type = "WORLD"
-    scene.display.render_aa = "8"
-    scene.render.resolution_x = scene.render.resolution_y = 440
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    cam = bpy.data.objects.new("Review", bpy.data.cameras.new("Review"))
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    cam.data.type = "ORTHO"
-    cam.data.clip_start = 0.001
+    cam = review_camera(scene, 440)
     bones = scene.objects["ARM_Queen"].pose.bones
     chair = scene.objects["ThroneRoot"]
     for name in standing.PARTS:

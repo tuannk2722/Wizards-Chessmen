@@ -164,10 +164,37 @@ def check_sync():
         print("Synchronized", path, frames, flush=True)
 
 
+def check_studies():
+    from pipeline.sources import verify as verify_file
+    from pipeline.validation.queen_rig import check_bind, skin_digest
+
+    lock = json.loads((DIRECTORY / "studies.json").read_text())
+    reference = open_scene(REPORTS / "queen-runtime/20.blend")
+    reduced = geometry(reference), skin_digest(reference)
+    for name, end in (("grip", 1111), ("gait", 300), ("lift", 481)):
+        for level in ("20", "Master"):
+            folder = REPORTS / ("queen-" + name)
+            stem = level + "-" + name
+            payload = stem + ".glb"
+            verify_file(folder / payload, lock[payload])
+            scene = open_scene(folder / (stem + ".blend"))
+            if (scene.frame_start, scene.frame_end, scene.render.fps) != (0, end, 30):
+                raise ValueError(f"Timeline mismatch: {stem}")
+            if level == "Master":
+                check_bind(scene)
+                if geometry(scene) != APPROVED:
+                    raise ValueError(f"Changed Front mesh: {stem}")
+            elif (geometry(scene), skin_digest(scene)) != reduced:
+                raise ValueError(f"Changed 20k mesh or weights: {stem}")
+            print("Synchronized", stem, flush=True)
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if args == ["--check-sync"]:
         check_sync()
+    elif args == ["--check-studies"]:
+        check_studies()
     elif not args:
         build()
         from preview_support import CONFIG, catalog

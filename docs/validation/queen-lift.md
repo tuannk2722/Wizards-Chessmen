@@ -2,6 +2,8 @@
 
 Ngày 20/12/2026, nhánh `feat/queen-sit-stand`, nền `069aac2`. Chủ dự án duyệt 3D và mở [3E](../decisions/021-queen-lift.md). Codex dựng chuyển động, tích hợp, kiểm tra và tự rà soát. Một agent phụ trách trình xem và hồi quy 3D. Chủ dự án đã duyệt kết quả 3E. Chưa có đánh giá mỹ thuật độc lập. Công cụ cục bộ, không tốn credit dịch vụ.
 
+Khi dựng lại, đối chiếu cả [khóa 3F](queen-sync.md).
+
 ## Cách xem
 
 Chạy theo [README](../../README.md). Hai cảnh `20-lift.blend` và `Master-lift.blend` trong `validation/latest/queen-lift` giữ action `AN_Queen_Carry` và `AN_Throne_Carry`. Giới hạn thời gian Blender ở 0–240 cho LiftLeft hoặc 241–481 cho LiftRight. Trình xem tính từ 0 ở mỗi bài. Nhấn **Phát** ở góc chéo bên hông để thấy khoảng cách từ đế ngai xuống sàn. Chọn **Hai tay**, **Từ trên**, bỏ lưới và dùng 0,25× để kiểm tra lúc đổi từ nắm sang nhả.

@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "queen:check": "npm run build && npm test && npm run smoke && npm run support:smoke && npm run motion:smoke && npm run posture:smoke && npm run runtime:check && npm run grip:smoke && npm run gait:smoke && npm run lift:smoke",
     "lift": "node scripts/runtime.mjs --lift",
     "lift:smoke": "node tests/lift.mjs",
     "gait": "node scripts/runtime.mjs --gait",

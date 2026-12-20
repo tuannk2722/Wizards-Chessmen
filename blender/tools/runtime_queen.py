@@ -2,6 +2,7 @@
 
 import json
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,7 +13,7 @@ sys.path[:0] = [
     str(Path(__file__).resolve().parent),
     str(Path(__file__).resolve().parents[1]),
 ]
-from characters.queen import mobility, posture
+from characters.queen import master, mobility, posture
 from export_motion import export_motion
 from motion_queen import APPROVED, digest, evaluate, geometry, open_scene, standing
 from pipeline.geometry.inspect_mesh import positions, values
@@ -151,6 +152,67 @@ def prepare(level, out):
     return path, report
 
 
+def relink_normal(path):
+    open_scene(path)
+    image = bpy.data.images["QueenTrial"]
+    if not image.packed_file:
+        raise ValueError("Missing packed normal map")
+    image.filepath_raw = "//normal.png"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), relative_remap=False)
+
+
+@contextmanager
+def study_output(out, tag, study):
+    """Keep the last reviewed set if a rebuild fails or differs from approval."""
+    stem = f"{tag}-{study}"
+    lock = json.loads((SOURCE.parent / "studies.json").read_text())
+    payload = stem + ".glb"
+    expected = lock[payload]
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out) as temp:
+        folder = Path(temp)
+        yield folder
+        verify(folder / payload, expected)
+        report = json.loads((folder / (stem + ".json")).read_text(encoding="utf8"))
+        if report["sha"] != expected or report["source"] != digest(SOURCE):
+            raise ValueError(f"Stale report: {stem}")
+        names = [payload, stem + ".json", stem + ".blend"]
+        if tag == "20":
+            names.extend(["20.blend", "normal.png"])
+            for name in ("20.blend", stem + ".blend"):
+                relink_normal(folder / name)
+        for name in names:
+            if not (folder / name).is_file():
+                raise FileNotFoundError(folder / name)
+        for name in names:
+            (folder / name).replace(out / name)
+
+
+def prepare_rig(tag, out):
+    if tag not in ("20", "Master"):
+        raise ValueError(tag)
+    out.mkdir(parents=True, exist_ok=True)
+    if tag == "20":
+        lock = json.loads((SOURCE.parent / "runtime.json").read_text())
+        path, report = prepare(20, out)
+        if report["triangles"] != lock["triangles"]:
+            raise ValueError("Unexpected reduction")
+        verify(out / "normal.png", lock["sha256"]["normal.png"])
+        scene = open_scene(path)
+        rig = scene.objects["ARM_Queen"]
+    else:
+        scene = open_scene(SOURCE)
+        if geometry(scene) != APPROVED:
+            raise ValueError("Wrong bind")
+        rig = bind(scene)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    master.extend(rig)
+    scene.render.fps = 30
+    scene.frame_start = 0
+    scene.timeline_markers.clear()
+    return scene, rig
+
+
 def build(level, out):
     path, report = prepare(level, out)
     for clip, length in (("seat", 197), ("arm", 151), ("motion", 908)):
@@ -195,12 +257,7 @@ def run(level):
         # Keep the editable QA scenes portable after moving out of staging.
         # Relink only after export to preserve the approved GLB encoding.
         for name in ("20.blend", "20-seat.blend"):
-            open_scene(folder / name)
-            image = bpy.data.images["QueenTrial"]
-            if not image.packed_file:
-                raise ValueError("Missing packed normal map")
-            image.filepath_raw = "//normal.png"
-            bpy.ops.wm.save_as_mainfile(filepath=str(folder / name), relative_remap=False)
+            relink_normal(folder / name)
         for name in [*payloads, "20.blend", "20-seat.blend", "20.json"]:
             (folder / name).replace(OUT / name)
 

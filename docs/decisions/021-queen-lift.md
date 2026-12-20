@@ -12,4 +12,4 @@ Chủ dự án duyệt [3D](020-queen-gait.md) và mở bài tương tác kế t
 
 ## Nghiệm thu
 
-Kiểm tra 20k và Master, đế ngai, đế giày, khớp và bề mặt tay, trang phục, số kênh, nhập lại GLB và phát thật hai chiều ở Chrome. Xem [hồ sơ](../validation/queen-lift.md). Chủ dự án đã duyệt cả hai hướng xoay trên 20k và Master. Giữ 3E làm đối chứng. Chưa mở mốc tiếp theo.
+Kiểm tra 20k và Master, đế ngai, đế giày, khớp và bề mặt tay, trang phục, số kênh, nhập lại GLB và phát thật hai chiều ở Chrome. Xem [hồ sơ](../validation/queen-lift.md). Chủ dự án đã duyệt cả hai hướng xoay trên 20k và Master. Giữ 3E làm đối chứng cho [3F](022-queen-sync.md).

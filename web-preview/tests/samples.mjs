@@ -1,5 +1,20 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { hash } from '../scripts/contract.mjs'
+
+export async function checkStudy(study, lod) {
+  const stem = lod + '-' + study
+  const dir = '../validation/latest/queen-' + study + '/'
+  const lock = JSON.parse(await readFile('../assets/characters/queen/studies.json'))
+  const bytes = await readFile(dir + stem + '.glb')
+  const info = JSON.parse(await readFile(dir + stem + '.json'))
+  assert.equal(hash(bytes), lock[stem + '.glb'], stem + ' differs from approval')
+  assert.equal(info.sha, lock[stem + '.glb'], stem + ' stale report')
+  assert.equal(info.source, hash(await readFile('../assets/characters/queen/model.blend')))
+  const runtime = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
+  if (lod === '20') assert.equal(hash(await readFile(dir + 'normal.png')), runtime.sha256['normal.png'])
+  return { bytes, info }
+}
 
 export function samples(bytes) {
   const length = bytes.readUInt32LE(12)

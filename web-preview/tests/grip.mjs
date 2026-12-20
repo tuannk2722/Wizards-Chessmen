@@ -1,9 +1,8 @@
-import { samples } from './samples.mjs'
+import { checkStudy, samples } from './samples.mjs'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import validator from 'gltf-validator'
-import { hash } from '../scripts/contract.mjs'
 import { serve } from '../scripts/runtime.mjs'
 
 const dir = '../validation/latest/queen-grip/'
@@ -47,11 +46,7 @@ try {
   await page.waitForFunction(() => window.lab)
   let clips, tracks
   for (const lod of ['20', 'Master']) {
-    const stem = lod + '-grip'
-    const bytes = await readFile(dir + stem + '.glb')
-    const info = JSON.parse(await readFile(dir + stem + '.json'))
-    assert.equal(hash(bytes), info.sha)
-    assert.equal(info.source, hash(await readFile('../assets/characters/queen/model.blend')))
+    const { bytes, info } = await checkStudy('grip', lod)
     const { issues } = await validator.validateBytes(bytes)
     assert.equal(issues.numErrors, 0, JSON.stringify(issues.messages.slice(0, 3)))
     assert.equal(info.poses.length, 10)

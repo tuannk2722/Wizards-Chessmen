@@ -8,26 +8,14 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from grip_queen import OUT, grip, open_scene
+from grip_queen import OUT, grip
+from review_camera import review_camera
+from runtime_queen import open_scene
 
 
 def review(tag):
     scene = open_scene(OUT / (tag + "-grip.blend"))
-    scene.render.engine = "BLENDER_WORKBENCH"
-    shading = scene.display.shading
-    shading.light = "STUDIO"
-    shading.color_type = "OBJECT"
-    shading.show_cavity = True
-    shading.cavity_type = "WORLD"
-    scene.display.render_aa = "8"
-    scene.render.resolution_x = scene.render.resolution_y = 400
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    cam = bpy.data.objects.new("Review", bpy.data.cameras.new("Review"))
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    cam.data.type = "ORTHO"
-    cam.data.clip_start = 0.001
+    cam = review_camera(scene, 400)
     for obj in scene.objects:
         obj.color = (
             (0.19, 0.5, 0.53, 1)

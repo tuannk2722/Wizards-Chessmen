@@ -1,6 +1,8 @@
 # Hậu 3D · Đi và xoay tại chỗ
 
-Ngày 20/12/2026, nhánh `feat/queen-sit-stand`, nền `069aac2`. Chủ dự án đã duyệt 3C. Codex dựng và tự kiểm tra bài mới theo [ADR-020](../decisions/020-queen-gait.md). Một agent phụ trách trình xem và kiểm tra hồi quy 3C. Chưa có đánh giá độc lập hay duyệt mỹ thuật 3D. Dùng máy và công cụ cục bộ, không dùng credit dịch vụ.
+Ngày 20/12/2026, nhánh `feat/queen-sit-stand`, nền `069aac2`. Chủ dự án đã duyệt 3C. Codex dựng và tự kiểm tra bài mới theo [ADR-020](../decisions/020-queen-gait.md). Một agent phụ trách trình xem và kiểm tra hồi quy 3C. Chủ dự án đã duyệt 3D. Chưa có đánh giá độc lập. Dùng máy và công cụ cục bộ, không dùng credit dịch vụ.
+
+Khi dựng lại, đối chiếu cả [khóa 3F](queen-sync.md).
 
 ## Cách xem
 

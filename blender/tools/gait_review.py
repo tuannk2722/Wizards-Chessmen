@@ -8,27 +8,14 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gait_queen import OUT, open_scene, standing
+from gait_queen import OUT
+from review_camera import review_camera
+from runtime_queen import open_scene, standing
 
 
 def review(tag):
     scene = open_scene(OUT / (tag + "-gait.blend"))
-    scene.render.engine = "BLENDER_WORKBENCH"
-    shading = scene.display.shading
-    shading.light = "STUDIO"
-    shading.color_type = "SINGLE"
-    shading.single_color = (0.86, 0.67, 0.41)
-    shading.show_cavity = True
-    shading.cavity_type = "WORLD"
-    scene.display.render_aa = "8"
-    scene.render.resolution_x = scene.render.resolution_y = 400
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    cam = bpy.data.objects.new("Review", bpy.data.cameras.new("Review"))
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    cam.data.type = "ORTHO"
-    cam.data.clip_start = 0.001
+    cam = review_camera(scene, 400, (0.86, 0.67, 0.41))
     bones = scene.objects["ARM_Queen"].pose.bones
 
     def shot(f, deg, mode="full"):
