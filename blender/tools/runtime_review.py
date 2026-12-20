@@ -56,6 +56,9 @@ def render(tag, clip):
         bpy.ops.render.render(write_still=True)
 
 
-for tag in ("master", 10, 20, 40):
+args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+if args not in ([], ["--approved"]):
+    raise ValueError("Expected --approved or no arguments")
+for tag in (("master", 20) if args else ("master", 10, 20, 40)):
     for clip in ("arm", "seat"):
         render(tag, clip)

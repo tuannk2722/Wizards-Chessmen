@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import validator from 'gltf-validator'
 import { hash } from '../scripts/contract.mjs'
 import { serve } from '../scripts/runtime.mjs'
-import { checkStudy, samples } from './samples.mjs'
+import { studyLevels } from './samples.mjs'
 import { angles, checkSoles, makeSheet, playback } from './player.mjs'
 
 const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
@@ -12,9 +11,7 @@ const dir = '../validation/latest/queen-lift/'
 const clips = { LiftLeft: [0, 240], LiftRight: [241, 481] }
 const throneSource = hash(await readFile('../assets/props/throne/model.blend'))
 const report = {}
-let channels
-for (const lod of ['20', 'Master']) {
-  const { bytes, info } = await checkStudy('lift', lod)
+for await (const { lod, info, gltf, tracks, summary } of studyLevels('lift', 188)) {
   assert.equal(info.throneSource, throneSource)
   assert.deepEqual(info.clips, clips)
   assert.deepEqual(info.clashes, {})
@@ -36,23 +33,10 @@ for (const lod of ['20', 'Master']) {
   }
   assert.ok(info.flatSlipMm < 0.005 && info.maxSlipMm < 0.02)
   assert.ok(info.sizes.maxPropScaleError < 1e-5 && info.sizes.maxSegmentDeltaMm < 0.001)
-  const { issues } = await validator.validateBytes(bytes)
-  assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages.slice(0, 3)))
-  const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
-  assert.equal(gltf.nodes.filter((n) => n.skin != null).length, 8)
-  assert.equal(gltf.skins[0].joints.length, 62)
-  assert.equal(gltf.animations.length, 1)
   const prop = gltf.nodes.find((n) => n.name === 'ThroneRoot')
   assert.deepEqual(prop.children.map((i) => gltf.nodes[i].name).sort(), ['Grip_L', 'Grip_R', 'ThroneMesh'])
-  const tracks = samples(bytes)
   assert.ok(tracks['ThroneRoot/rotation'] && tracks['ThroneRoot/translation'])
-  assert.equal(Object.keys(tracks).length, 188)
-  if (channels) assert.deepEqual(tracks, channels)
-  else channels = tracks
-  if (lod === '20') {
-    assert.ok(gltf.materials.some((m) => m.name === 'QueenIvory' && m.normalTexture))
-  }
-  report[lod] = { sha: info.sha, bytes: bytes.length, channels: Object.keys(tracks).length }
+  report[lod] = summary
 }
 
 function inspectCarry(clip) {

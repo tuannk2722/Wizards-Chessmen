@@ -1,4 +1,4 @@
-import { samples } from './samples.mjs'
+import { checkQueenAnimation, samples } from './samples.mjs'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
@@ -37,14 +37,10 @@ async function verify(name, sha) {
   const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
   assert.equal(issues.numWarnings, 0)
   if (!sha) return
-  assert.deepEqual(samples(bytes), masters[name.split('-')[1]])
-  assert.equal(gltf.nodes.filter((n) => n.skin != null).length, 8)
-  assert.equal(gltf.animations.length, 1)
-  assert.equal(gltf.skins[0].joints.length, 62)
+  checkQueenAnimation(gltf, name.split('-')[0], lock.triangles)
+  assert.deepEqual(samples(bytes, gltf), masters[name.split('-')[1]])
   const channels = gltf.animations[0].channels
   assert.equal(channels.filter((c) => c.target.path === 'weights').length, name.endsWith('seat') ? 6 : 0)
-  if (name.startsWith('20-'))
-    assert.ok(gltf.materials.some((m) => m.name === 'QueenIvory' && m.normalTexture))
 }
 for (const n of levels) {
   const report = JSON.parse(await readFile(dir + n + '.json'))

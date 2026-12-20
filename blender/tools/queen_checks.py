@@ -3,7 +3,7 @@
 import numpy as np
 from characters.queen import gait, grip, standing
 from mathutils import Vector
-from pipeline.geometry.inspect_mesh import positions, values
+from pipeline.geometry.inspect_mesh import positions, triangle_indices, values
 from pipeline.validation.bind import contacts
 from runtime_queen import SOURCE, digest, evaluate
 
@@ -84,11 +84,7 @@ class SizeAudit:
 def measure(scene, tag, targets, clips, interaction=None):
     bones = scene.objects["ARM_Queen"].pose.bones
     rows, samples, flags, clashes = [], [], {}, {}
-    faces = {}
-    for n in standing.PARTS:
-        mesh = scene.objects[n].data
-        mesh.calc_loop_triangles()
-        faces[n] = values(mesh.loop_triangles, "vertices", 3)
+    faces = {n: triangle_indices(scene.objects[n].data) for n in standing.PARTS}
     anchors = {}
     drift = 0
     for f, feet in enumerate(targets):

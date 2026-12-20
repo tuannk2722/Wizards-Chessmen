@@ -6,7 +6,17 @@ Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. H
 
 Phạm vi hiện tại chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
 
-Nếu máy chưa có kết quả, cài công cụ theo **Dựng lại trên Windows**, dựng model, rig và bản ngồi, xuất trang ngồi bằng `preview_support.py`, sau đó chạy lần lượt 3A, 3B, 3B.5, 3C, 3D, 3E bên dưới. Riêng 3B.5 chỉ cần `runtime_queen.py -- 20` với ba luồng cho lượt kiểm tra này. Không cần dựng bảng đo toàn bàn. Dùng cả 20 và Master cho mỗi bài 3C–3E. Khi có đủ các cảnh, chạy từ gốc và dừng ngay khi một lệnh lỗi.
+**Dựng sạch trong thư mục riêng.** Cài công cụ theo **Dựng lại trên Windows**. Từ gốc kho Git, chọn một đường dẫn chưa tồn tại và chạy lệnh sau.
+
+~~~powershell
+python blender/tools/rebuild_queen.py artifacts/queen-3f-check
+~~~
+
+[Trình dựng](blender/tools/rebuild_queen.py) xác minh SHA-256 của `rest.blend` và `seat.blend` trong `assets/masters/retopo04`. Nó sao chép hai nguồn cùng mã và cấu hình hiện có trên đĩa theo danh sách Git quản lý. Khi thêm tệp mã mới, đưa tệp vào Git trước khi chạy. Lệnh cài thư viện bằng `npm ci` trong bản sao, dựng Hậu và ngai, xuất các tư thế, chạy 3A–3B, kiểm tra đồng bộ, dựng 3B.5 ở mức 20k rồi 3C–3E ở 20k và Master. Cuối cùng kiểm tra sáu cảnh và chạy `queen:check` trong bản sao.
+
+Ảnh Blender và Chrome nằm dưới `validation/latest` **trong thư mục đã chọn**. `runtime_review.py -- --approved` chỉ dựng ảnh Master và 20k. Không cần hai mức nghiên cứu 10k, 40k hay bài đo toàn bàn. Khi lỗi, lệnh dừng và giữ bản sao để điều tra. Chọn thư mục mới khi chạy lại. Không chép kết quả thử về bản đã duyệt.
+
+**Kiểm tra nhanh khi đã có đủ cảnh và thư viện web.** Chạy từ gốc và dừng ngay khi một lệnh lỗi.
 
 ~~~powershell
 python -m ruff check blender
@@ -28,7 +38,7 @@ Dựng từ model Front và ngai chuẩn theo [ADR-021](docs/decisions/021-queen
 
 ~~~powershell
 blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_queen.py -- 20
-blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_queen.py -- Master
+blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_queen.py -- Master
 blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_review.py -- 20
 blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_review.py -- Master
 npm.cmd --prefix web-preview run lift:smoke

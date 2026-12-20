@@ -16,9 +16,10 @@ sys.path[:0] = [
 from characters.queen import master, mobility, posture
 from export_motion import export_motion
 from motion_queen import APPROVED, digest, evaluate, geometry, open_scene, standing
-from pipeline.geometry.inspect_mesh import positions, values
+from pipeline.geometry.inspect_mesh import positions, triangle_indices, values
 from pipeline.sources import ASSETS, REPORTS, verify
-from posture_queen import SIDES, THRONE, attach_throne, bind, check_contacts
+from posture_queen import SIDES, bind, check_contacts
+from props.throne import THRONE, attach_throne
 from runtime_cloth import replace
 
 OUT = REPORTS / "queen-runtime"
@@ -38,8 +39,7 @@ SHARES = {
 def reduce_mesh(obj, budget):
     mesh = obj.data
     if obj.name not in ("Body", "Crown", "Veil"):
-        mesh.calc_loop_triangles()
-        return values(mesh.loop_triangles, "vertices", 3)
+        return triangle_indices(mesh)
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
     for layer in list(mesh.uv_layers):
@@ -57,8 +57,7 @@ def reduce_mesh(obj, budget):
             v.co.z = 0
         if abs(sum(g.weight for g in v.groups) - 1) > 1e-5 or len(v.groups) > 4:
             raise ValueError(obj.name)
-    obj.data.calc_loop_triangles()
-    return values(obj.data.loop_triangles, "vertices", 3)
+    return triangle_indices(obj.data)
 
 
 def exercise(scene, clip):
@@ -86,8 +85,7 @@ def measure(scene, clip):
         faces = {}
         for n in parts:
             mesh = scene.objects[n].data
-            mesh.calc_loop_triangles()
-            faces[n] = values(mesh.loop_triangles, "vertices", 3)
+            faces[n] = triangle_indices(mesh)
     for f in range(scene.frame_end + 1):
         scene.frame_set(f)
         pts = evaluate(scene, parts)

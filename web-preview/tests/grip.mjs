@@ -1,8 +1,7 @@
-import { checkStudy, samples } from './samples.mjs'
+import { studyLevels } from './samples.mjs'
 import assert from 'node:assert/strict'
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import validator from 'gltf-validator'
 import { serve } from '../scripts/runtime.mjs'
 
 const dir = '../validation/latest/queen-grip/'
@@ -44,11 +43,8 @@ try {
   await page.goto(url)
   await page.click('#status button')
   await page.waitForFunction(() => window.lab)
-  let clips, tracks
-  for (const lod of ['20', 'Master']) {
-    const { bytes, info } = await checkStudy('grip', lod)
-    const { issues } = await validator.validateBytes(bytes)
-    assert.equal(issues.numErrors, 0, JSON.stringify(issues.messages.slice(0, 3)))
+  for await (const { lod, info, summary, warnings } of studyLevels('grip', 193)) {
+    const { clips } = info
     assert.equal(info.poses.length, 10)
     assert.equal(Object.keys(info.clips).length, 8)
     const { maxPropScaleError, maxSegmentDeltaMm, frames } = info.sizes
@@ -68,13 +64,7 @@ try {
         }
       }
     }
-    const channels = samples(bytes)
-    assert.equal(Object.keys(channels).length, 193)
-    if (clips) {
-      assert.deepEqual(info.clips, clips)
-      assert.deepEqual(channels, tracks)
-    } else {
-      tracks = channels
+    if (lod === '20') {
       for (const [name, [start, end]] of Object.entries(info.clips)) {
         if (name === 'Hands') continue
         assert.ok(!info.contacts[start] && !info.contacts[end], name + ' release')
@@ -83,7 +73,6 @@ try {
       }
       for (const hits of Object.values(info.contacts)) assert.deepEqual(Object.keys(hits), ['Body/Probe'])
     }
-    clips = info.clips
     await page.goto(url + '?lod=' + lod + '&clip=Throne')
     await page.waitForFunction(() => window.lab)
     const data = await page.evaluate(() => {
@@ -111,7 +100,7 @@ try {
       return true
     })
     assert.ok(stable, 'Inconsistent skinned frame')
-    report[lod] = { ...data, warnings: issues.numWarnings, bytes: bytes.length }
+    report[lod] = { ...data, warnings, bytes: summary.bytes }
     for (const clip of Object.keys(clips)) {
       await page.selectOption('#clip', clip)
       await page.selectOption('#zoom', 'left')

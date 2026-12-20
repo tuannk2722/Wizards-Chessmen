@@ -11,12 +11,11 @@ from mathutils.bvhtree import BVHTree
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.queen import grip, lift
 from export_motion import export_motion
-from pipeline.geometry.inspect_mesh import positions, values
+from pipeline.geometry.inspect_mesh import positions, triangle_indices
+from props.throne import THRONE, attach_throne
 from queen_checks import SizeAudit, measure
 from runtime_queen import (
     REPORTS,
-    THRONE,
-    attach_throne,
     digest,
     prepare_rig,
     study_output,
@@ -62,8 +61,7 @@ class CarryAudit:
             for t in (0, 39, 60, 74, 86, 100, 120, 144, 158, 178, 200, 212, 240)
         }
         mesh = scene.objects["ThroneMesh"].data
-        mesh.calc_loop_triangles()
-        self.tri = values(mesh.loop_triangles, "vertices", 3)
+        self.tri = triangle_indices(mesh)
         self.throne, self.clearance, self.contact = [], [], {}
         self.slip = 0
         self.errors = []

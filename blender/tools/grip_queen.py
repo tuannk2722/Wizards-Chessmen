@@ -13,11 +13,11 @@ sys.path[:0] = [
 ]
 from characters.queen import grip
 from export_motion import export_motion
+from props.throne import attach_throne
 from queen_checks import SizeAudit
 from runtime_queen import (
     REPORTS,
     SOURCE,
-    attach_throne,
     digest,
     evaluate,
     prepare_rig,
@@ -193,7 +193,7 @@ class GraspAudit:
 
 
 def export(scene, tag, clips, out):
-    from pipeline.geometry.inspect_mesh import positions, values
+    from pipeline.geometry.inspect_mesh import positions, triangle_indices
     from pipeline.validation.bind import contacts
 
     props = (
@@ -209,13 +209,12 @@ def export(scene, tag, clips, out):
     grasp = GraspAudit(scene)
     flags = {}
     prop_contacts = {}
-    meshes = {}
-    for n in standing.PARTS:
-        mesh = scene.objects[n].data
-        mesh.calc_loop_triangles()
-        meshes[n] = values(mesh.loop_triangles, "vertices", 3)
+    meshes = {n: triangle_indices(scene.objects[n].data) for n in standing.PARTS}
     for name, (start, end) in clips.items():
         print(tag, name, flush=True)
+        prop = None if name == "Hands" else scene.objects["ThroneMesh" if name == "Throne" else name]
+        if prop is not None:
+            meshes["Probe"] = triangle_indices(prop.data)
         previous = {}
         for f in range(start, end + 1):
             scene.frame_set(f)
@@ -243,14 +242,8 @@ def export(scene, tag, clips, out):
                     if (wrist * 1000 - aim).length > 0.02:
                         raise ValueError(("Slip", name, f, wrist * 1000, aim))
             if tag == "20" and (t % 4 == 0 or 38 <= t <= 93):
-                if name != "Hands":
-                    prop = scene.objects["ThroneMesh" if name == "Throne" else name]
-                    prop.data.calc_loop_triangles()
-                    faces = values(prop.data.loop_triangles, "vertices", 3)
-                    xyz = positions(prop) * 1000
-                    # Record contacts with rigid probes separately from cloth layering.
-                    pts["Probe"] = xyz
-                    meshes["Probe"] = faces
+                if prop is not None:
+                    pts["Probe"] = positions(prop) * 1000
                 hits = contacts(pts, meshes)
                 if "Probe" in pts:
                     pairs = {k: len(v) for k, v in hits.items() if k.endswith("/Probe")}

@@ -2,17 +2,14 @@ import { angles, checkSoles, makeSheet, playback } from './player.mjs'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import validator from 'gltf-validator'
 import { serve } from '../scripts/runtime.mjs'
-import { checkStudy, samples } from './samples.mjs'
+import { studyLevels } from './samples.mjs'
 
 const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
 const dir = '../validation/latest/queen-gait/'
 const clips = { Walk: [0, 120], TurnLeft: [121, 210], TurnRight: [211, 300] }
 const report = {}
-let channels
-for (const lod of ['20', 'Master']) {
-  const { bytes, info } = await checkStudy('gait', lod)
+for await (const { lod, info, summary } of studyLevels('gait', 186)) {
   assert.deepEqual(info.clips, clips)
   assert.deepEqual(info.clashes, {})
   assert.ok(info.flatSlipMm < 0.005)
@@ -20,20 +17,7 @@ for (const lod of ['20', 'Master']) {
     assert.equal(Object.keys(info.flags).length, 301)
     assert.ok(Object.values(info.flags).every((row) => !row.Veil && !row.Body))
   }
-  const { issues } = await validator.validateBytes(bytes)
-  assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages.slice(0, 3)))
-  const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
-  assert.equal(gltf.nodes.filter((n) => n.skin != null).length, 8)
-  assert.equal(gltf.skins[0].joints.length, 62)
-  assert.equal(gltf.animations.length, 1)
-  const tracks = samples(bytes)
-  assert.equal(Object.keys(tracks).length, 186)
-  if (channels) assert.deepEqual(tracks, channels)
-  else channels = tracks
-  if (lod === '20') {
-    assert.ok(gltf.materials.some((m) => m.name === 'QueenIvory' && m.normalTexture))
-  }
-  report[lod] = { sha: info.sha, bytes: bytes.length, channels: Object.keys(tracks).length }
+  report[lod] = summary
 }
 
 function checkMotion({ clip, max }) {

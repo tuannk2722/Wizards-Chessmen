@@ -84,7 +84,8 @@ if __name__ == "__main__":
         raise ValueError("Expected --standing, --posture or no arguments")
     posture = args == ["--posture"]
     if posture:
-        from posture_queen import OUT, THRONE, ensure_approved
+        from posture_queen import OUT
+        from props.throne import THRONE, ensure_approved
     report = json.loads((OUT / "motion.json").read_text(encoding="utf-8"))
     path = OUT / "motion.blend"
     if posture and (report["throne"] != digest(THRONE)

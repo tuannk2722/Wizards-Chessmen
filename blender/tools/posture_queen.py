@@ -23,46 +23,13 @@ from characters.queen.posture import (
     timing,
 )
 from motion_queen import APPROVED, digest, evaluate, geometry, open_scene, standing
-from pipeline.geometry.inspect_mesh import positions, values
-from pipeline.sources import ASSETS, REPORTS, master
+from pipeline.geometry.inspect_mesh import positions, triangle_indices
+from pipeline.sources import REPORTS, master
 from pipeline.validation.bind import contacts
+from props.throne import THRONE, attach_throne
 
 OUT = REPORTS / "queen-posture"
-THRONE = ASSETS / "props/throne/model.blend"
 PARTS = standing.PARTS
-
-
-def ensure_approved(path=THRONE):
-    # Blender rewrites file metadata on save. Pin the surface and grip transforms.
-    import hashlib
-
-    if (
-        digest(path)
-        == "d31c85a006d7d79827a5476e1cd7a9eb91344351a78a22a3d6a4c14bc7fa4010"
-    ):
-        return
-    names = ["ThroneRoot", "ThroneMesh", "Grip_L", "Grip_R"]
-    with bpy.data.libraries.load(str(path)) as (_, data):
-        data.objects = names.copy()
-    objs = dict(zip(names, data.objects, strict=True))
-    try:
-        h = hashlib.sha256()
-        mesh = objs["ThroneMesh"].data
-        h.update(values(mesh.vertices, "co", 3, np.float32).tobytes())
-        h.update(values(mesh.loops, "vertex_index").tobytes())
-        for name, obj in objs.items():
-            if name != "ThroneRoot" and obj.parent != objs["ThroneRoot"]:
-                raise ValueError("Detached throne part")
-            h.update(np.asarray(obj.matrix_world, dtype="f").tobytes())
-        if (
-            h.hexdigest()
-            != "534db6f181ae571dea2df3e3644eecc3dcb8b1156e0d8f11d05406e03e276e80"
-        ):
-            raise ValueError("Throne geometry needs a support review")
-    finally:
-        for obj in data.objects:
-            if obj:
-                bpy.data.objects.remove(obj, do_unlink=True)
 
 
 def bind(scene):
@@ -77,14 +44,6 @@ def bind(scene):
     if geometry(scene) != APPROVED:
         raise ValueError("Geometry differs from the accepted 3A Queen")
     return rig
-
-
-def attach_throne(scene):
-    ensure_approved()
-    with bpy.data.libraries.load(str(THRONE)) as (_, data):
-        data.objects = ["ThroneRoot", "ThroneMesh", "Grip_L", "Grip_R"]
-    for obj in data.objects:
-        scene.collection.objects.link(obj)
 
 
 def animate():
@@ -153,7 +112,7 @@ def check_contacts(pts, rest, faces, time):
 
 
 def verify(scene):
-    from pipeline.validation.queen_rig import check_bind
+    from characters.queen.rig_checks import check_bind
 
     check_bind(scene)
     if geometry(scene) != APPROVED:
@@ -162,8 +121,7 @@ def verify(scene):
     faces, rest = {}, {}
     for name in names:
         obj = scene.objects[name]
-        obj.data.calc_loop_triangles()
-        faces[name] = values(obj.data.loop_triangles, "vertices", 3)
+        faces[name] = triangle_indices(obj.data)
         rest[name] = positions(obj) * 1000
     soles = [
         (sign * rest["Body"][:, 0] > 0) & (rest["Body"][:, 2] < 0.1)

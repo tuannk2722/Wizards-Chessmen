@@ -7,6 +7,12 @@ def values(items, field, width=1, dtype=np.int32):
     return result.reshape(-1, width) if width > 1 else result
 
 
+def triangle_indices(mesh):
+    """Read triangles in Blender loop order without modifying the mesh."""
+    mesh.calc_loop_triangles()
+    return values(mesh.loop_triangles, "vertices", 3)
+
+
 def positions(obj):
     matrix = np.asarray(obj.matrix_world, dtype=np.float32)
     local = values(obj.data.vertices, "co", 3, np.float32)
