@@ -53,6 +53,12 @@ Ngai dùng mặt chân đế mới theo [ADR-016](decisions/016-throne.md). Mã 
 
 Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` giải khớp chân trên mặt phẳng. `characters/queen/posture.py` đặt nhịp, bước và điều khiển trang phục của Hậu. `posture_queen.py` dựng lại hình thể và rig từ nguồn 04 theo 3A, kiểm tra hình học đã chốt và ghép ngai cố định. Khung 92 phải trùng dáng đứng sau tịnh tiến. Hai đầu 0 và 196 phải trùng dáng ngồi và có đủ tiếp xúc của ngón phải với đùi, ống tay trái với tay vịn và váy với mặt ghế. Bản bake 3B giữ cả chuyển động xương và hiệu chỉnh hình dạng. [Bài kiểm tra](validation/queen-posture.md) nằm riêng ở `validation/latest/queen-posture`.
 
+## Hậu 20k · Đã đóng 3B.5
+
+Theo [ADR-018](decisions/018-queen-runtime.md), chủ dự án chốt bản 20.148 tam giác, tám lớp, 62 xương biến dạng và atlas pháp tuyến 1K làm chuẩn hiển thị Hậu cho bước kế tiếp. Ngai 6.900 tam giác tính riêng. [Bảng khóa](../assets/characters/queen/runtime.json) giữ dấu hình thể Front, số tam giác mỗi lớp và SHA-256 của ba GLB cùng normal map. Không tự cập nhật bảng khóa để vượt kiểm tra.
+
+Master Rig tiếp tục là nơi làm diễn xuất. Khi được mở mốc mới, kiểm tra chuyển động mới trên bản 20k được dựng từ nguồn, đối chiếu cả Master và chạy lại 3A, bài tay và 3B. Bản 10k và 40k là đối chứng. [Báo cáo](validation/queen-runtime.md) ghi các giới hạn còn mở. Chưa mở 3C hay phát hành game-ready.
+
 ## Các bước sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.

@@ -1,6 +1,12 @@
 # Wizard’s Chessmen
 
-Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig, dáng ngồi, 3A và 3B. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). Chưa mở mốc tiếp theo.
+Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig, dáng ngồi, 3A và 3B. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã đóng 3B.5. Chủ dự án chốt Hậu 20k cho bước tiếp theo.** 3C chưa mở. Chưa phát hành game-ready.
+
+## Mốc tiếp quản
+
+- Dựng hình và làm chuyển động trên Front và Master Rig hiện hành. Dùng [bản 20k đã chốt](assets/characters/queen/runtime.json) để kiểm tra hiển thị. 10k và 40k chỉ dùng để so sánh.
+- Nếu đã có các bản xuất cục bộ, chạy `npm.cmd --prefix web-preview run runtime:check` để đối chiếu 20k với mốc đã duyệt. Dùng `npm.cmd --prefix web-preview run runtime` để xem tại http://127.0.0.1:8770/ với mặc định 20k và mức Vừa.
+- Khi bắt đầu mốc mới, đọc [quyết định 3B.5](docs/decisions/018-queen-runtime.md) và [cảnh báo còn mở](docs/validation/queen-runtime.md). Giữ các bài cũ làm đối chứng. Không lấy tệp QA làm nguồn.
 
 ## Mở bản có sẵn
 
@@ -115,3 +121,20 @@ git diff --check
 ~~~
 
 Giữ nguồn 04 để dựng lại và đối chiếu. Không thay model bằng bản T/A, bản tĩnh xuất lại hoặc dữ liệu từ validation. Khi sửa hình thể, xương biến dạng hay trọng số, thực hiện quy trình duyệt lại theo ADR-013 và ADR-015.
+
+## Dựng lại và kiểm tra mốc 3B.5
+
+Cần Chrome, môi trường Blender và npm như trên. Dựng model, 3A và 3B cùng bản xuất trước để có đối chứng. Chạy từ gốc dự án, dừng khi gặp lỗi. Nên chạy tuần tự và đóng các ứng dụng dùng GPU khi đo.
+
+~~~powershell
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_queen.py -- 10 20 40
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_board.py
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_review.py
+npm.cmd --prefix web-preview run runtime:check
+npm.cmd --prefix web-preview run runtime:smoke
+npm.cmd --prefix web-preview run runtime
+~~~
+
+Mở http://127.0.0.1:8770/ trong Chrome. Chọn cảnh, lưới và mức chất lượng. Kéo để xoay, cuộn để phóng to, kéo thanh thời gian để dừng ở khung cần xem. Mức 20k có nút pháp tuyến. Khi dừng toàn bàn và đặt lại về khung 0, Hậu chuyển sang lưới tĩnh. Phát lại để quay về rig. Nút Số đo mở bảng so sánh và ảnh hai môi trường. Dừng máy chủ bằng Ctrl+C.
+
+Mọi kết quả nằm ở `validation/latest/queen-runtime`. Lệnh `runtime:smoke -- --validate` chỉ kiểm GLB. Khi thay đầu vào cần chạy lại toàn bộ quy trình, kể cả ảnh và số đo. Chỉ dùng `browser.json` sau khi phép thử thành công. `measurements.json` lưu tạm từng cảnh để chẩn đoán khi gián đoạn. Xem [phạm vi và kết quả](docs/validation/queen-runtime.md).

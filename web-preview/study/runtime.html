@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>Hậu · Thử hiệu năng 3B.5</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101b1f;
+      color: #f5e5c9;
+      font: 14px system-ui;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100vh;
+      touch-action: none;
+    }
+    header,
+    footer {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      top: 14px;
+    }
+    footer {
+      bottom: 16px;
+    }
+    b {
+      letter-spacing: 0.13em;
+      margin-right: 12px;
+      color: #e3ba7e;
+    }
+    button,
+    select,
+    output,
+    a {
+      font: inherit;
+      background: #18282bec;
+      color: inherit;
+      border: 1px solid #526064;
+      border-radius: 6px;
+      padding: 7px 10px;
+      text-decoration: none;
+    }
+    input {
+      accent-color: #dfb36d;
+      flex: 1;
+      min-width: 80px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover {
+      background: #425151;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+    }
+    #load {
+      position: fixed;
+      top: 45%;
+      left: 10%;
+      width: 80%;
+      text-align: center;
+    }
+    [hidden] {
+      display: none;
+    }
+  </style>
+  <canvas></canvas>
+  <header>
+    <b>HẬU · 3B.5</b>
+    <select id="mode" aria-label="Cảnh">
+      <option value="board">32 quân</option>
+      <option value="pair">Hậu và Mã</option>
+      <option value="seat">Đứng và ngồi</option>
+      <option value="arm">Tay áo</option>
+      <option value="motion">Toàn bộ 3A</option>
+    </select>
+    <select id="lod" aria-label="Lưới">
+      <option value="10">10k</option>
+      <option value="20" selected>20k</option>
+      <option value="40">40k</option>
+      <option>Master</option>
+    </select>
+    <select id="quality" aria-label="Chất lượng">
+      <option value="low">Thấp</option>
+      <option value="mid" selected>Vừa</option>
+      <option value="high">Cao</option>
+    </select>
+    <button id="light">Đổi sáng</button><button id="map">Pháp tuyến</button
+    ><button id="cloth">Trang phục</button><button id="reset">Đặt lại</button
+    ><a href="/results.html">Số đo</a>
+  </header>
+  <div id="load">Đang mở bản thử…</div>
+  <footer>
+    <button id="play">Dừng</button><button id="slow">1×</button
+    ><input aria-label="Khung" type="range" min="0" value="0" id="frame" /><output id="status"></output>
+  </footer>
+  <script type="module" src="/runtime.js"></script>
+</html>

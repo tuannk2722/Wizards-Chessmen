@@ -12,7 +12,8 @@ from pipeline.geometry.inspect_mesh import positions
 from pipeline.sources import master
 
 
-def export_motion(scene, rows, morphs):
+def export_motion(scene, rows, morphs, directory=None, stem="motion"):
+    directory = directory or OUT
     scene.frame_set(0)
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.ops.object.select_all(action="DESELECT")
@@ -39,7 +40,7 @@ def export_motion(scene, rows, morphs):
             elif obj.data.shape_keys:
                 raise ValueError(f"Unexpected shape keys: {name}")
         obj.select_set(True)
-    path = OUT / "motion.pending.glb"
+    path = directory / (stem + ".pending.glb")
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True,
                               export_yup=True, export_tangents=True, export_animations=True,
                               export_morph=True, export_morph_animation=True,
@@ -70,34 +71,35 @@ def export_motion(scene, rows, morphs):
             np.testing.assert_allclose([xyz.min(0), xyz.max(0)], bounds[name], atol=.005,
                                        err_msg=f"GLB {name} frame {frame}")
     result = digest(path)
-    path.replace(OUT / "motion.glb")
+    path.replace(directory / (stem + ".glb"))
     return result
 
 
-args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-if args not in ([], ["--posture"], ["--standing"]):
-    raise ValueError("Expected --standing, --posture or no arguments")
-posture = args == ["--posture"]
-if posture:
-    from posture_queen import OUT, THRONE, ensure_approved
-report = json.loads((OUT / "motion.json").read_text(encoding="utf-8"))
-path = OUT / "motion.blend"
-if posture and (report["throne"] != digest(THRONE)
-                or len(report["morphs"]) != len(report["frames"])):
-    raise ValueError("Run the posture check first")
-if report["failures"] or report["source"] != digest(master("retopo04/rest.blend")) or report["blend"] != digest(path):
-    raise ValueError("Run the mobility check first")
-if posture:
-    ensure_approved()
-if report.get("sculpt") != digest(Path(standing.__file__)):
-    raise ValueError("Rebuild exercise after changing the standing mesh or rig")
-if args == ["--standing"]:
-    previous = json.loads((OUT / "export.json").read_text(encoding="utf-8"))
-    if previous["blend"] != report["blend"] or previous["glb"] != digest(OUT / "motion.glb"):
-        raise ValueError("Re-export the 3A exercise first")
-    report["glb"] = previous["glb"]
-else:
-    report["glb"] = export_motion(open_scene(path), report["frames"], report.get("morphs"))
-if not posture:
-    report.update(standing.review(OUT))
-(OUT / "export.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if args not in ([], ["--posture"], ["--standing"]):
+        raise ValueError("Expected --standing, --posture or no arguments")
+    posture = args == ["--posture"]
+    if posture:
+        from posture_queen import OUT, THRONE, ensure_approved
+    report = json.loads((OUT / "motion.json").read_text(encoding="utf-8"))
+    path = OUT / "motion.blend"
+    if posture and (report["throne"] != digest(THRONE)
+                    or len(report["morphs"]) != len(report["frames"])):
+        raise ValueError("Run the posture check first")
+    if report["failures"] or report["source"] != digest(master("retopo04/rest.blend")) or report["blend"] != digest(path):
+        raise ValueError("Run the mobility check first")
+    if posture:
+        ensure_approved()
+    if report.get("sculpt") != digest(Path(standing.__file__)):
+        raise ValueError("Rebuild exercise after changing the standing mesh or rig")
+    if args == ["--standing"]:
+        previous = json.loads((OUT / "export.json").read_text(encoding="utf-8"))
+        if previous["blend"] != report["blend"] or previous["glb"] != digest(OUT / "motion.glb"):
+            raise ValueError("Re-export the 3A exercise first")
+        report["glb"] = previous["glb"]
+    else:
+        report["glb"] = export_motion(open_scene(path), report["frames"], report.get("morphs"))
+    if not posture:
+        report.update(standing.review(OUT))
+    (OUT / "export.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")

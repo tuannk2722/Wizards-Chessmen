@@ -5,6 +5,9 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "runtime": "node scripts/runtime.mjs",
+    "runtime:check": "node tests/runtime.mjs --locked",
+    "runtime:smoke": "node tests/runtime.mjs",
     "study": "node scripts/bind-study.mjs",
     "study:smoke": "node tests/bind-study.mjs",
     "support:smoke": "node tests/support.mjs",
