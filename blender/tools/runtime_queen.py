@@ -187,6 +187,15 @@ def run(level):
         payloads = ["20-motion.glb", "20-arm.glb", "20-seat.glb", "normal.png"]
         for name in payloads:
             verify(folder / name, lock["sha256"][name])
+        # Keep the editable QA scenes portable after moving out of staging.
+        # Relink only after export to preserve the approved GLB encoding.
+        for name in ("20.blend", "20-seat.blend"):
+            open_scene(folder / name)
+            image = bpy.data.images["QueenTrial"]
+            if not image.packed_file:
+                raise ValueError("Missing packed normal map")
+            image.filepath_raw = "//normal.png"
+            bpy.ops.wm.save_as_mainfile(filepath=str(folder / name), relative_remap=False)
         for name in [*payloads, "20.blend", "20-seat.blend", "20.json"]:
             (folder / name).replace(OUT / name)
 
