@@ -1,12 +1,24 @@
 # Wizard’s Chessmen
 
-Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Mốc hiện tại gồm kho nguồn sáu quân và Hậu ở ba tư thế tĩnh. Xem [kiến trúc](docs/SPEC.md), [kiểm toán](docs/validation/audit.md) và [kết quả kiểm tra](docs/validation/foundation.md).
+Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig, dáng ngồi, 3A và 3B. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã đóng 3B.5. Chủ dự án chốt Hậu 20k cho bước tiếp theo.** 3C chưa mở. Chưa phát hành game-ready.
+
+## Mốc tiếp quản
+
+- Dựng hình và làm chuyển động trên Front và Master Rig hiện hành. Dùng [bản 20k đã chốt](assets/characters/queen/runtime.json) để kiểm tra hiển thị. 10k và 40k chỉ dùng để so sánh.
+- Nếu đã có các bản xuất cục bộ, chạy `npm.cmd --prefix web-preview run runtime:check` để đối chiếu 20k với mốc đã duyệt. Dùng `npm.cmd --prefix web-preview run runtime` để xem tại http://127.0.0.1:8770/ với mặc định 20k và mức Vừa.
+- Khi bắt đầu mốc mới, đọc [quyết định 3B.5](docs/decisions/018-queen-runtime.md) và [cảnh báo còn mở](docs/validation/queen-runtime.md). Giữ các bài cũ làm đối chứng. Không lấy tệp QA làm nguồn.
 
 ## Mở bản có sẵn
 
-- Mở `assets/characters/queen/model.blend` để xem thân đứng, váy và hai ống tay. Bật `COL_Anatomy` và hiển thị Extras để xem 54 mốc. Mở `assets/props/throne/model.blend` để xem ngai và hai điểm cầm.
+- Mở `validation/latest/queen-posture/index.html` trong Chrome để xem 3B trên Hậu đã chốt ở 3A. Thêm `#posture` để phát cả lượt đứng lên, bước ra, lùi về và ngồi xuống. Dùng `#seat` hoặc `#stand` để xem hai dáng chính, `#lap` và `#rail` để theo tay phải và trái, `#feet` để xem chân khi bước. Xem [báo cáo](docs/validation/queen-posture.md).
+- Mở `validation/latest/queen-motion/index.html` trong Chrome để xem [bảy bài vận động 3A](docs/validation/queen-motion.md) trên Hậu mới. Thêm `#motion` để phát toàn bộ hoặc `#grip` để dừng ở khung 403. Chọn **Hạ và gập tay** để chuyển sang bài ngắn trên cùng mẫu. `#arms` phát bài ngắn và `#bend` mở góc chéo khung 107.
+- Bỏ chọn **Trang phục** để xem cơ thể. Dùng `#hand` để theo sát bàn tay hoặc `#drape` để soi mép hai tà. Các địa chỉ `#body`, `#bottom`, `#below` và `#cuff` mở trực tiếp cơ thể, đáy, dưới gấu và trong ống tay. Trong Blender, mở `motion.blend` cho 3A hoặc `standing.blend` cho bài ngắn. Kéo thanh thời gian và ẩn `COL_Clothing` nếu cần.
+- Mở `assets/characters/queen/seated.blend` để chỉnh dáng ngồi cùng ngai. Tay phải của Hậu tựa trên đùi và tay trái buông qua tay vịn. Mở `validation/latest/queen-rig/seated.html` trong Chrome để xoay bản tĩnh và bật tắt tay áo.
+- Mở `assets/characters/queen/rig.blend` để điều khiển Hậu trong Pose Mode. Xem [cách sử dụng và giới hạn](docs/validation/queen-master.md).
+- Mở `assets/characters/queen/model.blend` để xem tám lưới ở dáng đứng Front. Các mốc giải phẫu cũ chỉ dùng trong nghiên cứu T/A. Mở `assets/props/throne/model.blend` để xem ngai và hai điểm cầm.
 - Từ thư mục gốc chạy `npm.cmd --prefix web-preview run preview` rồi mở địa chỉ cục bộ Vite in ra. Dùng `run dev` khi sửa mã. Máy này đã có bản build.
-- Chọn Ngồi, Đứng hoặc Gập khớp. Kéo chuột trái để xoay, cuộn để thu phóng, kéo chuột phải để dịch. Tắt từng lớp và Nét chạm để so bề mặt. Đế, ánh sáng và màu ngà ấm chỉ dùng cho phòng xem.
+- Chọn Ngồi, Đứng hoặc Gập tay. Kéo chuột trái để xoay, cuộn để thu phóng, kéo chuột phải để dịch. Tắt từng lớp và Làm mịn và nét chạm để so bề mặt. Đế, ánh sáng và màu ngà ấm chỉ dùng cho phòng xem.
+- Mở trực tiếp `validation/latest/queen-bind/index.html` trong Chrome để so hai tư thế gắn xương của mẫu lịch sử 04 và từng bài biến dạng. Chọn **Đứng hạ tay** hoặc **Ngồi thử**, bấm **Cận vai** để xem đường ráp. Hai tệp Blender thử nằm cùng thư mục.
 
 ## Dựng lại trên Windows
 
@@ -25,6 +37,7 @@ python -m unittest discover -s blender/tests -v
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/audit.py
 blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/build.py -- queen
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- throne
 npm.cmd --prefix web-preview ci --ignore-scripts --no-fund
 npm.cmd --prefix web-preview run build
 npm.cmd --prefix web-preview test
@@ -32,6 +45,96 @@ npm.cmd --prefix web-preview run smoke
 npm.cmd --prefix web-preview run preview
 ~~~
 
-Dùng `-t 1` khi xuất để ổn định dữ liệu tiếp tuyến. Lệnh build Blender tạo lại hai `model.blend`, giữ một bản trước ở `model.blend1`. Lưu chỉnh sửa thủ công sang tệp khác trước khi dựng lại. Khi đổi nguồn chủ động, cập nhật bảng kê sau duyệt và quản lý texture mới riêng. Không chỉnh tệp trong `web-preview/public` hoặc `dist`.
+Dùng `-t 1` khi xuất để ổn định dữ liệu tiếp tuyến. Lệnh build dựng model, Master Rig, bản ngồi và ba GLB tĩnh. Nếu thiếu ngai, lệnh dựng từ nguồn đã chốt. Giữ bản trước của từng cảnh với đuôi `.blend1`. Lưu chỉnh sửa thủ công sang tệp khác trước khi dựng lại. Khi đổi nguồn chủ động, cập nhật bảng kê sau duyệt và quản lý texture mới riêng. Không chỉnh tệp trong `web-preview/public` hoặc `dist`.
 
 Có thể dọn `validation` rồi chạy lại mà không cần kho cũ. Kiểm tra `validation/latest/audit.json`, `queen.json`, `validator.json`, ảnh Cycles và `browser/`. Nếu thiếu model, chạy lại lệnh Blender. Nếu SHA-256 sai, khôi phục đúng tệp từ bản lưu. [Cài lại các skill](.agents/README.md).
+
+## Thử tư thế gắn xương Hậu
+
+Sau khi có nguồn 04, các mốc giải phẫu và thư viện web, chạy từ gốc. Lệnh thử ghi lại các tệp trong `validation/latest/queen-bind`. Trang HTML gói sẵn hai GLB và Three.js, có thể xem ngoại tuyến.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/study_queen.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --study T
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --study A
+npm.cmd --prefix web-preview run study
+npm.cmd --prefix web-preview run study:smoke
+~~~
+
+## Dựng lại Master Rig Hậu
+
+Lệnh đầu là tùy chọn khi chỉ cần dựng lại từ model đã có. Nếu vừa chạy build, bắt đầu từ lệnh render. Nếu dựng riêng rig, chạy lại build của web để cập nhật danh mục tĩnh. Lệnh đầu kiểm tra lại cả `rig.blend` và `seated.blend` trước khi thay, giữ bản trước cùng tên với đuôi `.blend1`. Các lệnh tiếp theo ghi ảnh, GLB tĩnh và trang xem ngoại tuyến vào `validation/latest/queen-rig`.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --master
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --support
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/preview_support.py
+npm.cmd --prefix web-preview run support:smoke
+~~~
+
+## Kiểm tra vận động 3A
+
+Dùng nguồn 04 đã xác minh và các thư viện web đã cài. Chạy từ gốc theo thứ tự, dừng nếu có lỗi. Các lệnh ghi lại thư mục thử nghiệm `validation/latest/queen-motion`. Lưu chỉnh sửa thủ công ở nơi khác trước khi chạy lại.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/motion_queen.py
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/export_motion.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --motion
+npm.cmd --prefix web-preview run motion:smoke
+~~~
+
+Nếu đã xuất 3A thành công và lưới cùng rig vẫn giữ nguyên, có thể dựng lại riêng bài tay ngắn và cập nhật cùng trang xem. Khi đổi hình học hoặc trọng số, chạy lại toàn bộ 3A để đồng bộ hai bản.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/export_motion.py -- --standing
+npm.cmd --prefix web-preview run motion:smoke
+~~~
+
+## Đứng lên và ngồi xuống · 3B
+
+Dùng nguồn `assets/masters/retopo04/rest.blend` và ngai `assets/props/throne/model.blend` theo ADR-016. Lệnh 3B tự dựng hình thể và rig theo 3A, kiểm tra hình thể đã chốt trước khi tạo tư thế. Dùng thư viện web đã cài. Chạy từ gốc, dừng khi có lỗi. Các lệnh dưới đây ghi lại bài thử trong `validation/latest/queen-posture`. Giữ bản chỉnh tay ở nơi khác.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/posture_queen.py
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/export_motion.py -- --posture
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/render.py -- queen --posture
+npm.cmd --prefix web-preview run posture:smoke
+~~~
+
+
+## Kiểm tra đồng bộ trước khi đóng mốc
+
+Sau khi đã dựng đủ model, rig, dáng ngồi, 3A, bài tay và 3B, chạy từ gốc dự án. Lệnh Blender đọc các cảnh để đối chiếu, không ghi lại mô hình. Bản kiểm tra trình duyệt từ chối cấu hình, model hoặc GLB cũ.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py -- --check-sync
+python -m ruff check blender
+python -m unittest discover -s blender/tests -v
+npm.cmd --prefix web-preview run build
+npm.cmd --prefix web-preview test
+npm.cmd --prefix web-preview run smoke
+npm.cmd --prefix web-preview run support:smoke
+npm.cmd --prefix web-preview run motion:smoke
+npm.cmd --prefix web-preview run posture:smoke
+git diff --check
+~~~
+
+Giữ nguồn 04 để dựng lại và đối chiếu. Không thay model bằng bản T/A, bản tĩnh xuất lại hoặc dữ liệu từ validation. Khi sửa hình thể, xương biến dạng hay trọng số, thực hiện quy trình duyệt lại theo ADR-013 và ADR-015.
+
+## Dựng lại và kiểm tra mốc 3B.5
+
+Cần Chrome, môi trường Blender và npm như trên. Dựng model, 3A và 3B cùng bản xuất trước để có đối chứng. Chạy từ gốc dự án, dừng khi gặp lỗi. Nên chạy tuần tự và đóng các ứng dụng dùng GPU khi đo.
+
+~~~powershell
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_queen.py -- 10 20 40
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_board.py
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_review.py
+npm.cmd --prefix web-preview run runtime:check
+npm.cmd --prefix web-preview run runtime:smoke
+npm.cmd --prefix web-preview run runtime
+~~~
+
+Mở http://127.0.0.1:8770/ trong Chrome. Chọn cảnh, lưới và mức chất lượng. Kéo để xoay, cuộn để phóng to, kéo thanh thời gian để dừng ở khung cần xem. Mức 20k có nút pháp tuyến. Khi dừng toàn bàn và đặt lại về khung 0, Hậu chuyển sang lưới tĩnh. Phát lại để quay về rig. Nút Số đo mở bảng so sánh và ảnh hai môi trường. Dừng máy chủ bằng Ctrl+C.
+
+Mọi kết quả nằm ở `validation/latest/queen-runtime`. Lệnh `runtime:smoke -- --validate` chỉ kiểm GLB. Khi thay đầu vào cần chạy lại toàn bộ quy trình, kể cả ảnh và số đo. Chỉ dùng `browser.json` sau khi phép thử thành công. `measurements.json` lưu tạm từng cảnh để chẩn đoán khi gián đoạn. Xem [phạm vi và kết quả](docs/validation/queen-runtime.md).

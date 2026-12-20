@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hậu · Kiểm tra vận động</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10191c;color:#f4ecdc;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:18px 3vw}
+header,section,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}
+#switch{color:#efc98e;text-underline-offset:4px}
+body:is(.standing,.mobility) figure{background:radial-gradient(ellipse at center,#1c3940,#082630)}
+body:is(.standing,.mobility) canvas{height:clamp(350px,calc(100dvh - 238px),1050px)}
+body:is(.standing,.mobility) output{position:static;background:none;display:block;padding:8px 12px}
+small{letter-spacing:.16em;color:#d7b37d;font-weight:600}
+h1{font:normal 32px Cambria,"Times New Roman",serif;margin:4px 0}
+button,select{font:inherit;color:inherit;padding:8px 12px;cursor:pointer;background:#233236;border:1px solid #486064;border-radius:6px}
+button:hover,select:hover{border-color:#eac18b}
+input{accent-color:#e2b67a;vertical-align:middle}
+figure{position:relative;margin:0;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#435455,#1a2a2e)}
+canvas{display:block;width:100%;height:clamp(320px,66vh,800px);touch-action:none;cursor:grab}
+output{position:absolute;top:12px;left:14px;background:#152327dd;color:#f0cb97;padding:6px 10px;border-radius:5px;pointer-events:none}
+section{margin-top:14px}
+#play{background:#e1ba83;color:#142125;min-width:80px;font-weight:600}
+#time{flex:1;min-width:130px}
+footer{color:#afc2c3;margin-top:12px;font-size:13px}
+@media(max-width:700px){body{font-size:13px}button,select{padding:6px}canvas{height:51vh}h1{font-size:25px}nav,section{gap:6px}#time{flex-basis:100%;order:-1}}
+@media(max-width:700px){body:is(.standing,.mobility) canvas{height:clamp(320px,calc(100dvh - 312px),740px)}}
+</style>
+<main>
+<header><div><small>WIZARD’S CHESSMEN · HẬU</small><h1>Kiểm tra vận động</h1></div>
+<nav>
+<a id="switch" hidden></a>
+<select id="chapter" aria-label="Bài thử"><option value="all">Toàn bộ</option></select>
+<select id="view" aria-label="Góc nhìn"><option value="0">Trước</option><option value="45">Góc chéo</option><option value="90">Trái</option><option value="-90">Phải</option><option value="180">Sau</option></select>
+<button id="reset">Đặt lại góc</button>
+</nav></header>
+<figure><canvas></canvas><output id="label">Đang mở…</output></figure>
+<section>
+<button id="play">Phát</button>
+<select id="speed" aria-label="Tốc độ"><option value="1">1×</option><option value=".25">0,25×</option></select>
+<input id="time" type="range" min="0" value="0" aria-label="Thời điểm">
+<label><input id="clothes" type="checkbox" checked> Trang phục</label>
+</section>
+<footer>Kéo để xoay · Cuộn để phóng to · Kéo chuột phải để dịch<span id="keys"> · Dùng phím ← → để xem từng khung khi chọn thanh thời gian.</span></footer>
+</main>
+<!-- viewer -->
+</html>

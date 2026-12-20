@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hậu · Đối chiếu tư thế gắn xương</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#131c22;color:#e9e4d9;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:20px 3vw}
+header,.tools,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}
+h1{font:500 clamp(23px,3vw,36px) system-ui,sans-serif;letter-spacing:-.03em;margin:4px 0}
+small{color:#dfb97e;font-weight:600;letter-spacing:.12em}
+button,select{font:inherit;color:inherit;padding:8px 12px;cursor:pointer;background:#24343d;border:1px solid #4b5f66;border-radius:6px}
+button:hover,select:hover{border-color:#e1bb83}
+input{accent-color:#dcad70;vertical-align:middle}
+#stage{position:relative;background:radial-gradient(ellipse at top,#34464c,#1c292f);border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(310px,54vh,680px);touch-action:none;cursor:grab}
+#stage:after{content:"";position:absolute;inset:0 50% 0 auto;border-right:1px solid #52626a;pointer-events:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.tag{padding:12px;background:#243239;font-size:17px;color:#f0ca92}
+button[aria-pressed=true]{color:#f0ca92;border-color:#e1bb83}
+.controls{margin-top:14px}
+#step{flex:1;min-width:110px}
+footer{margin-top:12px;color:#b7c4c5;font-size:13px}
+@media(max-width:650px){body{font-size:13px}.tools,.controls{gap:7px}.tag{font-size:14px}canvas{height:42vh;min-height:240px}button,select{padding:6px}output{padding:8px 4px}}
+</style>
+<main>
+<header>
+<div><small>HẬU · ĐỐI CHIẾU LỊCH SỬ 04</small><h1>So sánh tư thế gắn xương</h1></div>
+<div class="tools">
+<select id="test" aria-label="Bài thử"></select>
+<select id="view" aria-label="Góc nhìn"><option value="0">Trước</option><option value="45">Góc ¾</option><option value="90">Trái</option><option value="-90">Phải</option><option value="180">Sau</option></select>
+<button id="detail" aria-pressed="false">Cận vai</button>
+<button id="reset">Đặt lại góc</button>
+</div>
+</header>
+<div id="stage">
+<div class="pair tag"><span>Nền T · 0°</span><span>Nền A · 40°</span></div>
+<canvas></canvas>
+</div>
+<div class="controls">
+<button id="play">Phát</button>
+<select id="speed" aria-label="Tốc độ"><option value="1">1×</option><option value=".25">0,25×</option></select>
+<input type="range" id="step" min="0" aria-label="Mức thử">
+<span id="progress"></span>
+<label><input type="checkbox" id="clothes" checked> Trang phục</label>
+<label><input type="checkbox" id="dots"> Vùng giao</label>
+</div>
+<footer id="note">Đang nạp hai mô hình…</footer>
+</main>
+<!-- viewer -->
+</html>

@@ -48,7 +48,7 @@ try {
   await pose('rest')
   await capture('rest')
   const rest = await canvas.screenshot()
-  for (const layer of ['Váy', 'Tay áo trái', 'Tay áo phải']) await page.getByLabel(layer).uncheck()
+  for (const layer of ['Váy', 'Tay áo trái', 'Tay áo phải', 'Khăn', 'Tà dài', 'Tà ngắn']) await page.getByLabel(layer).uncheck()
   assert.ok(!rest.equals(await canvas.screenshot()))
   await capture('body')
   await pose('flex')

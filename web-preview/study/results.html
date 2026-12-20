@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>3B.5 · Kết quả đo</title>
+  <style>
+    body {
+      margin: 4vw auto;
+      padding: 0 3vw;
+      max-width: 1180px;
+      background: #112126;
+      color: #efe4d1;
+      font: 16px/1.55 system-ui;
+    }
+    h1,
+    h2,
+    a {
+      color: #f0c788;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #445556;
+      padding: 0.6em;
+    }
+    th {
+      font-size: 14px;
+      color: #c0d3d4;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    div {
+      overflow: auto;
+    }
+    img {
+      width: 100%;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    small {
+      color: #b0cacb;
+    }
+    select {
+      padding: 6px;
+      background: #233e44;
+      color: inherit;
+    }
+  </style>
+  <nav>
+    <a href="/">Bàn 32 quân</a><a href="/?mode=seat&lod=20">Đứng và ngồi</a
+    ><a href="/?mode=arm&lod=20">Tay áo</a><a href="/?mode=motion&lod=20">3A</a
+    ><a href="/browser.json">JSON</a>
+  </nav>
+  <h1>Chi phí dựng hình · 3B.5</h1>
+  <p id="env">Chưa có lượt kiểm tra hoàn chỉnh. Chạy runtime:smoke trước khi đọc kết quả.</p>
+  <div>
+    <table>
+      <thead>
+        <tr>
+          <th>Cảnh</th>
+          <th>Lưới</th>
+          <th>Mức</th>
+          <th>FPS</th>
+          <th>p50</th>
+          <th>p95</th>
+          <th>Max</th>
+          <th>GPU p95</th>
+          <th>Lượt vẽ</th>
+          <th>Tam giác</th>
+          <th>GLB MB</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <small
+    >Thời gian tính bằng ms. Lượt vẽ và tam giác là cực đại qua các lượt kết xuất, gồm bóng. GLB tính theo
+    byte tải cục bộ. Mốc tham khảo 30 FPS tương ứng 33,3 ms. Kết quả trên một máy.</small
+  >
+  <p>
+    Trong cảnh toàn bàn, một Hậu có rig, một Hậu tĩnh. Năm loại quân còn lại là lưới thử tải M3B. Mã chỉ
+    có chuyển động vật rắn. Mảnh vỡ dùng lại từ bộ nhớ. Đây là phép đo đồ họa, chưa kiểm tra luật chơi hay
+    diễn xuất 3C.
+  </p>
+  <h2>So sánh cùng tư thế</h2>
+  <p>Từ trái sang phải là Master, 10k, 20k và 40k. Bản 20k có normal map thử khi xem trong Chrome.</p>
+  <select id="shot" aria-label="Góc xem"></select>
+  <div id="gallery" style="display: grid; grid-template-columns: repeat(4, 1fr)"></div>
+  <script type="module">
+    const shots = {
+      'arm-0-0': 'Đứng',
+      'arm-32-45': 'Dang tay',
+      'arm-107-0': 'Gập tay',
+      'arm-107--90': 'Nghiêng trái',
+      'arm-107-90': 'Nghiêng phải',
+      'arm-107-180': 'Sau lưng',
+      'seat-0-45': 'Ngồi',
+      'seat-25--90': 'Rời ghế',
+      'seat-52-90': 'Bước ra',
+      'seat-92-180': 'Đứng trước ghế',
+      'seat-146-90': 'Lùi',
+      'seat-177--90': 'Hạ người',
+      'seat-196-45': 'Ngồi lại',
+    }
+    const select = document.querySelector('select')
+    for (const [id, title] of Object.entries(shots))
+      for (const engine of ['Blender', 'Chrome'])
+        select.add(new Option(engine + ' · ' + title, engine[0].toLowerCase() + '-' + id))
+    select.onchange = () =>
+      document.querySelector('#gallery').replaceChildren(
+        ...['master', 10, 20, 40].map((tag) => {
+          const img = new Image()
+          img.src = select.value.replace('-', '-' + tag + '-') + '.png'
+          img.alt = String(tag)
+          return img
+        }),
+      )
+    select.onchange()
+    const response = await fetch('/browser.json')
+    if (response.ok) {
+      const report = await response.json()
+      document.querySelector('#env').textContent =
+        'Chrome ' +
+        report.version +
+        ' · ' +
+        report.results[0].gpuName +
+        ' · ' +
+        new Date(report.date).toLocaleString('vi-VN')
+      for (const r of report.results) {
+        const tr = document.querySelector('tbody').insertRow()
+        for (const item of [
+          { seat: 'Hậu', pair: 'Hậu và Mã', board: '32 quân' }[r.mode],
+          r.lod,
+          { low: 'Thấp', mid: 'Vừa', high: 'Cao' }[r.quality] + (r.fx ? ' + FXAA' : ''),
+          r.fps.toFixed(1),
+          ...[r.frame.p50, r.frame.p95, r.frame.max, r.gpu?.p95].map((x) => x?.toFixed(1) ?? '—'),
+          r.calls,
+          r.triangles,
+          (Object.values(r.loadInfo).reduce((a, b) => a + b.bytes, 0) / 1e6).toFixed(2),
+        ])
+          tr.insertCell().textContent = item
+      }
+    }
+  </script>
+</html>
