@@ -37,8 +37,8 @@ def strain(reference, xyz, edges, regions):
         selected = delta[mask[edges].all(axis=1)]
         if not len(selected):
             raise ValueError(f"Empty region: {name}")
-        result[name] = dict(vertices=int(mask.sum()), edges=len(selected),
-                            p95=float(np.percentile(selected, 95)), worst=float(selected.max()))
+        result[name] = {"vertices": int(mask.sum()), "edges": len(selected),
+                            "p95": float(np.percentile(selected, 95)), "worst": float(selected.max())}
     return result
 
 
@@ -56,7 +56,7 @@ def measure(points, reference, faces, edges, regions, target=None):
             # Shoulder cuts append vertices after the verified original prefix.
             comparable = xyz[:len(target[name])]
             errors[name] = float(np.sqrt(((comparable - target[name]) ** 2).sum(axis=1).mean()))
-    return dict(intersections={k: len(v) for k, v in collisions.items()}, markersMm=markers,
-                strainPct={n: strain(reference[n], xyz, edges[n], regions[n]) for n, xyz in points.items()},
-                boundsMm={n: [xyz.min(0).tolist(), xyz.max(0).tolist()] for n, xyz in points.items()},
-                referenceRmsMm=errors)
+    return {"intersections": {k: len(v) for k, v in collisions.items()}, "markersMm": markers,
+                "strainPct": {n: strain(reference[n], xyz, edges[n], regions[n]) for n, xyz in points.items()},
+                "boundsMm": {n: [xyz.min(0).tolist(), xyz.max(0).tolist()] for n, xyz in points.items()},
+                "referenceRmsMm": errors}

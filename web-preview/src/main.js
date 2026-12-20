@@ -16,6 +16,13 @@ function surface() {
   model.traverse(obj => {
     if (!obj.isMesh) return
     obj.material.normalScale.setScalar(byId('detail').checked ? 1 : 0)
+    if (!obj.material.normalMap) {
+      const flat = !byId('detail').checked
+      if (obj.material.flatShading !== flat) {
+        obj.material.flatShading = flat
+        obj.material.needsUpdate = true
+      }
+    }
     obj.material.wireframe = byId('wire').checked
   })
   stage.draw()

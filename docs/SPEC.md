@@ -25,31 +25,33 @@ Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiệ
 ## Hợp đồng hình học và kiểm tra
 
 - Kế thừa SPEC cũ §6.1–6.6, §7, §10–12. Blender dùng mét, Z hướng lên, nhìn về −Y. Ô 60 mm theo quyết định ngày 17/12. glTF dùng mét, Y hướng lên, +Z hướng trước. Trình xem không xoay bù. Giữ nguyên tâm của tư thế trên bàn qua các tư thế. Dáng dang tay không phải tư thế chiếm ô.
-- Mỗi nhân vật có một gốc chuyển động dạng `QueenRoot`. Cơ thể, trang phục và đạo cụ theo [danh mục](../assets/sources/parts.json). Giữ ngón liền với tay, vương miện liền với đầu. Hai ống tay riêng, váy giữ nếp. `COL_Anatomy` chỉ chứa mốc định vị. Lớp proxy va chạm sẽ bổ sung khi kiểm tra biến dạng.
+- Mỗi nhân vật có một gốc chuyển động dạng `QueenRoot`. Cơ thể, trang phục và đạo cụ theo [danh mục](../assets/sources/parts.json). Giữ ngón liền với tay. Vương miện là lưới riêng theo xương đầu. Hai ống tay riêng, váy giữ nếp. `COL_Anatomy` chỉ chứa mốc định vị. Lớp proxy va chạm sẽ bổ sung khi kiểm tra biến dạng.
 - `ThroneRoot` mang `ThroneMesh`, `Grip_L`, `Grip_R`. Hai mốc cục bộ lấy từ Rig 05 đã kiểm tra SHA-256 rồi ghi bằng mm vào [prop.json](../assets/props/throne/prop.json). Hệ thống kiểm tra khoảng cách tới bề mặt trong 0,01 mm. Tương lai ngai dẫn hai tay qua IK. Chỉ xác định `ImpactSocket` khi có mặt va chạm đã kiểm chứng.
-- [character.json](../assets/characters/queen/character.json) phiên bản 1 xác định nguồn, ánh xạ mesh, biên hở dự kiến và số tam giác. Pipeline kiểm tra từng mã băm đầu vào, khóa hình học tĩnh, kiểm tra giao tam giác, nhập lại GLB và kiểm tra UV. Validator kiểm tra GLB, node, cấu trúc cha con, ảnh nhúng, số tam giác và mã băm. Trình xem đo lại kích thước và mặt đất sau đổi trục.
+- [character.json](../assets/characters/queen/character.json) phiên bản 1 xác định nguồn, tám lớp hiện hành, số tam giác và ánh xạ riêng cho nghiên cứu 04. Pipeline kiểm tra từng mã băm đầu vào, khóa hình học tĩnh, kiểm tra giao tam giác, nhập lại GLB và kiểm tra UV trên bộ phận có texture. Validator kiểm tra GLB, node, cấu trúc cha con, ảnh nhúng, số tam giác và mã băm. Trình xem đo lại kích thước và mặt đất sau đổi trục.
 - Vite + Three.js + JavaScript phục vụ lab theo ADR-001. React, R3F và TypeScript vẫn dành cho sản phẩm sau lab. Khi tích hợp game, luật cờ quyết định trạng thái. Diễn xuất chỉ đọc giao dịch hợp lệ, không thay kết quả.
 - Chưa nghiệm thu mỹ thuật, phát hành, hiệu năng toàn bàn hay quyền phân phối. Hình, clip nghiên cứu, dữ liệu lớn và bí mật nằm ngoài Git. Tài sản mới cần hồ sơ nguồn, phiên bản, chi phí thực tế, người duyệt và mã băm theo SPEC cũ §6.6.
 
 ## Thử tư thế gắn xương
 
-Theo [ADR-012](decisions/012-queen-bind-study.md), thử hai nền T và A cho Hậu. Cấu hình khớp và trọng số dùng chung thuộc `blender/characters/queen/binding.py`, bài thử thuộc `bind_study.py`. Đo hình học dùng chung ở `blender/pipeline/validation/bind.py`. Lệnh `study_queen.py` đọc model đã chuẩn hóa và nguồn đã kiểm tra. Trang so sánh trong `web-preview/study` chỉ dùng cho QA. Các bước kiểm tra có thể đọc lại đầu ra cùng lần thử trong `validation/latest/queen-bind`. Không đưa chúng vào danh mục sản xuất.
+Theo [ADR-012](decisions/012-queen-bind-study.md), thử hai nền T và A cho Hậu. Cấu hình khớp và trọng số dùng chung thuộc `blender/characters/queen/binding.py`, bài thử thuộc `bind_study.py`. Đo hình học dùng chung ở `blender/pipeline/validation/bind.py`. Lệnh `study_queen.py` dựng lại mẫu lịch sử riêng từ nguồn 04 và mốc giải phẫu. Trang so sánh trong `web-preview/study` chỉ dùng cho QA. Các bước kiểm tra có thể đọc lại đầu ra cùng lần thử trong `validation/latest/queen-bind`. Không đưa chúng vào danh mục sản xuất.
 
 ## Master Rig Hậu
 
-Theo [ADR-013](decisions/013-queen-master.md), dùng T đã sửa làm tư thế gắn xương. Lệnh `rig_queen.py` kiểm tra `model.blend` với nguồn 04 và mốc giải phẫu, sửa bản trong bộ nhớ rồi dựng `rig.blend`. `characters/queen/shoulder.py` xử lý lưới cục bộ và đường ráp. `characters/queen/master.py` định nghĩa điều khiển riêng. Dùng `pipeline/rigging` cho khung xương, IK/FK và trọng số, `pipeline/clothing/queen.py` cho hình dạng trang phục theo khớp. Mở lại tệp và kiểm tra bằng `pipeline/validation/queen_rig.py`. [Báo cáo mới](validation/queen-master.md) thay cho kết luận của lần thử đầu.
-
-Theo [ADR-014](decisions/014-queen-support.md), `characters/queen/support.py` đặt tay trên mặt đỡ và tạo hiệu chỉnh nếp ngồi, độ ép từng ống tay. `seated.blend` là cảnh chỉnh sửa dựng lại từ Master Rig cùng ngai. `preview_support.py` xuất riêng hình học sau biến dạng cho kiểm tra tĩnh bằng trình xem chung. Dáng ngồi của trang so sánh T/A vẫn là bài thử khớp không kèm ngai.
+Theo [ADR-013 cập nhật](decisions/013-queen-master.md), model, rig và bản ngồi dùng dáng gốc Front. `build.py -- queen` dựng lại bộ ba, kiểm tra trước khi thay và xuất ba tư thế tĩnh. `rig_queen.py` có thể dựng riêng rig và bản ngồi từ model chuẩn. Dùng `master.py` cho điều khiển IK và ngón tay, `posture.py` cho nếp ngồi và điểm tì. `preview_support.py` xuất ảnh hình học tĩnh của cùng cảnh ngồi. Các lưới Hậu dùng vật liệu ngà, ngai giữ normal map. Xem [kiểm tra đồng bộ](validation/queen-master.md).
 
 ## Kiểm tra vận động Hậu · 3A
 
-Theo [ADR-015](decisions/015-queen-motion.md), `characters/queen/mobility.py` mô tả dáng đứng và bài thử bằng các điều khiển của Master Rig. `motion_queen.py` ghi và kiểm tra cảnh thử, `export_motion.py` kiểm tra bản bake. Tệp trong `validation/latest/queen-motion` chỉ phục vụ đối chiếu cùng lần chạy. Xem [phạm vi và giới hạn](validation/queen-motion.md).
+Theo [ADR-015](decisions/015-queen-motion.md), `characters/queen/mobility.py` giữ lịch bảy bài 3A. `motion_queen.py` dựng lại Hậu từ nguồn 04 và gọi `full_exercise` trên rig toàn thân của mẫu mới. `export_motion.py` kiểm tra bản bake. Tệp trong `validation/latest/queen-motion` chỉ phục vụ đối chiếu cùng lần chạy. Xem [phạm vi và giới hạn](validation/queen-motion.md).
+
+`characters/queen/standing.py` dựng dáng theo Front. Bài 3A và bài tay ngắn dùng chung tám lưới, khung xương và trọng số. Lệnh xuất 3A cập nhật cả hai bài. Tùy chọn `--standing` giữ 3A khi mã băm còn khớp. Trang xem mở 3A theo mặc định. Chủ dự án đã chốt hình thể 3A này làm chuẩn cho 3B. Giữ nguyên tọa độ gốc và thứ tự đỉnh theo mặt của tám lưới.
+
+Trong bản duyệt, `Body` phải liền từ đầu qua cổ, thân và hông tới hai chân, từ vai tới từng bàn tay. Khi ẩn `COL_Clothing`, cơ thể và vương miện vẫn hiển thị. Khi mặc áo phải nhìn thấy hai đế giày từ đáy và khoảng trống quanh cổ tay từ dưới ống. Kiểm tra ở cả Blender và Chrome. Bài tay phải trở về dáng Front khi hạ và khi duỗi. Kiểm tra chuyển động sau khi nhập lại GLB trên các khung `armSamples` trong `export.json`.
 
 ## Chuyển tư thế Hậu · 3B
 
 Ngai dùng mặt chân đế mới theo [ADR-016](decisions/016-throne.md). Mã hoàn thiện đạo cụ ở `blender/props/throne.py`. Ngai tĩnh, bản ngồi có rig và bản thử chuyển động phải dùng cùng hình học. Kiểm tra lại điểm cầm mỗi lần dựng.
 
-Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` giải khớp chân trên mặt phẳng. `characters/queen/posture.py` đặt nhịp, bước và điều khiển trang phục của Hậu. `posture_queen.py` đọc rig, cảnh ngồi và ngai. Bản bake 3B giữ cả chuyển động xương và hiệu chỉnh hình dạng. [Bài kiểm tra](validation/queen-posture.md) nằm riêng ở `validation/latest/queen-posture`.
+Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` giải khớp chân trên mặt phẳng. `characters/queen/posture.py` đặt nhịp, bước và điều khiển trang phục của Hậu. `posture_queen.py` dựng lại hình thể và rig từ nguồn 04 theo 3A, kiểm tra hình học đã chốt và ghép ngai cố định. Khung 92 phải trùng dáng đứng sau tịnh tiến. Hai đầu 0 và 196 phải trùng dáng ngồi và có đủ tiếp xúc của ngón phải với đùi, ống tay trái với tay vịn và váy với mặt ghế. Bản bake 3B giữ cả chuyển động xương và hiệu chỉnh hình dạng. [Bài kiểm tra](validation/queen-posture.md) nằm riêng ở `validation/latest/queen-posture`.
 
 ## Các bước sau mốc hiện tại
 

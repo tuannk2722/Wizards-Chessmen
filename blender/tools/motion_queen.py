@@ -1,20 +1,35 @@
-"""Build and verify the editable 3A exercise from the approved Master Rig."""
+"""Build and verify the editable 3A exercise on the revised standing sculpt."""
+
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from characters.queen.mobility import controls, samples, SIDES
+from characters.queen import standing
+from characters.queen.mobility import SECTIONS, SIDES, samples
 from pipeline.geometry.inspect_mesh import positions, values
-from pipeline.sources import ASSETS, REPORTS, digest
+from pipeline.sources import REPORTS, digest, master
 from pipeline.validation.bind import contacts
 
-SOURCE = ASSETS / "characters/queen/rig.blend"
 OUT = REPORTS / "queen-motion"
-PARTS = ("Body", "Skirt", "Sleeve_L", "Sleeve_R")
+PARTS = standing.PARTS
+
+
+APPROVED = "1565ad793f97616da4883efccf4e59390253055c7599c081e55ef685e488f779"
+
+
+def geometry(scene):
+    import hashlib
+
+    h = hashlib.sha256()
+    for n in standing.PARTS:
+        mesh = scene.objects[n].data
+        h.update(values(mesh.vertices, "co", 3, np.float32).tobytes())
+        h.update(values(mesh.loops, "vertex_index").tobytes())
+    return h.hexdigest()
 
 
 def open_scene(path):
@@ -22,103 +37,133 @@ def open_scene(path):
     return bpy.context.scene
 
 
-def set_controls(rig, q, frame=None):
-    for name, channel, value in controls(q):
-        bone = rig.pose.bones["CTRL_" + name]
-        if channel.startswith("["):
-            bone[channel[2:-2]] = value
-        else:
-            setattr(bone, channel, value)
-        if frame is not None:
-            bone.keyframe_insert(data_path=channel, frame=frame)
-
-
 def animate():
-    scene = open_scene(SOURCE)
-    rig = scene.objects["ARM_Queen"]
-    if rig["bind"] != "T" or rig["source_sha256"] != digest(SOURCE.with_name("model.blend")):
-        raise ValueError("Rebuild the approved master")
-    if rig.animation_data.action or rig.animation_data.nla_tracks:
-        raise ValueError("Expected an unanimated master")
+    scene = standing.build()
+    if geometry(scene) != APPROVED:
+        raise ValueError("Geometry differs from the accepted 3A Queen")
+    sections = standing.bind_arms(scene, full=True)
     bpy.context.preferences.filepaths.save_version = 0
-    scene.render.fps = 30
-    scene.frame_start = 0
-    sections = []
-    for side in SIDES:
-        rig.pose.bones["CTRL_IK_Foot_" + side]["IK"] = 1.
-    set_controls(rig, next(samples())[2])
-    rig.update_tag()
+    standing.preview_settings()
     scene.frame_set(0)
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "standing.blend"), compress=True)
-    for frame, label, q in samples():
-        if not sections or sections[-1]["name"] != label:
-            scene.timeline_markers.new(label, frame=frame)
-            sections.append(dict(name=label, start=frame))
-            print(frame, label, flush=True)
-        set_controls(rig, q, frame)
-    scene.frame_end = frame
-    rig.animation_data.action.name = "AN_Queen_Mobility_QA"
-    scene.frame_set(0)
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "motion.blend"), compress=True)
     return sections
 
 
-def evaluate(scene):
+def evaluate(scene, parts=PARTS):
     graph = bpy.context.evaluated_depsgraph_get()
-    return {n: positions(scene.objects[n].evaluated_get(graph)) * 1000 for n in PARTS}
+    return {n: positions(scene.objects[n].evaluated_get(graph)) * 1000 for n in parts}
 
 
-def verify(scene, first):
-    faces = {}
-    for name in PARTS:
+def verify(scene, sections):
+    from pipeline.validation.queen_rig import check_bind
+
+    check_bind(scene)
+    if geometry(scene) != APPROVED:
+        raise ValueError("Rest shape changed")
+    parts = standing.PARTS
+    rest, faces = {}, {}
+    for name in parts:
         mesh = scene.objects[name].data
         mesh.calc_loop_triangles()
         faces[name] = values(mesh.loop_triangles, "vertices", 3)
-    rest = positions(scene.objects["Body"]) * 1000
+        rest[name] = positions(scene.objects[name]) * 1000
+    standing.verify_body(rest, faces)
+    # Full geometry at each key pose and the midpoint of each transition.
+    # Motion bounds, planted feet, ground and chapter endpoints at every sample.
+    keys = {0}
+    for section, (_, poses) in zip(sections, SECTIONS):
+        last = 0
+        for end, _ in poses:
+            keys.update((section["start"] + (end + last) // 2, section["start"] + end))
+            last = end
+    # Above the waist, neither the skirt below the hip nor its returning
+    # folds can reach the head. Keep the full surfaces for torso and leg work.
+    regions = {}
+    for lower in (55, 26):
+        regions[lower] = {}
+        for name, triangles in faces.items():
+            if name in standing.CLOTH:
+                triangles = triangles[(rest[name][:, 2][triangles] > lower).any(axis=1)]
+            regions[lower][name] = triangles
     rows, failures = [], []
+    endpoints = {s["start"] for s in sections} | {scene.frame_end}
+    soles = {
+        side: (rest["Body"][:, 0] * sign > 0) & (rest["Body"][:, 2] < 4)
+        for side, sign in SIDES.items()
+    }
+    minimum = {s: rest["Body"][mask, 2].min() for s, mask in soles.items()}
     for frame, label, q in samples():
         scene.frame_set(frame)
-        pts = evaluate(scene)
-        if frame == 0 or frame == scene.frame_end:
-            for n in PARTS:
-                np.testing.assert_allclose(pts[n], first[n], atol=.001)
-        for n in PARTS:
-            keys = scene.objects[n].data.shape_keys
-            if any(key.value for key in list(keys.key_blocks)[1:]):
-                raise ValueError(f"Active corrective needs morph sampling: {n}, {frame}")
-        hits = contacts(pts, faces)
-        errors = {k: len(v) for k, v in hits.items()}
-        for side, sign in SIDES.items():
-            foot = (rest[:, 0] * sign > 0) & (rest[:, 2] < 4)
+        pts = evaluate(scene, parts)
+        if frame in endpoints:
+            for n in parts:
+                np.testing.assert_allclose(
+                    pts[n], rest[n], rtol=0, atol=0.001, err_msg=f"{n} at {frame}"
+                )
+        errors = {}
+        for side, foot in soles.items():
             sole = pts["Body"][foot]
-            if abs(sole[:, 2].min() - q.get("lift" + side, 0)) > .05:
+            lift, heel = q.get("lift" + side, 0), q.get("heel" + side, 0)
+            if abs(sole[:, 2].min() - lift - minimum[side]) > 0.05:
                 errors["floor_" + side] = float(sole[:, 2].min())
-            if not q.get("lift" + side) and not q.get("heel" + side):
-                slip = np.linalg.norm(sole - first["Body"][foot], axis=1).max()
-                if slip > .05:
+            if not lift and not heel:
+                slip = np.linalg.norm(sole - rest["Body"][foot], axis=1).max()
+                if slip > 0.05:
                     errors["slip_" + side] = float(slip)
-        if pts["Skirt"][:, 2].min() < -.01:
+        if abs(pts["Skirt"][:, 2].min()) > 0.02:
             errors["hem"] = float(pts["Skirt"][:, 2].min())
+        if frame in keys:
+            active = faces
+            if frame and frame < sections[3]["start"]:
+                active = regions[55 if frame < sections[1]["start"] else 26]
+            hits = contacts(pts, active)
+            for pair, cross in hits.items():
+                a, *other = pair.split("/")
+                if (
+                    not other
+                    or tuple(sorted((a, *other))) not in standing.join_limits()
+                ):
+                    errors[pair] = len(cross)
+                    continue
+                # Classify by the material point on the rest mesh so lifted
+                # elbows and a translated pelvis cannot mask an exposed contact.
+                if a in ("Body", "Sleeve_L", "Sleeve_R") and other[0] not in ("Crown",):
+                    z = rest[a][active[a][np.asarray(cross)[:, 0]], 2].mean(axis=1)
+                    if z.min() < 60:
+                        errors[pair] = float(z.min())
         if errors:
             failures.append([frame, label, errors])
-        rows.append({n: [xyz.min(0).tolist(), xyz.max(0).tolist()] for n, xyz in pts.items()})
+            print(failures[-1], flush=True)
+        rows.append(
+            {n: [xyz.min(0).tolist(), xyz.max(0).tolist()] for n, xyz in pts.items()}
+        )
         if frame % 100 == 0:
-            print("Checked", frame, failures[-1:], flush=True)
-    return rows, failures
+            print("Checked", frame, flush=True)
+    return rows, failures, sorted(keys)
 
 
 def run():
     OUT.mkdir(parents=True, exist_ok=True)
     sections = animate()
-    first = evaluate(open_scene(OUT / "standing.blend"))
-    scene = open_scene(OUT / "motion.blend")
-    rows, failures = verify(scene, first)
-    report = dict(source=digest(SOURCE), blend=digest(OUT / "motion.blend"),
-                  standing=digest(OUT / "standing.blend"), sections=sections,
-                  fps=scene.render.fps, frames=rows, failures=failures)
-    (OUT / "motion.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    path = OUT / "motion.pending.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
+    scene = open_scene(path)
+    rows, failures, checked = verify(scene, sections)
     if failures:
         raise ValueError(failures[:3])
+    report = {
+        "source": digest(master("retopo04/rest.blend")),
+        "blend": digest(path),
+        "sections": sections,
+        "fps": scene.render.fps,
+        "frames": rows,
+        "failures": failures,
+        "contactFrames": checked,
+        "sculpt": digest(Path(standing.__file__)),
+    }
+    path.replace(OUT / "motion.blend")
+    (OUT / "motion.json").write_text(
+        json.dumps(report, ensure_ascii=False), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

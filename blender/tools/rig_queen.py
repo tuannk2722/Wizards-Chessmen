@@ -1,104 +1,177 @@
-"""Build and reopen the approved T master, without using validation files as inputs."""
+"""Publish the locked mesh and editable standing and supported rigs as one set."""
+
 import json
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import bpy
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from characters.queen import binding, master as queen, prepare, shoulder, support
-from pipeline.sources import ASSETS, REPORTS, digest, master
-from pipeline.validation.queen_rig import verify, verify_support
-from pipeline.validation.static import corners
-from props import throne
+sys.path[:0] = [
+    str(Path(__file__).resolve().parent),
+    str(Path(__file__).resolve().parents[1]),
+]
+from characters.queen import master, posture
+from characters.queen.binding import SIDES
+from motion_queen import APPROVED, evaluate, geometry, open_scene, standing
+from pipeline.geometry.inspect_mesh import positions, values
+from pipeline.sources import ASSETS, REPORTS, digest
+from posture_queen import THRONE, attach_throne, bind, check_contacts
 
 DIRECTORY = ASSETS / "characters/queen"
-MODEL = DIRECTORY / "model.blend"
-PENDING = DIRECTORY / "rig.pending.blend"
-OUTPUT = DIRECTORY / "rig.blend"
-SEATED = DIRECTORY / "seated.blend"
-CHAIR = ASSETS / "props/throne/model.blend"
 
 
-def open_file(path):
-    bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False, use_scripts=False)
-    return bpy.context.scene
+def verify(scene, seated=False):
+    if geometry(scene) != APPROVED:
+        raise ValueError("Changed rest geometry")
+    parts = standing.PARTS + (("ThroneMesh",) if seated else ())
+    rest = {n: positions(scene.objects[n]) * 1000 for n in parts}
+    faces = {}
+    for name in parts:
+        mesh = scene.objects[name].data
+        mesh.calc_loop_triangles()
+        faces[name] = values(mesh.loop_triangles, "vertices", 3)
+    standing.verify_body(rest, faces)
+    pts = evaluate(scene, parts)
+    if not seated:
+        for name in parts:
+            np.testing.assert_allclose(
+                pts[name], rest[name], atol=0.001, rtol=0, err_msg=name
+            )
+    errors, supports = check_contacts(pts, rest, faces, 0 if seated else 92)
+    if errors:
+        raise ValueError(errors)
+    return pts, supports
 
 
-def build():
-    spec = json.loads((DIRECTORY / "character.json").read_text(encoding="utf-8"))
-    rest = master(spec["poses"]["rest"]["source"])
-    scene = open_file(rest)
-    source = {part["name"]: corners(scene.objects[key]) for key, part in spec["parts"].items()}
-    seat = master(spec["poses"]["seat"]["source"])
-    scene = open_file(seat)
-    reference = {}
-    for key in ("figure", "fabric"):
-        name = spec["parts"][key]["name"]
-        reference[name], triangles, _ = corners(scene.objects[key])
-        np.testing.assert_array_equal(triangles, source[name][1])
-    prop = json.loads(CHAIR.with_name("prop.json").read_text(encoding="utf-8"))
-    throne.finish(scene.objects[prop["sourceObject"]], prop)
-    chair = corners(scene.objects[prop["sourceObject"]])
-    guides = prepare.anatomy(spec)
-    scene = open_file(MODEL)
-    prepare.verify_saved(scene, guides)
-    for name, xyz in guides.items():
-        np.testing.assert_allclose(scene.objects[name].location, xyz, atol=1e-8)
-    for name, ref in source.items():
-        obj = scene.objects[name]
-        if obj.modifiers or obj.vertex_groups or obj.data.shape_keys:
-            raise ValueError(name)
-        for before, after in zip(ref, corners(obj)):
-            np.testing.assert_array_equal(before, after)
-    shoulder.tailor(scene)
+def apply_pose(scene, seated):
+    rig = scene.objects["ARM_Queen"]
+    arms = {s: posture.arm(sign) for s, sign in SIDES.items()}
+    posture.pose(scene, 0 if seated else 92, arms)
+    action = rig.animation_data.action
+    rig.animation_data.action = None
+    bpy.data.actions.remove(action)
+    if not seated:
+        for key in ("Pelvis", "SkirtHem"):
+            rig.pose.bones["CTRL_" + key].location = (0, 0, 0)
+    rig.update_tag()
+    bpy.context.view_layer.update()
+
+
+def build(publish_model=False):
+    names = ["rig", "seated"]
+    if publish_model:
+        names.insert(0, "model")
+    pending = {n: DIRECTORY / (n + ".pending.blend") for n in names}
+    source = pending.get("model", DIRECTORY / "model.blend")
+    scene = open_scene(source)
+    verify(scene)
+    rig = bind(scene)
+    posture.setup(scene)
+    apply_pose(scene, False)
+    bpy.data.orphans_purge(do_recursive=True)
+    master.extend(rig)
+    rig["bind"] = "Front"
+    rig["source_sha256"] = digest(source)
+    scene.frame_end = scene.frame_start = 1
+    scene.frame_set(1)
     scene.name = "Queen_Master"
-    rig = queen.create(scene, guides)
-    dims = binding.skeleton(guides)
-    support.install(scene, rig, dims, reference)
-    rig["bind"] = "T"
-    rig["seat_sha256"] = digest(seat)
-    rig["source_sha256"] = digest(MODEL)
-    bpy.ops.object.mode_set(mode="POSE")
+    standing.preview_settings()
     for screen in bpy.data.screens:
         for area in screen.areas:
             if area.type == "VIEW_3D":
                 space = area.spaces.active
+                space.overlay.show_overlays = True
                 space.overlay.show_relationship_lines = False
+                space.overlay.show_extras = False
                 space.overlay.show_bones = True
-                space.region_3d.view_perspective = "ORTHO"
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(PENDING), compress=True)
-    saved = open_file(PENDING)
-    report = verify(saved, dims)
-    if report["failures"]:
-        raise ValueError(report["failures"])
-    saved = open_file(PENDING)
-    support.supported(saved, saved.objects["ARM_Queen"], dims)
-    with bpy.data.libraries.load(str(CHAIR)) as (_, data):
-        data.objects = ["ThroneRoot", "ThroneMesh", "Grip_L", "Grip_R"]
-    collection = bpy.data.collections.new("COL_Throne")
-    saved.collection.children.link(collection)
-    for obj in data.objects:
-        collection.objects.link(obj)
-    bpy.context.view_layer.update()
-    for original, actual in zip(chair, corners(saved.objects["ThroneMesh"])):
-        np.testing.assert_array_equal(original, actual)
-    seated = SEATED.with_suffix(".pending.blend")
-    bpy.ops.wm.save_as_mainfile(filepath=str(seated), compress=True)
-    report["support"] = verify_support(open_file(seated))
-    report.update(seated=digest(seated), seatSource=digest(seat), throne=digest(CHAIR))
-    report.update(source=digest(MODEL), sha256=digest(PENDING), blender=bpy.app.version_string)
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "queen-rig.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    for pending, target in ((seated, SEATED), (PENDING, OUTPUT)):
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.wm.save_as_mainfile(filepath=str(pending["rig"]), compress=True)
+    scene = open_scene(pending["rig"])
+    verify(scene)
+    rig = scene.objects["ARM_Queen"]
+    report = {
+        "geometry": APPROVED,
+        "source": digest(source),
+        "sha256": digest(pending["rig"]),
+        "controls": sum(b.name.startswith("CTRL_") for b in rig.data.bones),
+        "deformation": sum(b.use_deform for b in rig.data.bones),
+    }
+    from pipeline.validation.queen_rig import verify as check_rig
+
+    report["ikMm"] = check_rig(scene)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    scene.name = "Queen_Seated"
+    attach_throne(scene)
+    apply_pose(scene, True)
+    standing.preview_settings()
+    before, _ = verify(scene, True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(pending["seated"]), compress=True)
+    after, supports = verify(open_scene(pending["seated"]), True)
+    for name in after:
+        np.testing.assert_allclose(
+            before[name], after[name], atol=0.001, rtol=0, err_msg=name
+        )
+    report.update(
+        seated=digest(pending["seated"]),
+        throne=digest(THRONE),
+        supports=supports,
+        blender=bpy.app.version_string,
+    )
+    for name in names:
+        target = DIRECTORY / (name + ".blend")
         if target.exists():
             shutil.copy2(target, target.with_suffix(".blend1"))
-        pending.replace(target)
-    print("Verified", OUTPUT, report["controls"], "controls", report["deformation"], "deform bones")
+    for name, path in pending.items():
+        path.replace(DIRECTORY / (name + ".blend"))
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (REPORTS / "queen-rig.json").write_text(
+        json.dumps(report, indent=2), encoding="utf8"
+    )
+    print(report)
+
+
+def check_sync():
+    from pipeline.validation.queen_rig import check_bind
+
+    # Only compare saved outputs. No production step reads these QA files.
+    rest, _ = verify(open_scene(DIRECTORY / "model.blend"))
+    seated, _ = verify(open_scene(DIRECTORY / "seated.blend"), True)
+    for path, frames in [
+        (DIRECTORY / "rig.blend", [0]),
+        (DIRECTORY / "seated.blend", [0]),
+        (REPORTS / "queen-motion/motion.blend", [0, 907]),
+        (REPORTS / "queen-motion/standing.blend", [0, 72, 150]),
+        (REPORTS / "queen-posture/motion.blend", [0, 92, 196]),
+    ]:
+        scene = open_scene(path)
+        if geometry(scene) != APPROVED:
+            raise ValueError(path)
+        check_bind(scene)
+        for frame in frames:
+            scene.frame_set(frame)
+            seat = "ThroneMesh" in scene.objects and frame != 92
+            actual = evaluate(scene, standing.PARTS)
+            for n, xyz in actual.items():
+                target = seated[n] if seat else rest[n]
+                if frame == 92:
+                    target = target + (0, -23, 0)
+                np.testing.assert_allclose(
+                    xyz, target, atol=0.001, rtol=0, err_msg=f"{path} {frame} {n}"
+                )
+        print("Synchronized", path, frames, flush=True)
 
 
 if __name__ == "__main__":
-    build()
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if args == ["--check-sync"]:
+        check_sync()
+    elif not args:
+        build()
+        from preview_support import CONFIG, catalog
+
+        catalog(json.loads(CONFIG.read_text(encoding="utf8")))
+    else:
+        raise ValueError(args)

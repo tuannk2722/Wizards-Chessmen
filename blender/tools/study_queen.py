@@ -8,7 +8,8 @@ import numpy as np
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from characters.queen import bind_study as study, prepare, shoulder
+from characters.queen import bind_study as study
+from characters.queen import binding, prepare, shoulder
 from pipeline.geometry.inspect_mesh import positions, values
 from pipeline.rigging.skin import skin
 from pipeline.sources import ASSETS, REPORTS, digest, master
@@ -16,7 +17,7 @@ from pipeline.validation.bind import measure
 from pipeline.validation.static import corners
 
 DIRECTORY = ASSETS / "characters/queen"
-MODEL = DIRECTORY / "model.blend"
+MODEL = master("retopo04/rest.blend")
 OUT = REPORTS / "queen-bind"
 STEPS = 6
 
@@ -26,12 +27,31 @@ def open_scene(path):
     return bpy.context.scene
 
 
+def reference_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    spec = json.loads((DIRECTORY / "character.json").read_text(encoding="utf-8"))
+    guides = prepare.anatomy(spec)
+    scene = open_scene(MODEL)
+    for key, part in spec["referenceParts"].items():
+        obj = scene.objects[key]
+        obj.name = obj.data.name = part["name"]
+        layer = "COL_" + part["layer"].title()
+        if layer not in scene.collection.children:
+            scene.collection.children.link(bpy.data.collections.new(layer))
+        for col in list(obj.users_collection):
+            col.objects.unlink(obj)
+        scene.collection.children[layer].objects.link(obj)
+    prepare.prepare(scene.objects[spec["root"]], guides, spec["referenceParts"])
+    bpy.context.view_layer.update()
+    return scene
+
+
 def inputs(spec):
     refs, faces, uv = {}, {}, {}
     for key in ("rest", "flex", "seat"):
-        scene = open_scene(master(spec["poses"][key]["source"]))
+        scene = open_scene(master(spec["referencePoses"][key]["source"]))
         refs[key] = {}
-        for part, config in spec["parts"].items():
+        for part, config in spec["referenceParts"].items():
             name = config["name"]
             xyz, triangles, tex = corners(scene.objects[part])
             refs[key][name] = xyz
@@ -41,7 +61,7 @@ def inputs(spec):
                 np.testing.assert_array_equal(faces[name], triangles)
                 np.testing.assert_array_equal(uv[name], tex)
     guides = prepare.anatomy(spec)
-    scene = open_scene(MODEL)
+    scene = reference_scene()
     prepare.verify_saved(scene, guides)
     for name, point in guides.items():
         np.testing.assert_allclose(scene.objects[name].location, point, atol=1e-8)
@@ -55,7 +75,7 @@ def inputs(spec):
         np.testing.assert_array_equal(triangles, faces[name])
         np.testing.assert_array_equal(tex, uv[name])
         edges[name] = values(obj.data.edges, "vertices", 2)
-    return refs, faces, edges, study.skeleton(guides)
+    return refs, faces, edges, binding.skeleton(guides)
 
 
 def armature(scene, bones, bind):
@@ -120,7 +140,7 @@ def export_probe(path, parts, records):
 
 
 def run(key, refs, faces, edges, bones, parts):
-    scene = open_scene(MODEL)
+    scene = reference_scene()
     scene.name = "Study_" + key
     body = scene.objects["Body"]
     original_count = shoulder.tailor(scene)
@@ -136,7 +156,7 @@ def run(key, refs, faces, edges, bones, parts):
     masks = {}
     for name, xyz in rest.items():
         obj = scene.objects[name]
-        skin(obj, rig, xyz, study.influences(name, xyz), bind)
+        skin(obj, rig, xyz, binding.influences(name, xyz), bind)
         masks[name] = study.regions(xyz) if name == "Body" else {"all": np.ones(len(xyz), bool)}
     scene.frame_start = 1
     scene.render.fps = 30
@@ -175,8 +195,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     spec = json.loads((DIRECTORY / "character.json").read_text(encoding="utf-8"))
     refs, faces, edges, bones = inputs(spec)
-    report = dict(modelSha256=digest(MODEL), blender=bpy.app.version_string, steps=STEPS,
-                  loads=study.LOADS, candidates={}, glbSha256={}, failedSamples={})
+    report = {"modelSha256": digest(MODEL), "blender": bpy.app.version_string, "steps": STEPS,
+                  "loads": study.LOADS, "candidates": {}, "glbSha256": {}, "failedSamples": {}}
     for key in ("T", "A"):
         rows, checksum = run(key, refs, faces, edges, bones, list(refs["rest"]))
         report["candidates"][key] = rows

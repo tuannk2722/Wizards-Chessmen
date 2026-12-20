@@ -1,6 +1,5 @@
 """Reprofile the front plinth on a fresh copy of the pinned throne, in mm."""
 import numpy as np
-
 from pipeline.geometry.inspect_mesh import values
 
 

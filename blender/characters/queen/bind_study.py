@@ -1,10 +1,8 @@
 """Queen-specific landmark interpretation and FK loads, in metres and degrees."""
 from math import radians
 
-import numpy as np
+from characters.queen.binding import SIDES, ramp
 from mathutils import Matrix, Vector
-
-from characters.queen.binding import SIDES, ramp, skeleton, influences
 
 # Shoulder depression, elbow flexion, wrist bend, arm roll, hip flexion, wrist roll.
 LOADS = {

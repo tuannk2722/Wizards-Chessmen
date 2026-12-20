@@ -1,37 +1,125 @@
-"""Bake a QA-only snapshot of the evaluated seat for browser inspection."""
+"""Static previews from the approved editable Queen, with pose-aware contact checks."""
+
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import bpy
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [
+    str(Path(__file__).resolve().parent),
+    str(Path(__file__).resolve().parents[1]),
+]
+from motion_queen import APPROVED, geometry, open_scene, standing
 from pipeline.export.preview import export_preview
-from pipeline.sources import ASSETS, REPORTS, digest
+from pipeline.geometry.inspect_mesh import positions, values
+from pipeline.sources import ASSETS, REPORTS, ROOT, digest, master
+from posture_queen import THRONE, check_contacts, ensure_approved
 
-queen = ASSETS / "characters/queen"
-source = queen / "seated.blend"
-spec = json.loads((queen / "character.json").read_text(encoding="utf-8"))
-prop = json.loads((ASSETS / "props/throne/prop.json").read_text(encoding="utf-8"))
-directory = REPORTS / "queen-rig"
-directory.mkdir(parents=True, exist_ok=True)
-bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
-if bpy.context.mode != "OBJECT":
-    bpy.ops.object.mode_set(mode="OBJECT")
-scene = bpy.context.scene
-root = scene.objects[spec["root"]]
-graph = bpy.context.evaluated_depsgraph_get()
-parts = {scene.objects[part["name"]]: part for part in spec["parts"].values()}
-meshes = {obj: bpy.data.meshes.new_from_object(obj.evaluated_get(graph), depsgraph=graph,
-                                             preserve_all_data_layers=True) for obj in parts}
-for obj, mesh in meshes.items():
-    obj.modifiers.clear()
-    obj.vertex_groups.clear()
-    obj.data = mesh
-    obj.parent = root
-parts[scene.objects[prop["name"]]] = prop
-bpy.context.view_layer.update()
-pose = dict(label="Hậu trên ngai", triangles=sum(len(obj.data.polygons) for obj in parts))
-result = export_preview(directory, "seated", pose, root, parts, scene.objects[prop["root"]])
-result["source"] = digest(source)
-(directory / "seated.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+QUEEN = ASSETS / "characters/queen"
+CONFIG = QUEEN / "character.json"
+
+
+def snapshot(directory, key, spec, output=None):
+    seated = key == "seat"
+    path = QUEEN / ("seated.blend" if seated else "model.blend")
+    scene = open_scene(path)
+    if geometry(scene) != APPROVED:
+        raise ValueError("Rebuild Queen first")
+    if key == "flex":
+        standing.bind_arms(scene)
+        scene.frame_set(107)
+    root = scene.objects[spec["root"]]
+    names = standing.PARTS
+    rest = {n: positions(scene.objects[n]) * 1000 for n in names}
+    parts = {
+        scene.objects[n]: {"label": spec["parts"][n], "boundary": 0, "sculpt": True}
+        for n in names
+    }
+    if key != "rest":
+        graph = bpy.context.evaluated_depsgraph_get()
+        meshes = {
+            obj: bpy.data.meshes.new_from_object(
+                obj.evaluated_get(graph), depsgraph=graph, preserve_all_data_layers=True
+            )
+            for obj in parts
+        }
+        for obj, mesh in meshes.items():
+            obj.modifiers.clear()
+            obj.vertex_groups.clear()
+            obj.data = mesh
+            obj.parent = root
+    textures = {}
+    prop = None
+    if seated:
+        ensure_approved()
+        config = json.loads(THRONE.with_name("prop.json").read_text(encoding="utf8"))
+        prop = scene.objects[config["root"]]
+        chair = scene.objects[config["name"]]
+        parts[chair] = config
+        textures[chair.name] = digest(THRONE.parent / "textures/T_ThroneMesh_N.png")
+        rest[chair.name] = positions(chair) * 1000
+    bpy.context.view_layer.update()
+
+    def verify():
+        pts, faces = {}, {}
+        for obj in parts:
+            obj.data.calc_loop_triangles()
+            pts[obj.name] = positions(obj) * 1000
+            faces[obj.name] = values(obj.data.loop_triangles, "vertices", 3)
+        failures, _ = check_contacts(pts, rest, faces, 0 if seated else 92)
+        if failures:
+            raise ValueError(failures)
+
+    result = export_preview(
+        directory,
+        output or key,
+        spec["poses"][key],
+        root,
+        parts,
+        prop,
+        contact_check=verify,
+    )
+    result.update(source=digest(path), textures=textures, geometry=APPROVED)
+    return result
+
+
+def catalog(spec):
+    drafts = ROOT / "web-preview/.draft/queen"
+    drafts.mkdir(exist_ok=True, parents=True)
+    poses = [snapshot(drafts, k, spec) for k in spec["poses"]]
+    data = {
+        "schemaVersion": 1,
+        "assetId": "queen",
+        "label": spec["label"],
+        "assetVersion": spec["version"],
+        "status": "draft",
+        "defaultPose": spec["defaultPose"],
+        "unit": "m",
+        "upAxis": "Y",
+        "forwardAxis": "+Z",
+        "clips": [],
+        "poses": poses,
+        "sources": {"retopo04/rest.blend": digest(master("retopo04/rest.blend"))},
+        "props": {"throne": digest(THRONE.with_name("prop.json"))},
+        "propModels": {"throne": digest(THRONE)},
+        "configSha256": digest(CONFIG),
+        "modelSha256": digest(QUEEN / "model.blend"),
+        "geometry": APPROVED,
+        "sculpt": digest(Path(standing.__file__)),
+        "blender": bpy.app.version_string,
+        "credits": 0,
+    }
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    (REPORTS / "queen.json").write_text(text, encoding="utf8")
+    (drafts / "manifest.json").write_text(text, encoding="utf8")
+
+
+if __name__ == "__main__":
+    spec = json.loads(CONFIG.read_text(encoding="utf8"))
+    directory = REPORTS / "queen-rig"
+    directory.mkdir(parents=True, exist_ok=True)
+    result = snapshot(directory, "seat", spec, "seated")
+    (directory / "seated.json").write_text(
+        json.dumps(result, indent=2), encoding="utf8"
+    )

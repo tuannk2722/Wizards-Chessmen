@@ -18,17 +18,17 @@ def inspect_file(key):
         raise ValueError(key)
     parts = {obj.name: inspect_mesh(obj) for obj in scene.objects if obj.type == "MESH"}
     if "/rest-masters/" in key or key == "retopo04/rest.blend":
-        for name in parts:
+        for name,part in parts.items():
             if name.endswith("figure") or name in ("horse", "pawn_body_01"):
-                parts[name]["sections"] = sections(scene.objects[name])
+                part["sections"] = sections(scene.objects[name])
     lo, hi = bounds(parts)
     print(key, len(parts), (hi - lo).round(3), flush=True)
-    return dict(meshes=parts, sizeMm=(hi - lo).tolist(), floorMm=float(lo[2]),
-                centerMm=((hi + lo)[:2] / 2).tolist(),
-                triangles=sum(p["triangles"] for p in parts.values()),
+    return {"meshes": parts, "sizeMm": (hi - lo).tolist(), "floorMm": float(lo[2]),
+                "centerMm": ((hi + lo)[:2] / 2).tolist(),
+                "triangles": sum(p["triangles"] for p in parts.values()),
                 # Hidden, unparented guides are not evaluated by the depsgraph.
-                landmarks={o.name: list(o.matrix_world.translation if o.parent else o.location)
-                           for o in scene.objects if o.type == "EMPTY"})
+                "landmarks": {o.name: list(o.matrix_world.translation if o.parent else o.location)
+                           for o in scene.objects if o.type == "EMPTY"}}
 
 
 def audit():

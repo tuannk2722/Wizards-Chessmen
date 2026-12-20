@@ -6,8 +6,8 @@ import { hash } from './contract.mjs'
 
 const dir = '../validation/latest/queen-bind/'
 const report = JSON.parse(await readFile(dir + 'measurements.json'))
-assert.equal(hash(await readFile('../assets/characters/queen/model.blend')), report.modelSha256,
-  'Model changed. Run study_queen.py again.')
+assert.equal(hash(await readFile('../assets/masters/retopo04/rest.blend')), report.modelSha256,
+  'Reference changed. Run study_queen.py again.')
 const models = {}
 const results = {}
 for (const key of ['T', 'A']) {

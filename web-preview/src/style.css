@@ -2,7 +2,7 @@
 :root { color-scheme: dark; --gold: #e1bf83; --line: #ffffff21; --bg: #101a1d }
 body { margin: 0; background: var(--bg); color: #ede9df; font: 15px/1.5 'Segoe UI', sans-serif }
 header, #views, #poses, label { display: flex; align-items: center }
-header { height: 74px; gap: 15px; font: 25px Georgia, serif; padding: 0 3%; border-bottom: 1px solid var(--line) }
+header { height: 74px; gap: 15px; font: 25px Cambria, serif; padding: 0 3%; border-bottom: 1px solid var(--line) }
 header svg, .eyebrow, i { color: var(--gold) }
 header span, .eyebrow, h2 { font: 600 12px 'Segoe UI', sans-serif; letter-spacing: .16em; text-transform: uppercase }
 header span { margin-left: auto; color: #b4c4c3 }
@@ -17,7 +17,7 @@ footer { bottom: 18px; color: #b0c1c2; font-size: 13px; pointer-events: none }
 i { margin: 0 .7em }
 #notice { top: 40%; white-space: normal; text-align: center; background: var(--bg); padding: 18px 28px; border: 1px solid var(--line) }
 aside { padding: clamp(20px,4vh,48px) 10%; border-left: 1px solid var(--line) }
-h1 { font: 48px/1.1 Georgia, serif; margin: 6px 0 20px }
+h1 { font: 48px/1.1 Cambria, serif; margin: 6px 0 20px }
 h2 { margin: 24px 0 9px; color: #acc1bf; border-top: 1px solid var(--line); padding-top: 21px }
 button,select { font: inherit; font-size: 14px; color: #dee5df; border: 1px solid transparent; border-radius: 4px; padding: 8px 13px; background: transparent; cursor: pointer }
 button:hover, label:hover { background: #ffffff0d; color: white }
@@ -26,7 +26,8 @@ button[aria-pressed=true] { background: #e1bf8320; color: var(--gold); border-co
 #poses { gap: 4px; flex-wrap: wrap }
 #poses button { flex: 1; border-color: var(--line); padding: 9px 5px; white-space: nowrap }
 #poses button[aria-pressed=true] { color: #192224; background: var(--gold); font-weight: 600 }
-label { gap: 12px; cursor: pointer; min-height: 34px }
+#layers { display:grid; grid-template-columns:1fr 1fr; column-gap:6px; font-size:14px }
+label { gap: 7px; cursor: pointer; min-height: 34px }
 input { accent-color: var(--gold); margin: 0; width: 16px; height: 16px; cursor: pointer }
 dl { display: grid; grid-template-columns: auto auto; gap: 6px; color: #acbfbe; border-top: 1px solid var(--line); padding-top: 18px }
 dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: #eee6d9 }

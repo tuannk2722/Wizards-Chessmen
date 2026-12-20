@@ -1,10 +1,9 @@
 """Local shoulder refinement on a working copy of the model, before skinning."""
 import bmesh
 import numpy as np
+from characters.queen.binding import ramp
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-
-from characters.queen.binding import ramp
 from pipeline.validation.static import corners
 
 

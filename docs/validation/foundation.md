@@ -1,5 +1,7 @@
 # Bàn giao phần nền · 19/12/2026
 
+Báo cáo sau mô tả nền lịch sử 04. Đầu ra Hậu hiện hành theo [báo cáo đồng bộ Front](queen-master.md).
+
 Chủ dự án chốt phạm vi theo [ADR-011](../decisions/011-foundation.md). Codex thực hiện kỹ thuật, kiểm toán, dựng, kiểm thử và tự rà soát. Một lượt rà soát độc lập bằng Codex kiểm tra đầu vào, Blender và GLB. Đã bổ sung mã băm cấu hình ngai, chuyển kiểm tra mốc về mô-đun Hậu và chỉ thay model sau khi kiểm tra đủ ba tư thế. Chưa có phê duyệt mỹ thuật hoặc phát hành. Dùng công cụ cục bộ, không dùng credit nhà cung cấp.
 
 ## Hồ sơ nguồn

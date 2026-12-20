@@ -1,7 +1,6 @@
 """Keep anatomical landmarks separate from the visible mesh and future skeleton."""
 import bpy
 from mathutils import Vector
-
 from pipeline.interaction.attachments import marker
 from pipeline.sources import master
 

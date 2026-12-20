@@ -8,11 +8,21 @@
   "defaultPose": "seat",
   "anatomy": "m3b/rest-masters/queen_body.blend",
   "poses": {
+    "rest": {"label": "Đứng", "triangles": 697896},
+    "seat": {"label": "Ngồi", "triangles": 704796, "prop": "throne"},
+    "flex": {"label": "Gập tay", "triangles": 697896}
+  },
+  "parts": {
+    "Body": "Cơ thể", "Crown": "Vương miện", "Veil": "Khăn",
+    "Sleeve_L": "Tay áo trái", "Sleeve_R": "Tay áo phải",
+    "Skirt": "Váy", "Drape": "Tà dài", "Fold": "Tà ngắn"
+  },
+  "referencePoses": {
     "rest": {"source": "retopo04/rest.blend", "label": "T-Pose", "triangles": 43047},
     "seat": {"source": "retopo04/seat.blend", "label": "Ngồi", "triangles": 49947, "prop": "throne"},
     "flex": {"source": "retopo04/flex.blend", "label": "Gập khớp", "triangles": 43047}
   },
-  "parts": {
+  "referenceParts": {
     "figure": {"name": "Body", "layer": "body", "label": "Thân", "boundary": 0},
     "fabric": {"name": "Skirt", "layer": "clothing", "label": "Váy", "boundary": 200},
     "sleeveL": {"name": "Sleeve_L", "layer": "clothing", "label": "Tay áo trái", "boundary": 130},

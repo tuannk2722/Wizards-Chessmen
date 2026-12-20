@@ -1,4 +1,28 @@
-# Hậu · Kiểm tra đường ráp áo và nền Master Rig
+# Hậu · Đồng bộ model, Master Rig và cảnh ngồi
+
+Ngày 20/12/2026, chủ dự án duyệt đồng bộ hình thể Front trước mốc tiếp theo. Codex thực hiện và tự kiểm tra theo [ADR-013 cập nhật](../decisions/013-queen-master.md). Các thông tin về rig T cuối tài liệu là lịch sử. Trạng thái hiện hành dùng tám lưới, 62 xương biến dạng và 72 điều khiển trên Master. Dáng 3B vẫn chờ chủ dự án duyệt mỹ thuật. Chưa đưa vào game-ready. Không dùng dịch vụ tính phí.
+
+## Thao tác trên bản hiện hành
+
+- `assets/characters/queen/model.blend` chứa hình thể nghỉ. Ẩn `COL_Clothing` để xem cơ thể và vương miện. Hình thể nghỉ và đỉnh theo mặt khớp dấu trong ADR-015.
+- `rig.blend` mở ở Pose Mode. FK là mặc định. Trên `CTRL_IK_Hand_L/R` hoặc `CTRL_IK_Foot_L/R`, chỉnh thuộc tính IK và dùng điều khiển cực khuỷu hoặc gối tương ứng. Có điều khiển gót và phần trước bàn chân. Bật nhóm Fingers và Cloth khi cần. Trên `CTRL_Hand_L/R`, dùng Grip, Oppose, Spread, từng ngón và các khớp riêng. Chuyển FK/IK thủ công cần đặt đích và cực phù hợp với tư thế.
+- `seated.blend` có ngai, hai điểm cầm và cùng bộ xương. Trên `CTRL_Pelvis` có Flex, SeatFold, Gather và PressureL/R. Đây là các điều khiển hình dạng, cần đặt tư thế xương cùng lúc. Hai tệp rig cho phép chỉnh trực tiếp, không cài bài diễn đang chạy.
+- Trình xem chung có Đứng, Ngồi, Gập tay. Dáng gập lấy khung 107 của bài ngắn. GLB ngồi độc lập và GLB trong danh mục phải trùng mã băm. Tắt từng lớp trên trang chung. Các lưới Front chưa có UV và normal map riêng. Bật làm mịn để xem bề mặt ngà, ngai vẫn dùng bản đồ pháp tuyến đã kiểm tra.
+
+## Đối chiếu
+
+- Dựng và mở lại BLEND bằng Blender 5.3.0. Kiểm tra bộ xương, thứ tự nhóm, trọng số, dáng gốc cùng tọa độ từng đỉnh sau biến dạng ở 3A khung 0, 907, bài tay 0, 72, 150 và 3B khung 0, 92, 196. Trừ tịnh tiến 23 mm tại 92. Dung sai 0,001 mm. Bản ghi nằm ở `validation/latest/queen-rig.json` và `queen.json`. Các lệnh có trong README.
+- Xem Cycles trước và sau ở `queen-0.png`, `queen-135.png`, `queen-rig/throne-0.png`, `contact-75.png`, `contact--75.png`, `turn--25.png`. Dáng nghỉ đổi từ T sang Front. Vương miện có khe giữa, khăn phủ vai, không còn đai eo cũ. Ngón phải đặt trên váy, mép ống trái tì vào tay vịn. Cho phép nếp vải và bề mặt đỡ chạm theo ADR-017. Hông và đầu gối gập trong váy.
+- Khi xem `reach-25.png`, phát hiện ngón và cổ tay áo theo FK trong khi bàn tay đã chuyển sang IK. Đã đổi cha của điều khiển ngón đầu, cổ tay áo và cơ cấu gập khuỷu. Thử IK tay và chân hai bên ở bốn mức dịch đích, so quan hệ giữa bàn tay với từng gốc ngón và giữa cẳng tay với cổ tay áo. Thử nắm và nhả. Ảnh kết xuất lại cùng góc 25° cho thấy ngón tay liền với bàn tay, cổ tay đi qua lòng ống, không còn kéo sợi ở các đốt. Kiểm tra thêm dáng ngồi không có ngai ở 0°, ±90° và 180°, góc sau khi nâng tay và góc chéo khi hạ tay. Phạm vi này chưa bao phủ mọi phối hợp điều khiển hoặc tương tác cầm vật.
+- Xem Chrome 159 trên trang chung và `queen-rig/seated.html`. So ảnh trước và sau ở góc chéo. Sửa vân bóng đổ trên mặt và hai tà bằng cách chỉnh nguồn sáng và mặt đổ bóng. Dùng `browser/` và `queen-rig/chrome-*.png` để xem các lớp, góc nghiêng, lưng và bản hẹp. Cảnh độc lập cùng 3B giữ thân và chân ở dưới vải. Các giới hạn chuyển động ghi trong [3A](queen-motion.md) và [3B](queen-posture.md).
+
+## Kết quả chạy cục bộ
+
+- Kiểm toán nguồn, năm kiểm thử Python, Ruff và ba kiểm thử Node đạt. Dựng lại trên máy cục bộ, mở lại các cảnh, chạy `--check-sync`, so ba GLB tĩnh sau nhập lại và kiểm tra trong Chrome 159. Trang chung qua ba tư thế, sáu góc và phục hồi sau lỗi 404. Vite cảnh báo kích thước gói JavaScript. Chưa đo hiệu năng toàn bàn.
+- Hai bản GLB ngồi trùng mã băm. Dấu rút gọn BLEND của lần kiểm tra là `4037c673d16e` cho model, `bf2f50cb6da6` cho rig và `b3c0ca1f5274` cho bản ngồi. BLEND có thể thay đổi mã băm sau khi lưu lại. Hình học, xương và trọng số được kiểm tra riêng.
+- Bài 3A và 3B giữ bản động đã kiểm tra trước đợt đồng bộ. Đã mở lại trong Chrome và so các khung mốc trong Blender. Không dựng lại toàn bộ chuyển động trong lần đồng bộ này. Giới hạn hiện tại gồm bước chân ngắn hơi cứng khi ẩn áo, vật liệu chưa có UV riêng và chưa thử chuyển đổi IK ở mọi tư thế.
+
+## Hồ sơ lịch sử · Mẫu T trước đồng bộ
 
 Chủ dự án đã duyệt Master Rig trên nền T đã sửa, khớp cổ, dáng ngồi cùng ngai và phần tay áo ở dáng này. Dùng kết quả đã duyệt làm mốc đối chiếu khi kiểm tra chuyển động. Phạm vi duyệt chưa bao gồm chuyển động liên tục hoặc phát hành trong game.
 

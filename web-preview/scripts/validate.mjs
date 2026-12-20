@@ -14,6 +14,17 @@ for (const folder of drafts.filter(entry => entry.isDirectory())) {
   const source = '.draft/' + id
   const manifest = JSON.parse(await readFile(source + '/manifest.json'))
   checkManifest(manifest, await readFile('../assets/characters/' + id + '/character.json'), id)
+  if (id === 'queen') {
+    const check = async (file, expected) => {
+      if (hash(await readFile('../' + file)) !== expected) throw new Error('Rebuild after changes to ' + file)
+    }
+    await check('blender/characters/queen/standing.py', manifest.sculpt)
+    await check('assets/characters/queen/model.blend', manifest.modelSha256)
+    await check('assets/props/throne/model.blend', manifest.propModels.throne)
+    for (const pose of manifest.poses) {
+      await check('assets/characters/queen/' + (pose.id === 'seat' ? 'seated' : 'model') + '.blend', pose.source)
+    }
+  }
   for (const [prop, digest] of Object.entries(manifest.props)) {
     if (hash(await readFile('../assets/props/' + prop + '/prop.json')) !== digest) {
       throw new Error('Rebuild after editing prop ' + prop)

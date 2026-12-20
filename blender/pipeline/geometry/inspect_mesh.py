@@ -30,8 +30,8 @@ def sections(obj):
         a, b = points[crossing.T]
         t = (height - a[:, 2]) / (b[:, 2] - a[:, 2])
         x, y = (a[:, :2] + t[:, None] * (b - a)[:, :2]).T
-        result.append(dict(zMm=float(height), widthMm=float(np.ptp(x)), depthMm=float(np.ptp(y)),
-                           nearestMidlineMm=float(abs(x).min())))
+        result.append({"zMm": float(height), "widthMm": float(np.ptp(x)), "depthMm": float(np.ptp(y)),
+                           "nearestMidlineMm": float(abs(x).min())})
     return result
 
 
@@ -41,14 +41,14 @@ def inspect_mesh(obj):
     degree = np.bincount(values(mesh.loops, "edge_index"), minlength=len(mesh.edges))
     used = np.bincount(values(mesh.loops, "vertex_index"), minlength=len(points))
     sizes = values(mesh.polygons, "loop_total")
-    return dict(vertices=len(points), triangles=int(sizes.sum() - 2 * len(sizes)),
-                quads=int((sizes == 4).sum()), ngons=int((sizes > 4).sum()),
-                boundary=int((degree == 1).sum()), multiFaceEdges=int((degree > 2).sum()),
-                looseEdges=int((degree == 0).sum()), looseVertices=int((used == 0).sum()),
-                minMm=points.min(axis=0).tolist(), maxMm=points.max(axis=0).tolist(),
-                radiusMm=float(np.linalg.norm(points[:, :2], axis=1).max()),
-                uv=mesh.uv_layers.keys(), groups=obj.vertex_groups.keys(),
-                materials=mesh.materials.keys(), parent=obj.parent.name if obj.parent else None)
+    return {"vertices": len(points), "triangles": int(sizes.sum() - 2 * len(sizes)),
+                "quads": int((sizes == 4).sum()), "ngons": int((sizes > 4).sum()),
+                "boundary": int((degree == 1).sum()), "multiFaceEdges": int((degree > 2).sum()),
+                "looseEdges": int((degree == 0).sum()), "looseVertices": int((used == 0).sum()),
+                "minMm": points.min(axis=0).tolist(), "maxMm": points.max(axis=0).tolist(),
+                "radiusMm": float(np.linalg.norm(points[:, :2], axis=1).max()),
+                "uv": mesh.uv_layers.keys(), "groups": obj.vertex_groups.keys(),
+                "materials": mesh.materials.keys(), "parent": obj.parent.name if obj.parent else None}
 
 
 def bounds(meshes):

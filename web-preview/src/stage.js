@@ -28,9 +28,10 @@ export function createStage(container, onOrbit) {
   key.position.set(-.12, .21, .14)
   key.castShadow = true
   Object.assign(key.shadow.camera, { left: -.12, right: .12, top: .12, bottom: -.12, near: .02, far: .6 })
-  key.shadow.mapSize.set(1024, 1024)
-  key.shadow.normalBias = .00009
-  key.shadow.bias = -.0001
+  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.normalBias = .00014
+  key.shadow.bias = -.0003
+  key.shadow.intensity = .55
   const rim = new THREE.DirectionalLight(0xffdeae, 2.1)
   rim.position.set(.09, .13, -.12)
   scene.add(key, rim, new THREE.HemisphereLight(0xdbeaff, 0x988476, 1.1))
@@ -88,6 +89,7 @@ export function createStage(container, onOrbit) {
     for (const name of Object.keys(pose.layers)) {
       const mesh = model.getObjectByName(name)
       mesh.castShadow = mesh.receiveShadow = true
+      mesh.material.shadowSide = THREE.BackSide
       mesh.material.color.set(0xe0c59c)
       mesh.material.roughness = .72
     }

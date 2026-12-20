@@ -27,3 +27,13 @@ test('rejects corrupt GLB, wrong triangle count and detached grip', async () => 
   const nodes = { ...seated.nodes, Grip_L: 'QueenRoot' }
   await assert.rejects(checkModel(model, { ...seated, nodes }))
 })
+
+
+test('rejects the former four-mesh Queen and a stale seated sculpt', () => {
+  const old = structuredClone(manifest)
+  delete old.poses[0].layers.Crown
+  assert.throws(() => checkManifest(old, config, 'queen'))
+  const stale = structuredClone(manifest)
+  stale.poses.find(p => p.id === 'seat').geometry = 'obsolete'
+  assert.throws(() => checkManifest(stale, config, 'queen'))
+})
