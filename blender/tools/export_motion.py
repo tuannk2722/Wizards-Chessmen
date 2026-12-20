@@ -12,7 +12,7 @@ from pipeline.geometry.inspect_mesh import positions
 from pipeline.sources import master
 
 
-def export_motion(scene, rows, morphs, directory=None, stem="motion"):
+def export_motion(scene, rows, morphs, directory=None, stem="motion", props=()):
     directory = directory or OUT
     scene.frame_set(0)
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -21,7 +21,7 @@ def export_motion(scene, rows, morphs, directory=None, stem="motion"):
     # Keep QueenRoot above the skeleton only. Work on the unsaved export copy.
     parts = standing.PARTS
     extra = ("ThroneRoot", "ThroneMesh", "Grip_L", "Grip_R") if morphs else ()
-    for name in ("QueenRoot", "ARM_Queen", *parts, *extra):
+    for name in ("QueenRoot", "ARM_Queen", *parts, *extra, *props):
         obj = scene.objects[name]
         if name in parts:
             armature, = (m for m in obj.modifiers if m.type == "ARMATURE")
@@ -67,6 +67,9 @@ def export_motion(scene, rows, morphs, directory=None, stem="motion"):
             for name, expected in morphs[frame].items():
                 keys = list(scene.objects[name].data.shape_keys.key_blocks)[1:]
                 np.testing.assert_allclose([k.value for k in keys], expected, atol=.0001)
+        for name in props:
+            matrix = scene.objects[name].matrix_world
+            np.testing.assert_allclose(matrix, bounds[name], atol=0.00001, err_msg=f"{name} {frame}")
         for name, xyz in pts.items():
             np.testing.assert_allclose([xyz.min(0), xyz.max(0)], bounds[name], atol=.005,
                                        err_msg=f"GLB {name} frame {frame}")

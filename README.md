@@ -1,6 +1,54 @@
 # Wizard’s Chessmen
 
-Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig, dáng ngồi, 3A và 3B. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã đóng 3B.5. Chủ dự án chốt Hậu 20k cho bước tiếp theo.** 3C chưa mở. Chưa phát hành game-ready.
+Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
+
+## 3E · Nâng, xoay và đặt ngai
+
+Chạy `npm.cmd --prefix web-preview run lift` từ gốc dự án. Mở [xoay trái](http://127.0.0.1:8773/?clip=LiftLeft) hoặc [xoay phải](http://127.0.0.1:8773/?clip=LiftRight) và nhấn **Phát**. Chọn mốc để dừng ở một tư thế. Xem [hai tay khi xoay](http://127.0.0.1:8773/?clip=LiftLeft&time=120&zoom=hands&angle=45&grid=0) và [đế vừa chạm sàn](http://127.0.0.1:8773/?clip=LiftRight&time=178&angle=0). Có thể ẩn riêng ngai và trang phục. Hai bài độc lập dài 8 giây ở 30 fps.
+
+Dựng từ model Front và ngai chuẩn theo [ADR-021](docs/decisions/021-queen-lift.md). Sau khi cài thư viện web, chạy lần lượt và dừng khi có lỗi. Mở `20-lift.blend` hoặc `Master-lift.blend` trong `validation/latest/queen-lift`. Giới hạn thời gian ở 0–240 cho trái hoặc 241–481 cho phải.
+
+~~~powershell
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_queen.py -- 20
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_queen.py -- Master
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_review.py -- 20
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/lift_review.py -- Master
+npm.cmd --prefix web-preview run lift:smoke
+~~~
+
+Kiểm tra lại `--check-sync`, `runtime:check`, `motion:smoke`, `posture:smoke`, `grip:smoke` và `gait:smoke` theo các mục dưới.
+
+## 3D · Đi và xoay
+
+Chạy `npm.cmd --prefix web-preview run gait` rồi mở [đi một ô](http://127.0.0.1:8772/?clip=Walk), [xoay trái](http://127.0.0.1:8772/?clip=TurnLeft) hoặc [xoay phải](http://127.0.0.1:8772/?clip=TurnRight). Nhấn Phát. Xem [chân trụ](http://127.0.0.1:8772/?clip=Walk&angle=90&zoom=legs&cloth=0&time=39) với lưới cố định cách nhau 10 mm. Máy quay theo đường đi và giữ nguyên hướng để thấy hông chuyển từ bên này sang bên kia. Đổi chiều để xem lại động tác. Mỗi bài dừng ở cuối.
+
+Để dựng lại từ model Front, chạy từ gốc dự án sau khi cài thư viện web. Dừng khi có lỗi. Kết quả ở `validation/latest/queen-gait`. Mở `20-gait.blend` hoặc `Master-gait.blend` và giới hạn thời gian theo [từng bài](docs/validation/queen-gait.md).
+
+~~~powershell
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/gait_queen.py -- 20
+blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/gait_queen.py -- Master
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/gait_review.py -- 20
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/gait_review.py -- Master
+npm.cmd --prefix web-preview run gait:smoke
+~~~
+
+Kiểm tra lại `--check-sync`, `runtime:check`, `motion:smoke`, `posture:smoke` và `grip:smoke`. Đối chiếu hai mức lưới theo [ADR-020](docs/decisions/020-queen-gait.md).
+
+## 3C · Cầm nắm
+
+Chạy `npm.cmd --prefix web-preview run grip` rồi mở [ngai cố định](http://127.0.0.1:8771/). Chọn bài, góc nhìn, tay cần theo và 20k hoặc Master. Nút Phát chạy bài đang chọn. Kéo thanh thời gian để dừng ở khung cục bộ. Bỏ chọn Trang phục để xem cơ thể. Các bài chỉ dùng để duyệt chuyển động.
+
+Sau khi có model và ngai theo các bước bên dưới, dựng lại từ gốc dự án. Dùng ba luồng cho bước bake 20k như 3B.5. Các tệp trong `validation/latest/queen-grip` là đầu ra cục bộ.
+
+~~~powershell
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/grip_queen.py -- 20
+blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/grip_queen.py -- Master
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/grip_review.py -- 20
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/grip_review.py -- Master
+npm.cmd --prefix web-preview run grip:smoke
+~~~
+
+Chạy lại `--check-sync`, `motion:smoke`, `posture:smoke` và `runtime:check` theo các mục dưới. Đối chiếu trực tiếp các cảnh, ảnh và bản xuất theo [ADR-019](docs/decisions/019-queen-grip.md).
 
 ## Mốc tiếp quản
 

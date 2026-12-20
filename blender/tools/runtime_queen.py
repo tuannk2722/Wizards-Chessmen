@@ -105,7 +105,7 @@ def measure(scene, clip):
     return rows, morphs, contacts
 
 
-def build(level, out):
+def prepare(level, out):
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{level}.blend"
     scene = open_scene(SOURCE)
@@ -148,6 +148,11 @@ def build(level, out):
         "triangles": counts,
         "clips": {},
     }
+    return path, report
+
+
+def build(level, out):
+    path, report = prepare(level, out)
     for clip, length in (("seat", 197), ("arm", 151), ("motion", 908)):
         scene = open_scene(path)
         exercise(scene, clip)

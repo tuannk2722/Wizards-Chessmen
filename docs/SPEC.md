@@ -57,7 +57,19 @@ Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` g
 
 Theo [ADR-018](decisions/018-queen-runtime.md), chủ dự án chốt bản 20.148 tam giác, tám lớp, 62 xương biến dạng và atlas pháp tuyến 1K làm chuẩn hiển thị Hậu cho bước kế tiếp. Ngai 6.900 tam giác tính riêng. [Bảng khóa](../assets/characters/queen/runtime.json) giữ dấu hình thể Front, số tam giác mỗi lớp và SHA-256 của ba GLB cùng normal map. Không tự cập nhật bảng khóa để vượt kiểm tra.
 
-Master Rig tiếp tục là nơi làm diễn xuất. Khi được mở mốc mới, kiểm tra chuyển động mới trên bản 20k được dựng từ nguồn, đối chiếu cả Master và chạy lại 3A, bài tay và 3B. Bản 10k và 40k là đối chứng. [Báo cáo](validation/queen-runtime.md) ghi các giới hạn còn mở. Chưa mở 3C hay phát hành game-ready.
+Master Rig tiếp tục là nơi làm diễn xuất. Kiểm tra chuyển động mới trên bản 20k được dựng từ nguồn, đối chiếu cả Master và chạy lại 3A, bài tay và 3B. Bản 10k và 40k là đối chứng. [Báo cáo](validation/queen-runtime.md) ghi các giới hạn còn mở.
+
+## 3C · Bàn tay và tương tác
+
+Chủ dự án đã duyệt [3C](validation/queen-grip.md) theo [ADR-019](decisions/019-queen-grip.md). Mười thế tay, sáu đạo cụ hình học và hai tay nắm lưng ngai cố định là đối chứng cho các bài sau.
+
+## 3D · Đi và xoay tại chỗ
+
+Chủ dự án duyệt [3D](validation/queen-gait.md) theo [ADR-020](decisions/020-queen-gait.md), gồm đi 60 mm và hai lần xoay tại chỗ ±90° độc lập.
+
+## 3E · Nâng, xoay và đặt ngai
+
+Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài thử dùng lại thế nắm mép 3C và bước xoay 3D trên cùng Master Rig. Ngai dẫn hai cổ tay khi nâng và đổi hướng. Đặt đế xuống sàn trước khi thả tay. Kiểm tra cả hai chiều xoay trên 20k và Master trong [báo cáo](validation/queen-lift.md). Chưa mở đòn tấn công hoặc phát hành game-ready.
 
 ## Các bước sau mốc hiện tại
 
