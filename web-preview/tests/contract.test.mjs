@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { checkManifest, checkModel, hash } from '../scripts/contract.mjs'
+import { checkKingMotion, checkManifest, checkModel, hash } from '../scripts/contract.mjs'
 import { checkQueenAnimation, samples } from './samples.mjs'
 
 const manifest = JSON.parse(await readFile('.draft/queen/manifest.json'))
@@ -73,4 +73,27 @@ test('does not silently overwrite a duplicate animation target when comparing tr
   assert.notDeepEqual(samples(bytes, gltf), before)
   gltf.animations[0].channels.push(channel)
   assert.throws(() => samples(bytes, gltf), /Duplicate animation target/)
+})
+
+test('King 20k checks the approved GLB even if its local report is replaced', () => {
+  const payload = Buffer.from(JSON.stringify({
+    meshes: ['Body', 'Sword'].map((name, indices) => ({ name, primitives: [{ indices }] })),
+    accessors: [{ count: 60 }, { count: 9 }]
+  }))
+  const bytes = Buffer.concat([Buffer.alloc(20), payload])
+  bytes.writeUInt32LE(payload.length, 12)
+  const report = { sha256: hash(bytes) }
+  const lock = {
+    level: 20, triangles: { Body: 20 }, props: { Sword: 3 },
+    sha256: { 'motion.glb': report.sha256 }
+  }
+  const counts = { Body: 20, Sword: 3 }
+  checkKingMotion(bytes, report, 20, counts, lock)
+  checkKingMotion(bytes, report, 16)
+  assert.throws(() => checkKingMotion(bytes, report, '20', counts, null), /approval/)
+  assert.throws(() => checkKingMotion(bytes, report, 20, { ...counts, Sword: 4 }, lock))
+  const wrong = { ...lock, triangles: { Body: 21 } }
+  assert.throws(() => checkKingMotion(bytes, report, 20, { ...counts, Body: 21 }, wrong))
+  const stale = Buffer.concat([bytes, Buffer.alloc(1)])
+  assert.throws(() => checkKingMotion(stale, { sha256: hash(stale) }, 20, counts, lock), /approval/)
 })

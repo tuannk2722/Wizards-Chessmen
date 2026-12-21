@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import validator from 'gltf-validator'
 import { build } from 'vite'
-import { hash } from './contract.mjs'
+import { checkKingMotion, hash } from './contract.mjs'
 
 const root = new URL('../', import.meta.url)
 const tier = process.argv[2]
@@ -12,13 +12,16 @@ const dir = new URL('../validation/latest/' + (tier ? 'king-4d/' + tier : 'king-
 const read = name => readFile(new URL(name, dir))
 const report = JSON.parse(await read('motion.json'))
 const bytes = await read('motion.glb')
-assert.equal(hash(bytes), report.sha256)
+const lock = tier === '20'
+  ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime.json', root)))
+  : null
+const counts = tier === '20' ? JSON.parse(await read('triangles.json')) : null
+const doc = checkKingMotion(bytes, report, tier, counts, lock)
 assert.equal(hash(await read('motion.blend')), report.blend)
 for (const [key, sha] of Object.entries(report.inputs)) {
   const name = key.startsWith('characters/') ? 'rig.blend' : 'model.blend'
   assert.equal(hash(await readFile(new URL('../assets/' + key + '/' + name, root))), sha)
 }
-const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
 assert.equal(doc.skins.length, 1)
 assert.equal(doc.skins[0].joints.length, 63)
 assert.equal(doc.animations.length, 1)

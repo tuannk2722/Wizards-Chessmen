@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import { hash } from './contract.mjs'
+import { checkKingMotion, hash } from './contract.mjs'
 
 const root = new URL('../', import.meta.url)
 const qa = new URL('../validation/latest/', root)
@@ -22,8 +22,10 @@ for (const tier of [12, 16, 20]) {
   const report = JSON.parse(await read('motion.json'))
   const counts = JSON.parse(await read('triangles.json'))
   const king = await read('motion.glb')
-  assert.equal(hash(king), report.sha256)
-  const doc = JSON.parse(king.subarray(20, 20 + king.readUInt32LE(12)))
+  const lock = tier === 20
+    ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime.json', root)))
+    : null
+  const doc = checkKingMotion(king, report, tier, counts, lock)
   const sizes = {}
   let total = 0
   for (const mesh of doc.meshes) {
