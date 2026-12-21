@@ -43,7 +43,7 @@ Mở `assets/characters/king/model.blend` trong Blender. Ẩn `COL_Clothing`, sa
 
 | Tệp GLB cùng thư mục trang xem | Kích thước X × Y × Z cục bộ (mm) | Tam giác |
 |---|---|---:|
-| `king.glb` | 62,222 × 31,588 × 111,013 | 1.391.926 |
+| `king.glb` | 61,568 × 31,588 × 111,013 | 1.391.926 |
 | `sword.glb` | 10,257 × 2,942 × 49,842 | 83.740 |
 | `scabbard.glb` | 6,210 × 2,550 × 37,080 | 335.544 |
 | `king_throne.glb` | 42,622 × 33,333 × 68,501 | 315.000 |
@@ -67,7 +67,7 @@ Không thấy cạnh biên hở, cạnh chung quá hai mặt, đỉnh hay cạnh
 | Tà / đai | 3.446 | 66–68 | Mép trên giấu trong đai |
 | Ống tay / thân | 415 và 431 | 77–86 | Chỏm vai, nách khép |
 | Ống tay / áo thân | 1.742 và 1.739 | 75–89 | Đường tra tay |
-| Choàng / ống tay | 625 và 623 | 80–88 | Choàng đè vai áo |
+| Choàng / ống tay | 1632 và 1524 | 65–87 | Choàng tì vai và mặt ngoài hai tay áo |
 
 Lệnh dựng dừng khi có tự giao nêu trên, cặp lớp ngoài danh sách hoặc vượt khoảng Z. Giới hạn theo chiều cao chưa phân biệt mọi điểm trong cùng một dải. Phải xem ảnh khi thay đổi các vùng này.
 
@@ -91,7 +91,7 @@ Windows, Blender 5.3.0 `02f0899d78e3`, Python 3.14.2, Node 24.22.3, Three.js 0.1
 
 - Blender đọc 6 cảnh, kết xuất 81 ảnh nguồn và 60 ảnh mô hình cuối. Nhập lại bốn GLB, sai lệch tọa độ góc tam giác lớn nhất 0 mm theo `validation/latest/king-4a/export.json`. Ngai giữ UV. Chưa tạo UV hay bake mới cho nhân vật, kiếm và bao.
 - glTF Validator 2.0.0-dev.3.10 ghi 0 lỗi, 0 cảnh báo trong `validator.json`. Chín thông tin về điểm gắn rỗng và một về UV ngai chưa dùng. Chrome kiểm tra mã băm nhúng, kích thước, 76 ảnh, giao diện 926 × 790 và 390 × 844, xoay, ẩn hiện, phân màu, đặt lại, đổi đạo cụ và phục hồi sau lỗi tải giả lập. Không có yêu cầu mạng hoặc lỗi ngoài dự kiến trong `artifacts/king-4a-web/r5/browser.json`. Chưa thử thiết bị cảm ứng thật.
-- Dựng riêng chỉ từ mã Blender, cấu hình Git, chỉ mục nguồn và hai BLEND trong ADR-023. Lượt đầu ở `artifacts/king-clean-01` có cùng vị trí và tập tam giác nhưng khác thứ tự mặt và sáu thành phần pháp tuyến của vành vương miện. Sau khi sắp thứ tự, cả bốn GLB ở `artifacts/king-clean-02` và bản bàn giao trùng SHA-256. Không dùng đầu ra QA để dựng. Các mã sau chỉ ghi nhận lượt kiểm tra.
+- Dựng riêng chỉ từ mã Blender, cấu hình Git, chỉ mục nguồn và hai BLEND trong ADR-023. Lượt đầu ở `artifacts/king-clean-01` có cùng vị trí và tập tam giác nhưng khác thứ tự mặt và sáu thành phần pháp tuyến của vành vương miện. Sau khi sắp thứ tự, cả bốn GLB ở `artifacts/king-clean-02` và bản bàn giao trùng SHA-256. Không dùng đầu ra QA để dựng. Bảng dưới cập nhật mã Vua theo lượt 6 và giữ ba mã đạo cụ của lượt 5.
 
 | GLB | SHA-256 |
 |---|---|
@@ -102,8 +102,18 @@ Windows, Blender 5.3.0 `02f0899d78e3`, Python 3.14.2, Node 24.22.3, Three.js 0.1
 
 Đã chạy `python -m ruff check blender`, `python -m unittest discover -s blender/tests -v` (10/10), `rig_queen.py -- --check-sync`, `rig_queen.py -- --check-studies` với Blender CLI theo README và `npm.cmd --prefix web-preview run queen:check`. Tất cả thành công, gồm 5 kiểm thử web và các bài 3F. Xem `ruff.log`, `tests.log`, `queen-sync.log`, `queen-studies.log` và `queen-check.log`. Không dựng lại toàn bộ Hậu.
 
+## Lượt 6 · Chỉnh độ rủ của áo choàng
+
+Chủ dự án yêu cầu sửa trực tiếp bản 4A để hai bên choàng ôm cánh tay hơn. Codex thực hiện và tự kiểm tra trên nhánh hiện tại. Dùng cùng nguồn M3B và dáng đứng của lượt 5. Hạ viền từ chỗ cài áo theo dốc vai, thu hai cánh choàng ở bắp tay và giảm dần tác động xuống lưng. Dịch mặt ngoài và lót cùng nhau. Giữ độc lập với ống tay để có thể nhả vải khi tạo dáng sau này.
+
+Bản thử thu quá sâu làm lộ ống tay qua viền. Bản thử tiếp theo còn 46 cặp tam giác tự giao ở nếp cuộn. Cả hai đều bị loại. Bản cuối chỉnh độ cong sau khi xử lý lưới chạm rồi làm dịu cục bộ. Kiểm tra riêng cho mỗi tay giới hạn tâm tam giác giao ở phía tương ứng, trị tuyệt đối của X từ 12 đến 27 mm, Y từ −1,5 đến 7 mm và Z từ 65 đến 87 mm. Mặt trong choàng ép tay áo có chủ đích. Không ghép chung lưới.
+
+Tại Y 3 và Z 74 mm, khoảng cách ngang từ trục giữa tới mặt ngoài choàng giảm từ 29,59 và 29,58 về 24,85 mm ở cả hai bên. Vải tì dọc bắp tay và còn độ mở phía sau khuỷu. Hai đường viền đi xuống theo tay, chưa thấy tay áo xuyên ra ngoài ở các góc đã xem. Ảnh trước và sau khung 1 tại `artifacts/king-drape/compare.png`, `web.png` và `blender.png`. Xem chính diện, hai bên, chéo dưới 45°, sau vai và cận hai nách. Đối chiếu thêm 60 ảnh Blender và 76 góc Chrome của lượt 6 với lượt 5 theo quy trình trên, gồm dưới gấu, trong ống và khi tắt từng lớp.
+
+Chạy lại các lệnh dựng, xuất và xem 4A với `king-r6` và `r6`, Ruff và 11 kiểm thử Python đều đạt. Không phát hiện tự giao theo phép đo trên. Tọa độ GLB chỉ đổi trên Cloak, ba GLB đạo cụ giữ nguyên mã băm. Dựng riêng Vua từ M3B trong `artifacts/king-drape-clean2` cho cùng SHA-256 với bản ghi đè. Chưa thử khi gập tay. Không thay phần dùng chung và không chạy lại bộ chuyển động Hậu ở lượt 6.
+
 ## Điểm cần duyệt
 
-Đối chiếu `rest-full-0.png`, `rest-face-0.png` và `body-bare-0.png` cùng tên giữa nguồn và lượt 5. Đường bao choàng, răng giữa vương miện, tư thế bàn tay và chân giữ dáng M3B. Có đường chuyển rõ hơn ở má và dưới ria, nếp tóc và ngực mềm hơn, viền cổ tay tròn hơn. Khi ẩn choàng còn thấy đường ráp nhỏ ở vai. Chưa thấy đầu vai xuyên ra ngoài choàng ở các góc đã xem. Dưới gấu thấy cả hai đế, khoảng rỗng quanh chân và hai lớp vải. Cổ tay và gối có hình khối đơn giản. Khi ẩn tóc râu thấy rõ ranh giới vùng chạm mặt trên đầu.
+Đối chiếu `rest-full-0.png`, `rest-face-0.png` và `body-bare-0.png` cùng tên giữa nguồn và lượt 6. Phần vai choàng đã thu gọn. Răng giữa vương miện, tư thế bàn tay và chân giữ dáng M3B. Có đường chuyển rõ hơn ở má và dưới ria, nếp tóc và ngực mềm hơn, viền cổ tay tròn hơn. Khi ẩn choàng còn thấy đường ráp nhỏ ở vai. Chưa thấy đầu vai xuyên ra ngoài choàng ở các góc đã xem. Dưới gấu thấy cả hai đế, khoảng rỗng quanh chân và hai lớp vải. Cổ tay và gối có hình khối đơn giản. Khi ẩn tóc râu thấy rõ ranh giới vùng chạm mặt trên đầu.
 
 Đề nghị chủ dự án xem các khác biệt này và duyệt hoặc chỉ vùng cần sửa. Chưa kết luận đạt mỹ thuật. Chưa gắn xương, chưa thử biến dạng, tiếp xúc động hay tạo dáng ngồi mới. Vùng ngón và chân còn lưới tam giác dày cần kiểm tra khi mở rig. Giữ dữ liệu tạm theo lượt đến khi chủ dự án duyệt. Mã nguồn và biên bản nằm trong Git. BLEND, GLB, trang xem và ảnh là đầu ra cục bộ có thể dựng lại.
