@@ -1,0 +1,125 @@
+"""Check planted soles, robe clearance, hilt contact and motion endpoints."""
+
+import json
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
+from motion_king import OUT, motion
+from pipeline.geometry.inspect_mesh import positions, triangle_indices
+from pipeline.sources import digest
+
+
+def tree(points, faces):
+    return BVHTree.FromPolygons(points.tolist(), faces.tolist(), all_triangles=True)
+
+
+def check():
+    report = json.loads((OUT / "motion.json").read_text())
+    blend = OUT / "motion.blend"
+    if digest(blend) != report["blend"]:
+        raise ValueError("Scene changed")
+    bpy.ops.wm.open_mainfile(filepath=str(blend), load_ui=False, use_scripts=False)
+    scene = bpy.context.scene
+    scene.use_preview_range = False
+    rig = scene.objects["ARM_King"]
+    body = scene.objects["Body"]
+    rest = positions(body) * 1000
+    lower = np.flatnonzero((abs(rest[:, 0]) < 10) & (rest[:, 2] < 55))
+    faces = triangle_indices(body.data)
+    indices = np.full(len(rest), -1, dtype=int)
+    indices[lower] = np.arange(len(lower))
+    sub = indices[faces]
+    sub = sub[(sub >= 0).all(axis=1)]
+    robe = triangle_indices(scene.objects["Robe"].data)
+    soles = {
+        side: np.flatnonzero((rest[:, 0] * sign > 0) & (rest[:, 2] < 3.5))
+        for side, sign in motion.SIDES.items()
+    }
+    fingers = {}
+    for digit in motion.DIGITS:
+        groups = {
+            g.index
+            for g in body.vertex_groups
+            if g.name.startswith(digit + "_") and g.name.endswith("_R")
+        }
+        fingers[digit] = [
+            v.index
+            for v in body.data.vertices
+            if any(g.group in groups and g.weight > 0.4 for g in v.groups)
+        ]
+    floors = []
+    drift = []
+    gaps = {}
+    last = {}
+    crossings = {}
+    count = 0
+    for f, name, p in motion.samples(rig):
+        if not p.feet and f not in (935, 970, 1000, 1020, 1055):
+            continue
+        scene.frame_set(f)
+        graph = bpy.context.evaluated_depsgraph_get()
+
+        def points(n, graph=graph):
+            return positions(scene.objects[n].evaluated_get(graph)) * 1000
+
+        xyz = points("Body")
+        if name == "Handle":
+            sword = tree(
+                points("SwordMesh"), triangle_indices(scene.objects["SwordMesh"].data)
+            )
+            gaps[f] = {
+                digit: min(sword.find_nearest(Vector(v))[3] for v in xyz[ids])
+                for digit, ids in fingers.items()
+            }
+            print("hilt", f, gaps[f], flush=True)
+            continue
+        floor = []
+        for side, (target, shoe, _) in p.feet.items():
+            pts = xyz[soles[side]]
+            if side in last:
+                clip, prev, rotation, coords = last[side]
+                if (
+                    clip == name
+                    and (prev - target).length < 0.00001
+                    and rotation.rotation_difference(shoe).angle < 0.00001
+                ):
+                    drift.append(float(np.linalg.norm(pts - coords, axis=1).max()))
+            last[side] = name, target, shoe, pts
+            floor.append(float(pts[:, 2].min()))
+        floors.append(min(floor))
+        # Keep hand-on-lap and seat compression outside the leg clearance test.
+        if f >= 755 or f % 4 == 0 or f in (437, 496, 504, 529, 633, 683):
+            count += 1
+            hits = tree(xyz[lower], sub).overlap(tree(points("Robe"), robe))
+            if hits:
+                pts = xyz[lower][sub[[i for i, j in hits]].ravel()]
+                crossings[f] = [len(hits), pts.min(0).tolist(), pts.max(0).tolist()]
+                print("crossing", f, crossings[f], flush=True)
+        if f % 80 == 0:
+            print("checked", f, min(floors), max(floors), max(drift), flush=True)
+    data = {
+        "floorMm": [min(floors), max(floors)],
+        "driftMm": max(drift),
+        "samples": count,
+        "contacts": gaps,
+        "crossings": crossings,
+    }
+    (OUT / "contacts.json").write_text(json.dumps(data, indent=2))
+    if (
+        crossings
+        or max(drift) > 0.01
+        or max(map(abs, floors)) > 0.01
+        or max(max(gaps[f].values()) for f in (970, 1000, 1020)) > 0.02
+    ):
+        raise ValueError(data)
+    print("contacts", count, data["floorMm"], max(drift))
+
+
+if __name__ == "__main__":
+    check()
