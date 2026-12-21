@@ -91,6 +91,10 @@ Theo [ADR-026](decisions/026-king-seat.md), hình học ngai Vua được thay �
 
 Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig với tư thế nghỉ, vai, khuỷu, cổ tay, các ngón, đứng lên và ngồi xuống, đi một ô 60 mm, xoay tại chỗ ±90° và cầm chuôi kiếm trong bao. Dùng lại cách phối kênh, chuyển trọng tâm và giải bước của Hậu. Đầu ra [4C](validation/king-motion.md) là bản kiểm tra trong Blender và Chrome. Chủ dự án đã duyệt bản sửa 4C và mở 4D ngày 22/12/2026. Chưa phát hành game-ready.
 
+## 4D · Ngân sách Vua và thử tải hai rig
+
+Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chờ chủ dự án chọn mức. Chưa mở 4E.
+
 ## Lộ trình tham khảo sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.
