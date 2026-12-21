@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>4D · Vua {{tier}}k và Hậu 20k</title>
+  <style>
+    body {
+      margin: 0;
+      font: 14px system-ui;
+      background: #172b30;
+      color: #f6ebd4;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+      touch-action: none;
+    }
+    header,
+    footer {
+      position: fixed;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      left: 2vw;
+      right: 2vw;
+    }
+    header {
+      top: 2vh;
+    }
+    footer {
+      bottom: 2vh;
+    }
+    b {
+      color: #edc490;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+    }
+    button,
+    select,
+    a,
+    output,
+    b {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #577071;
+      background: #1b3236;
+      border-radius: 6px;
+      padding: 7px;
+    }
+    output:empty {
+      display: none;
+    }
+    b {
+      color: #edc490;
+    }
+    button,
+    select,
+    a {
+      cursor: pointer;
+    }
+    a {
+      text-decoration: none;
+      color: #f7d69c;
+    }
+    #load {
+      position: fixed;
+      left: 10%;
+      top: 48%;
+    }
+  </style>
+  <canvas id="stage"></canvas>
+  <header>
+    <b>4D · VUA {{tier}}k</b>
+    <select id="mode" aria-label="Cảnh">
+      <option value="board">32 quân · hai rig</option>
+      <option value="solo">Vua</option>
+      <option value="pair">Vua và Hậu</option>
+      <option value="idle">32 quân · bốn rig nghỉ</option>
+      <option value="switch">32 quân · nghỉ và vận động</option>
+      <option value="seat">Vua và ngai</option>
+      <option value="grip">Vua cầm kiếm trong bao</option>
+    </select>
+    <select id="quality" aria-label="Đồ họa">
+      <option value="low">Thấp</option>
+      <option value="mid" selected>Vừa</option>
+      <option value="high">Cao</option>
+    </select>
+    <select id="camera" aria-label="Góc nhìn">
+      <option value="near">Cận cảnh</option>
+      <option value="wide">Toàn bàn</option>
+    </select>
+  </header>
+  <div id="load">Đang mở bản thử…</div>
+  <footer>
+    <button id="play">Dừng</button><output id="status"></output> <a href="index.html">10 bài của Vua</a
+    ><a href="../index.html">So sánh 4D</a>
+  </footer>
+  <!-- bundle -->
+</html>

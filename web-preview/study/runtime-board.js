@@ -6,7 +6,7 @@ const material = (color, metalness = 0) =>
   new T.MeshStandardMaterial({ color, metalness, roughness: 0.56 })
 const ivory = 0xf2d9ac,
   ruby = 0x9e3440
-function batch(scene, geo, mat, placements, shadow = true) {
+export function batch(scene, geo, mat, placements, shadow = true) {
   const mesh = new T.InstancedMesh(geo, mat, placements.length)
   const transform = new T.Object3D()
   placements.forEach(([x, z, turn = 0, color = 0xffffff, y = 0], i) => {
