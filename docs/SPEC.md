@@ -79,7 +79,11 @@ Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệ
 
 ## 4A · Kiểm toán và hình thể Vua
 
-Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation/king-form.md) và [cấu hình Vua](../assets/characters/king/character.json). `KingRoot` chứa chín lưới. Khi ẩn trang phục, giữ cơ thể liên tục đến tay, các ngón và hai đế giày, cùng tóc, râu và vương miện có thể ẩn riêng. Kiểm tra khoang áo, hai ống tay và gấu dưới trong Blender và Chrome. Kiếm, bao và ngai có gốc cục bộ riêng. Kiểm tra lắp kiếm trong bao bằng phép đặt lại về cụm ngồi. Chưa mở Master Rig Vua hoặc thay chuẩn Hậu.
+Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation/king-form.md) và [cấu hình Vua](../assets/characters/king/character.json). `KingRoot` chứa chín lưới. Khi ẩn trang phục, giữ cơ thể liên tục đến tay, các ngón và hai đế giày, cùng tóc, râu và vương miện có thể ẩn riêng. Kiểm tra khoang áo, hai ống tay và gấu dưới trong Blender và Chrome. Kiếm, bao và ngai có gốc cục bộ riêng. Kiểm tra lắp kiếm trong bao bằng phép đặt lại về cụm ngồi. Đã duyệt hình thể lượt 6.
+
+## 4B · Master Rig Vua
+
+Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. Bản nghỉ giữ nguyên chín lưới 4A. Hệ điều khiển IK và ngón tay dùng chung với Hậu. Khớp, trọng số, phụ trợ vải và điểm gắn theo từng quân. [Kiểm tra 4B](validation/king-master.md) chỉ dùng tư thế tĩnh, chưa mở 4C.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

@@ -2,6 +2,20 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 4B · Master Rig Vua
+
+[Quyết định](docs/decisions/024-king-master.md) · [Kiểm tra và giới hạn](docs/validation/king-master.md). Dùng bản 4A lượt 6. Nếu chưa có model và GLB 4A, chạy phần 4A bên dưới trước. Lưu riêng các thay đổi thủ công trước khi dựng lại. Dùng tên lượt mới để lưu ảnh kiểm tra.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_king.py
+node web-preview/scripts/king-rig.mjs
+node web-preview/tests/king-rig.mjs check-01
+~~~
+
+Mở `assets/characters/king/rig.blend` ở Pose Mode. FK mặc định. Bật nhóm Fingers hoặc Cloth trong Bone Collections để xem các vòng nhỏ. Chỉnh Grip, Spread, Oppose và từng ngón trên `CTRL_Hand_L/R`. Đặt đích và cực trước khi chuyển thuộc tính IK của `CTRL_IK_Hand_L/R` hoặc `CTRL_IK_Foot_L/R` từ 0 sang 1. Dùng Heel và Ball khi IK chân đang bật. Bật Extras để nhìn các điểm `Socket_*`.
+
+Mở trực tiếp `validation/latest/king-4b/index.html` trong Chrome. Đổi **Kiểm tra khớp**, bật **Hiện xương**, tắt trang phục hoặc chọn góc nhìn. Các mẫu tĩnh dùng chung skin. Xem `rig.json`, `validator.json` cùng thư mục và ảnh trong `artifacts/king-4b-web/check-01`.
+
 ## 4A · Vua đứng theo M3B
 
 Xem [quyết định](docs/decisions/023-king-form.md) và [kiểm toán, ảnh và giới hạn](docs/validation/king-form.md). Chủ dự án đã duyệt bản tĩnh lượt 6. Mở `assets/characters/king/model.blend` và ẩn `COL_Clothing` để kiểm tra cơ thể. Ba cảnh đạo cụ ở `assets/props/{sword,scabbard,king_throne}/model.blend`. Mở `validation/latest/king-4a/index.html` trực tiếp trong Chrome. Chọn Vua, Kiếm, Bao kiếm hoặc Ngai. Bật phân màu, tắt từng lớp, đổi góc hoặc kéo chuột để xoay. Đặt lại để hiện đủ lớp.
