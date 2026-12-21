@@ -7,4 +7,4 @@ Ngày 22/12/2026, chủ dự án yêu cầu thay toàn bộ ngai đang dùng c�
 - Chọn phương án tì hai bàn tay lên mép tay vịn. Dùng góc cẳng tay riêng theo hai cổ tay 4B. Cho phép lún nông ở lòng bàn tay, ép vải dưới cẳng tay, lưng và chỗ ngồi. Bàn tay nhấc khỏi mép trước khi thân rời ghế. Kiểm tra lại khi ngồi xuống.
 - Điều chỉnh `Fold` theo mặt ghế. Hai cặp kênh `Fall` và `Cap` phụ thuộc góc khép và đưa tay về trước của mỗi bên, dùng chung ở mọi bài. Giữ hình thể nghỉ, trọng số, điểm cầm kiếm và khung xương. Chưa mô phỏng vải động.
 
-Xem [kiểm chứng và giới hạn](../validation/king-motion.md). Chờ duyệt mỹ thuật 4C.
+Xem [kiểm chứng và giới hạn](../validation/king-motion.md). Chủ dự án đã duyệt bản sửa 4C ngày 22/12/2026.

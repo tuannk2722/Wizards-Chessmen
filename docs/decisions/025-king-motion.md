@@ -13,4 +13,4 @@ Chủ dự án duyệt [4B](024-king-master.md) và yêu cầu triển khai 4C t
 5. Ngai đứng yên khi Vua đứng lên và ngồi xuống. Khi ngồi, cho phép tay áo ép lên tay vịn, đầu ngón chạm đùi qua lớp vải, tà và đuôi áo dồn ở mép ghế. Bài cầm chuôi độc lập dùng `Socket_Palm_R`. Giữ nguyên phép lắp kiếm trong bao theo M3B. Bắt đầu khi đã đỡ chuôi, siết, nâng nhẹ rồi nới tay. Không thả rơi, rút kiếm hoặc chiến đấu.
 6. Như 3D, dùng một action có mốc thời gian và xuất GLB theo SCENE, 30 khung/giây. Bản BLEND giữ điều khiển, bản GLB giữ xương biến dạng, kênh nếp vải và các đạo cụ rắn. Trình xem chọn khoảng, lọc đạo cụ và dừng ở ranh giới. Mỗi đầu ra chỉ phục vụ kiểm chứng cục bộ.
 
-Xem [biên bản 4C](../validation/king-motion.md) và [cách chạy](../../README.md). Chờ chủ dự án duyệt mỹ thuật và quyết định mở mốc kế tiếp.
+Xem [biên bản 4C](../validation/king-motion.md) và [cách chạy](../../README.md). Chủ dự án đã duyệt 4C sau khi sửa theo ADR-026 và mở 4D ngày 22/12/2026.

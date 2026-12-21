@@ -1,6 +1,6 @@
 # Vua 4C · Kiểm chứng chuyển động
 
-Ngày 21/12/2026 · Nhánh `feat/king-4c` từ `749005b`. **Chờ chủ dự án duyệt mỹ thuật 4C.** Chủ dự án đã duyệt [4B](king-master.md) và yêu cầu làm tiếp theo *tài liệu 2.md* §IV. Codex thực hiện, kiểm thử và tự rà soát. Chưa có đánh giá độc lập. Công cụ, mẫu M3B và rig đều ở máy cục bộ. Không mua dữ liệu hoặc dùng dịch vụ tính phí.
+Ngày 21/12/2026 · Nhánh `feat/king-4c` từ `749005b`. **Chủ dự án duyệt bản sửa 4C tại `44a8405` ngày 22/12/2026 và mở 4D.** Đã dọn hai bản GLB dựng lại trùng SHA-256 trong `fit-seat/clean` và `fit-seat/fresh`, giữ bản đối chiếu, ảnh và nhật ký. Chủ dự án đã duyệt [4B](king-master.md) và yêu cầu làm tiếp theo *tài liệu 2.md* §IV. Codex thực hiện, kiểm thử và tự rà soát. Chưa có đánh giá độc lập. Công cụ, mẫu M3B và rig đều ở máy cục bộ. Không mua dữ liệu hoặc dùng dịch vụ tính phí.
 
 Xem [ADR-025](../decisions/025-king-motion.md), [đặc tả](../SPEC.md) và [lệnh chạy](../../README.md). Tất cả tệp bàn giao trong `validation/latest/king-4c/` là đầu ra kiểm tra cục bộ. Git lưu mã, kiểm thử và biên bản.
 
@@ -25,7 +25,7 @@ Dùng lại cách nội suy, các kênh đốt ngón, nhịp chuyển trọng t�
 
 ## Bản hiện hành · 22/12/2026
 
-Chủ dự án yêu cầu sửa 4C theo ba ảnh, thay cả ngai đang dùng của Vua. Codex dựng và tự kiểm tra theo [ADR-026](../decisions/026-king-seat.md), không phát sinh chi phí dịch vụ. Chưa có đánh giá độc lập hay duyệt mỹ thuật. Mở `artifacts/king-4c/fit-seat/compare.html` trong Chrome để đối chiếu chín cặp ảnh và mở hai bài. Đã thử cả 18 ảnh và hai đường dẫn chuyển động.
+Chủ dự án yêu cầu sửa 4C theo ba ảnh, thay cả ngai đang dùng của Vua. Codex dựng và tự kiểm tra theo [ADR-026](../decisions/026-king-seat.md), không phát sinh chi phí dịch vụ. Tại thời điểm tự kiểm tra chưa có đánh giá độc lập hay duyệt mỹ thuật. Mở `artifacts/king-4c/fit-seat/compare.html` trong Chrome để đối chiếu chín cặp ảnh và mở hai bài. Đã thử cả 18 ảnh và hai đường dẫn chuyển động.
 
 | Mốc đo trong Blender | Trước | Hiện tại |
 |---|---:|---:|
