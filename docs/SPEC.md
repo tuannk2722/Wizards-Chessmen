@@ -20,7 +20,7 @@ Phạm vi lần dựng đầu do chủ dự án chốt trong [ADR-011](decisions
 | `validation/latest` | Báo cáo, ảnh, kết quả chạy lại được | Chỉ ghi |
 | `assets/game-ready` | Dành cho bản đã được duyệt và chuyển bằng script | Chưa có bản phát hành |
 
-Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiện khi có dữ liệu hoặc mã thực. Registry `PREPARERS` trỏ tới bước chuẩn bị riêng của Hậu. Trình xem đọc danh mục từ manifest. Khi có quân thứ hai, thêm cấu hình và bước chuẩn bị theo loại cơ thể, dùng lại kiểm tra và trình xem. Hiện mới kiểm chứng một quân.
+Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiện khi có dữ liệu hoặc mã thực. Registry `PREPARERS` trỏ tới bước chuẩn bị riêng của Hậu và Vua. Trình xem nền đọc danh mục từ manifest. Bản kiểm tra 4A của Vua có trang ngoại tuyến riêng.
 
 ## Hợp đồng hình học và kiểm tra
 
@@ -76,6 +76,10 @@ Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài
 [Bộ điều phối](../blender/tools/build.py) kiểm tra mã nhân vật và phiên bản cấu hình. [Lưu và mở lại cảnh](../blender/pipeline/export/authoring.py) và thao tác đọc tam giác thuộc phần dùng chung. [Ngai](../blender/props/throne.py) tự kiểm tra hình học, quan hệ cha con và vị trí điểm cầm sau khi Blender cập nhật cảnh. [Chuẩn bị Hậu](../blender/tools/rig_queen.py) và [kiểm tra rig](../blender/characters/queen/rig_checks.py) phụ thuộc hình thể đã duyệt. Phía web [dùng chung kiểm tra lớp, xương và kênh chuyển động](../web-preview/tests/samples.mjs) giữa các bài Hậu. Mỗi bài giữ kiểm tra tiếp xúc và góc xem riêng.
 
 Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
+
+## 4A · Kiểm toán và hình thể Vua
+
+Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation/king-form.md) và [cấu hình Vua](../assets/characters/king/character.json). `KingRoot` chứa chín lưới. Khi ẩn trang phục, giữ cơ thể liên tục đến tay, các ngón và hai đế giày, cùng tóc, râu và vương miện có thể ẩn riêng. Kiểm tra khoang áo, hai ống tay và gấu dưới trong Blender và Chrome. Kiếm, bao và ngai có gốc cục bộ riêng. Kiểm tra lắp kiếm trong bao bằng phép đặt lại về cụm ngồi. Chưa mở Master Rig Vua hoặc thay chuẩn Hậu.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

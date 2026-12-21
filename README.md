@@ -2,9 +2,25 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 4A · Vua đứng theo M3B
+
+Xem [quyết định](docs/decisions/023-king-form.md) và [kiểm toán, ảnh và giới hạn](docs/validation/king-form.md). Đây là bản tĩnh chờ duyệt mỹ thuật. Mở `assets/characters/king/model.blend` và ẩn `COL_Clothing` để kiểm tra cơ thể. Ba cảnh đạo cụ ở `assets/props/{sword,scabbard,king_throne}/model.blend`. Mở `validation/latest/king-4a/index.html` trực tiếp trong Chrome. Chọn Vua, Kiếm, Bao kiếm hoặc Ngai. Bật phân màu, tắt từng lớp, đổi góc hoặc kéo chuột để xoay. Đặt lại để hiện đủ lớp.
+
+Sau khi chuẩn bị nguồn và thư viện theo **Dựng lại trên Windows**, chạy từ gốc. Hai lệnh kết xuất ảnh yêu cầu tên thư mục mới dưới `artifacts/` cho mỗi lượt. Dừng khi có lỗi. Lưu riêng chỉnh sửa thủ công trước khi dựng lại.
+
+~~~powershell
+blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/audit_king.py -- king-4a-source-01
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/build.py -- king
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/king_review.py -- king-4a-model-01
+node web-preview/scripts/king.mjs
+node web-preview/tests/king.mjs check-01
+~~~
+
+Lệnh dựng đọc hai BLEND M3B và các cấu hình trong Git, độc lập với kiểm toán. Sau khi xuất và nhập lại, kiểm tra `export.json` và `validator.json` trong thư mục chứa trang xem. Ảnh Chrome ở `artifacts/king-4a-web/check-01`. Đối chiếu cùng góc với ảnh nguồn và chạy kiểm tra nhanh Hậu bên dưới khi sửa phần dùng chung.
+
 ## 3F · Đã duyệt và đóng khung Hậu
 
-Phạm vi hiện tại chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Thư mục `artifacts/` chứa dữ liệu tạm ngoài Git, có thể trống hoặc chưa tồn tại sau khi dọn. Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
+Quy trình 3F chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Thư mục `artifacts/` chứa dữ liệu tạm ngoài Git, có thể trống hoặc chưa tồn tại sau khi dọn. Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
 
 **Dựng sạch trong thư mục riêng.** Cài công cụ theo **Dựng lại trên Windows**. Từ gốc kho Git, chọn một đường dẫn chưa tồn tại và chạy lệnh sau.
 
