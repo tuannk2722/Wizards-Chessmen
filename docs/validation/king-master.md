@@ -38,3 +38,5 @@ Mở BLEND và GLB khung 1, không chạy clip. Lượt cuối có 96 ảnh Blen
 - `IK_Foot_R` góc trước và 270° ở `king-4b-before` và Chrome `draft` cho thấy gối phải lộ ra mặt trước áo. Tà bản đầu có xương đỡ phồng rộng quá mức. Giảm mức theo gối từ 0,78 xuống 0,54. Tà đi theo gối, còn độ phồng nhìn nghiêng. `support` giữ hai đế dưới gấu. Phép thử BVH giữa thân và tà không phát hiện giao ở cả năm tư thế.
 
 Kiểm tra trên không bao quát mọi góc khớp hoặc mọi giao mặt giữa các lớp. Chưa kết luận về nắm chặt, xoay người, ngồi, bước đi, áp lực vải theo thời gian hay tiếp xúc với ngai và kiếm. Chủ dự án đã duyệt với các giới hạn này.
+
+Sau khi duyệt, đã đối chiếu và dọn năm bản sao trùng SHA-256 trong hai thư mục dựng sạch 4B ở `artifacts/`. Giữ nhật ký, ảnh, GLB khác phiên bản và tệp rig có mã riêng. Đầu vào và bản bàn giao vẫn ở nguyên vị trí. Mốc kế tiếp xem [4C](king-motion.md).

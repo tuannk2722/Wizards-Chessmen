@@ -85,6 +85,10 @@ Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation
 
 Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. Bản nghỉ giữ nguyên chín lưới 4A. Hệ điều khiển IK và ngón tay dùng chung với Hậu. Khớp, trọng số, phụ trợ vải và điểm gắn theo từng quân. [Kiểm tra 4B](validation/king-master.md) chỉ dùng tư thế tĩnh. Chủ dự án đã duyệt 4B.
 
+## 4C · Kiểm chứng chuyển động Vua
+
+Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig với tư thế nghỉ, vai, khuỷu, cổ tay, các ngón, đứng lên và ngồi xuống, đi một ô 60 mm, xoay tại chỗ ±90° và cầm chuôi kiếm trong bao. Dùng lại cách phối kênh, chuyển trọng tâm và giải bước của Hậu. Đầu ra [4C](validation/king-motion.md) là bản kiểm tra trong Blender và Chrome. Chưa mở 4D hoặc phát hành game-ready.
+
 ## Lộ trình tham khảo sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.

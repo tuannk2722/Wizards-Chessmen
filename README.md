@@ -2,6 +2,20 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 4C · Chuyển động Vua
+
+[Quyết định](docs/decisions/025-king-motion.md) · [Khung từng bài, bằng chứng và giới hạn](docs/validation/king-motion.md). Dùng đúng `assets/characters/king/rig.blend` đã duyệt 4B và `model.blend` của `king_throne`, `sword`, `scabbard` đã duyệt 4A. Dừng nếu tệp không khớp mã băm. Dựng lại BLEND có thể đổi mã tệp. Giữ riêng các bản đã duyệt và thay đổi thủ công trước khi chạy. Chạy từ gốc kho, dừng khi có lỗi. Chọn tên thư mục mới cho hai lượt chụp ảnh.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/motion_king.py
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_king_motion.py
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/king_motion_review.py -- check-01
+node web-preview/scripts/king-motion.mjs
+node web-preview/tests/king-motion.mjs web-01
+~~~
+
+Mở `validation/latest/king-4c/index.html` trong Chrome. Chọn bài rồi bấm **Phát**. Có thể kéo thanh khung, bật **Ngược**, chọn 0,25× hoặc 0,5×, đổi góc và ẩn lớp. Thêm `#Posture`, `#Walk` hoặc `#Handle` vào địa chỉ để mở thẳng một bài. Mở `motion.blend` cùng thư mục trong Blender. Khoảng xem trước mặc định là 0–90. Trong Timeline, dùng P để khoanh đúng khoảng bài khác theo biên bản. Bật Overlays và vào Pose Mode để chỉnh điều khiển. Ảnh nằm dưới `artifacts/king-4c/`. Các bản dựng kiểm tra sẽ được thay khi chạy lại.
+
 ## 4B · Master Rig Vua
 
 [Quyết định](docs/decisions/024-king-master.md) · [Kiểm tra và giới hạn](docs/validation/king-master.md). Dùng bản 4A lượt 6. Nếu chưa có model và GLB 4A, chạy phần 4A bên dưới trước. Lưu riêng các thay đổi thủ công trước khi dựng lại. Dùng tên lượt mới để lưu ảnh kiểm tra.

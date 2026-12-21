@@ -1,0 +1,47 @@
+# Vua 4C · Kiểm chứng chuyển động
+
+Ngày 21/12/2026 · Nhánh `feat/king-4c` từ `749005b`. **Chờ chủ dự án duyệt mỹ thuật 4C.** Chủ dự án đã duyệt [4B](king-master.md) và yêu cầu làm tiếp theo *tài liệu 2.md* §IV. Codex thực hiện, kiểm thử và tự rà soát. Chưa có đánh giá độc lập. Công cụ, mẫu M3B và rig đều ở máy cục bộ. Không mua dữ liệu hoặc dùng dịch vụ tính phí.
+
+Xem [ADR-025](../decisions/025-king-motion.md), [đặc tả](../SPEC.md) và [lệnh chạy](../../README.md). Tất cả tệp bàn giao trong `validation/latest/king-4c/` là đầu ra kiểm tra cục bộ. Git lưu mã, kiểm thử và biên bản.
+
+## Từng bài ở 30 khung/giây
+
+Mở `index.html` bằng Chrome hoặc `motion.blend` trong Blender. Action `AN_King_Motion` có 1.056 khung từ 0 đến 1055. Chọn đúng khoảng, không phát qua ranh giới giữa hai bài độc lập.
+
+| Bài | Khung | Dùng lại và điều chỉnh |
+|---|---:|---|
+| Idle | 0–90 | Nghỉ M3B, nhịp thở nhẹ qua ngực và vai, đầu và cuối trùng |
+| Shoulders | 91–151 | Lịch 3A, hai vai nâng và hạ, đỉnh ở 107 và 133 |
+| Elbows | 152–224 | Hai khuỷu gập tới 67°, đưa bắp tay vào trong và duỗi về nghỉ |
+| Wrists | 225–321 | Giữ khuỷu gập, đổi hướng ở 259 và 285 |
+| Hands | 322–436 | Thế mở và nắm từ 3C, kiểm tra ở 342, 377 và 413 |
+| Posture | 437–633 | Nhịp 3B. Hông hạ 24,6 mm khi ngồi, bước ra 13 mm mỗi bên, đứng ở 529 rồi lùi và tựa lại |
+| Walk | 634–754 | Bảy pha nhấc chân của 3D, tăng và giảm tốc trên một ô |
+| TurnLeft | 755–844 | Bốn bước, hai lần đổi hướng 45° cho mỗi chân |
+| TurnRight | 845–934 | Đổi bên dẫn, không dịch gốc |
+| Handle | 935–1055 | Đỡ, siết và nới chuôi bằng tay phải. Ngón cái đối diện các ngón khác. Giữ nguyên bao và chắn tay |
+
+Dùng lại cách nội suy, các kênh đốt ngón, nhịp chuyển trọng tâm, hướng nhìn sớm, bước, xoay và giải hai đoạn. Tính lại chiều dài chi, đường đế, độ nhún, độ gập tay và độ mở vải. Thế nắm chuôi có góc từng đốt riêng theo đường kính chuôi và khoảng hở đến chắn tay. Không sao chép action của Hậu hoặc dùng cảnh QA làm nguồn.
+
+## Kiểm tra và bằng chứng
+
+Windows, Blender 5.3.0 `02f0899d78e3`, Python 3.14.2, Node 24.22.3, Three.js 0.187.0, Vite 7.3.8, Chrome 159.0.8154.108. Dùng lệnh 4C trong README với tên lượt `final` và `final-web`. Nhật ký, ảnh, các lần thử và bản dựng riêng nằm dưới `artifacts/king-4c/`.
+
+- Kiểm mã rig 4B và ba đạo cụ trước khi ghép, xác nhận hình thể 4A. Hai lượt độc lập, gồm một lượt ở `clean-final/` chỉ có mã Blender, chỉ mục nguồn, rig và các đạo cụ chuẩn. Hai GLB cùng SHA-256 `6a38c3826d949cab4fe56a84060072b575b6528c432e03571e1ee649cab5a207`, 76.768.600 byte. SHA-256 của BLEND bàn giao là `e92db7c71099e0661665efa557b7e6b1b998905476a11507db06f096ea442942`. Xem `motion.json` cho khóa đầu vào và từng mẫu.
+- Mở lại BLEND, so mục tiêu hai cổ chân tại các mốc trong bài chân, sai số lớn nhất 0,000016 mm khi làm tròn lên. Nhập lại GLB và so 84 khung, khung bao chín lớp lệch tối đa 0,000103 mm. Kiểm tra cả ma trận đạo cụ trong khoảng hiện. Blender cảnh báo tìm armature theo tên khi tách cha lưới trên bản sao xuất như 4B. Có một skin, 63 xương biến dạng, không xuất điều khiển. `validator.json` ghi 0 lỗi, 0 cảnh báo, một thông tin UV của ngai chưa dùng.
+- Kiểm tra `contacts.json`. Đo đế cả 498 khung có đích chân. Điểm thấp nhất từ −0,000054 đến 0,001597 mm. Dịch chuyển lớn nhất giữa hai khung liên tiếp có cùng đích và hướng trụ dưới 0,000027 mm. BVH kiểm tra vùng chân dưới Z 55 mm của dáng gốc với tà ở 263 khung, gồm tất cả các khung xoay. Không còn giao trong mẫu này. Khi siết ở 970, 1000, 1020, mỗi ngón có ít nhất một điểm gần mặt kiếm trong 0,009 mm. Đo khoảng cách gần nhất không chứng minh toàn bộ ngón không lún.
+- Chrome đối chiếu 33 khung bằng lưới có skin. Sai lệch khung bao tối đa 0,000235 mm. Quãng đi đo được 59,99977 mm và hai lần xoay ±89,99967°. Không có lỗi trang khi thử, không yêu cầu HTTP. Thử đổi bài, đặt lại, đổi góc, tắt trang phục, ẩn đạo cụ, phát ngược, tự dừng và tải lại sau giả lập dữ liệu hỏng. Kiểm tra 1060 × 810, 390 × 844 và các đoạn ngắn ở 884 × 680. Chưa đo trên điện thoại thật.
+- Chạy Ruff và 14/14 bài `unittest`. Đối chiếu với mã tại `749005b` cho toàn bộ mẫu 3A, lịch 3B, các thế tay 3C và 8.428 lần đặt kênh đi, xoay 3D, đều trùng. Xem `compare.log`. Đã chạy `rig_queen.py -- --check-sync`, `--check-studies`, `npm.cmd --prefix web-preview run queen:check` cùng hai lượt web 4A, 4B `motion-regression`. Không thay khóa Hậu.
+
+## Kiểm tra trực quan và xử lý lỗi
+
+Xem lại mẫu ngồi M3B ở `artifacts/king-4a-01/views/seat-full-{0,90,135}.png` và dáng đứng đã chốt. Mẫu ngồi thể hiện tay áo tì tay vịn, choàng ép vào lưng và mặt ghế, kiếm có bao hướng lên. Tách bài cầm chuôi ra khỏi bài đứng ngồi để kiểm chứng bàn tay riêng. Tư thế ngồi mới đặt hai tay về phía đùi.
+
+- Xem các khung đã lưu trong Blender Workbench ở `final/` (192 ảnh) và cùng bài trong Chrome ở `final-web/` (200 ảnh kể cả giao diện). Toàn thân 0°, 45°, 90°, 180°, 270° tại 0, 183, 377, 437, 480, 683, 789, 879 và 1000. Thêm trước và nghiêng tại các mốc trung gian. Xem thân riêng bốn phía ở 0, 437, 683 và nhìn nghiêng ở các mốc chuyển tiếp. Vành tay áo và khoang tay ở 0, 183, 377, dưới đáy và gấu ở 0, 437, 480, 496, 669, 683. Chỗ nối cổ tay còn đủ thể tích, miệng tay áo có khoảng trống, thấy hai đế dưới gấu. Bàn tay mở ở 342, co các đốt ở 377, ngón cái ở phía ngoài. Nếp choàng trên bắp tay chuyển theo vai, mép sau còn mở.
+- Lượt `r1/` và `r2/` không kích hoạt được kênh nếp vải qua driver. Chuyển sang ghi trọng số trực tiếp trên các kênh dùng chung. Lượt `r3/` còn lộ hai gối ở 480 và 488. Lượt `r4/` đã đỡ được trước gối nhưng còn chạm sau cổ chân ở 496, 504. Sửa vị trí gấu theo độ tách bước. Lượt `r5/` chỉnh tay vào gần đùi. Bản sau nhấc tay sớm khi nghiêng. So 437, 463, 470, 480, 488, 496, 504, 529 với 580, 592, 601, 633. Không thấy gối bật ra mặt trước sau sửa. Tà vẫn phồng và nếp ngang trên đùi còn khá thẳng khi nhìn nghiêng lúc đứng lên.
+- Chấp nhận ép cục bộ tại tay áo với tay vịn, ngón phải với mặt trên tà, đuôi choàng và tà tại mép ghế ở 437 và 633. Giữ các tiếp xúc này để nhân vật có điểm tì. Các ngón rời đùi khi nghiêng tới, hai tay áo rời ghế trước khi bước. Chưa kiểm tra toàn bộ mặt bị ép giữa lưng và ghế theo từng khung.
+- Bản đầu phát hiện giao phía trong gối khi xoay ở 808 và 900 cùng khoảng cách sàn tới 0,079 mm khi lấy mẫu dải đáy hẹp. Dùng hướng gập gối để bù phần đỡ thiếu khi quay ngang và đo hình đế cong đến Z 3,5 mm để đặt cổ chân. So trực tiếp `before/`, `after/`, `before-web/`, `after-web/` ở 676, 808, 900 gồm năm góc, cận gối và giày. Các nếp dọc theo gối, đế sau lăn lên khi chân trước nhận lực. So thêm khung 648, 669, 683, 690, 708, 754, 775, 789, 818, 844, 865, 879, 908 và 934.
+- Xem cận tay phải ở −80°, 0°, 90° và góc chuôi, lòng tay, mu tay trong Chrome. So 935 với 970, 1000, 1020 và 1055. Ngón cái đối diện ngón trỏ, ngón út nới ra lúc cuối. Không thấy chuôi trượt khỏi tay khi nâng. Khi tay đưa về trước còn một nếp nhô ở cạnh ngoài áo choàng ngay dưới khuỷu.
+- Xem các đoạn chuyển tiếp trên Chrome theo cả hai chiều ở 1× và 0,25×. Xem `play.log`, `playback/` và `final-web/play-*.png`. Trong Blender đã xem chuỗi khung kết xuất và thử phát trực tiếp trong viewport cả hai chiều ở 1× và 0,25× quanh các khung 478, 676, 808, 900, 955. Xem `live2/run.log` và ảnh trong `live2/` cho 20 mẫu thực tế. Khi đồng bộ theo thời gian, một số ảnh ở tốc độ thường lệch đến 6 khung so với mốc nhắm tới. Không khẳng định đã kiểm tra mọi tổ hợp góc nhìn, mọi mặt vải hay mọi khung trung gian của bản nội suy.
+
+**Chờ duyệt** nhịp bước, độ rủ vải khi rời ngai và cách siết chuôi. Chưa kiểm chứng rút kiếm, giao chiến, khả năng chạy hai nhân vật hay hiệu năng trên máy yếu. Chưa chuyển sang game-ready.
