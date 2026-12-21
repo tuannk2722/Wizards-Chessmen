@@ -14,7 +14,13 @@ def prepare_queen(spec):
     prepare(spec)
 
 
-PREPARERS = {"queen": prepare_queen}
+def prepare_king(spec):
+    from build_king import prepare
+
+    prepare(spec)
+
+
+PREPARERS = {"queen": prepare_queen, "king": prepare_king}
 
 
 def build(character):

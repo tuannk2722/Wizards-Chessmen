@@ -1,10 +1,10 @@
 """Carved Queen. Dimensions in mm, front at -Y."""
 
-from itertools import pairwise
-
 import bpy
 import numpy as np
 from numpy import cos, exp, pi, sin
+from pipeline.rigging.humanoid import finger_chains, leg_chain
+from pipeline.rigging.skin import split_finger
 
 
 def ease(t, a, b):
@@ -1086,7 +1086,6 @@ def arm_weights(name, xyz):
 
 
 def hand_weights(groups, xyz, side, sign):
-    hand = groups["Hand_" + side]
     attrs = bpy.context.scene.objects["Body"].data.attributes
     digit, arc = np.empty((2, len(xyz)), np.float32)
     for name, data in zip(("Digit", "Arc"), (digit, arc)):
@@ -1098,12 +1097,7 @@ def hand_weights(groups, xyz, side, sign):
         first = ease(loc, 0.36, 0.66) if not j else ease(loc, 0.17, 0.54)
         middle = ease(loc, 0.51, 0.73) if not j else ease(loc, 0.4, 0.65)
         tip = ease(loc, 0.61, 0.87)
-        subset = idx[pick]
-        for k, w in enumerate((first - middle, middle - tip, tip), 1):
-            g = np.zeros_like(hand)
-            g[subset] = hand[subset] * w
-            groups[f"{label}_{k:02d}_{side}"] = g
-        hand[subset] *= 1 - first
+        split_finger(groups, side, label, idx[pick], first, middle, tip)
 
 
 CLOTH = ("Skirt", "Drape", "Fold")
@@ -1199,9 +1193,8 @@ def bind_arms(scene, full=False):
     for side, sign in SIDES.items():
         suffix = "_" + side
         hip, knee, ankle = (sign * 5.35, 0, 46), (sign * 5.75, -1, 26), (sign * 6, 0, 5)
-        thigh = chain("Thigh" + suffix, "Pelvis", pelvis, hip, knee)
-        shin = chain("Shin" + suffix, "Thigh" + suffix, thigh, knee, ankle)
-        chain("Foot" + suffix, "Shin" + suffix, shin, ankle, (sign * 6, -5, 1))
+        for name, parent, head, tail in leg_chain(side, hip, knee, ankle, (sign * 6, -5, 1)):
+            chain(name, parent, "CTRL_" + parent, head, tail)
         shoulder = (sign * 0.01025, 0, 0.0658)
         elbow = (sign * 0.0151, 0.00014, 0.057)
         wrist = (sign * 0.0195, -0.00335, 0.0459)
@@ -1253,13 +1246,8 @@ def bind_arms(scene, full=False):
         layout.attach("Forearm" + suffix, "UpperArm" + suffix, (elbow, wrist), fore)
         layout.attach("Hand" + suffix, "Forearm" + suffix, (wrist, palm), hand)
         layout.attach("Cuff" + suffix, "Forearm" + suffix, (wrist, palm), cuff)
-        for digit, path in digit_paths(sign).items():
-            parent = "Hand" + suffix
-            control = hand
-            for k, (start, end) in enumerate(pairwise(path), 1):
-                label = f"{digit}_{k:02d}{suffix}"
-                control = chain(label, parent, control, start, end, "Fingers")
-                parent = label
+        for name, parent, head, tail in finger_chains(side, digit_paths(sign)):
+            chain(name, parent, "CTRL_" + parent, head, tail, "Fingers")
     rig = layout.create(scene, "ARM_Queen", scene.objects["Body"].parent)
     for side in SIDES:
         sign = SIDES[side]

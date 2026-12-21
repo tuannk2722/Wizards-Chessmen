@@ -4,6 +4,23 @@ import validator from 'gltf-validator'
 
 export const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 
+export function checkKingMotion(bytes, report, tier, counts, lock) {
+  const sha = hash(bytes)
+  assert.equal(sha, report.sha256)
+  const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
+  if (Number(tier) === 20) {
+    assert.equal(lock?.level, 20, 'Missing King 20k approval')
+    assert.equal(sha, lock.sha256['motion.glb'], 'King 20k differs from approval')
+    assert.deepEqual(counts, { ...lock.triangles, ...lock.props })
+    assert.equal(doc.meshes.length, Object.keys(counts).length)
+    const actual = Object.fromEntries(doc.meshes.map(mesh => [
+      mesh.name, mesh.primitives.reduce((n, p) => n + doc.accessors[p.indices].count / 3, 0)
+    ]))
+    assert.deepEqual(actual, counts)
+  }
+  return doc
+}
+
 export function checkManifest(manifest, config, name) {
   assert.match(name, /^[a-z][a-z0-9-]*$/)
   assert.equal(manifest.assetId, name)

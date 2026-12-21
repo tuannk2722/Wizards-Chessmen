@@ -20,7 +20,7 @@ Phạm vi lần dựng đầu do chủ dự án chốt trong [ADR-011](decisions
 | `validation/latest` | Báo cáo, ảnh, kết quả chạy lại được | Chỉ ghi |
 | `assets/game-ready` | Dành cho bản đã được duyệt và chuyển bằng script | Chưa có bản phát hành |
 
-Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiện khi có dữ liệu hoặc mã thực. Registry `PREPARERS` trỏ tới bước chuẩn bị riêng của Hậu. Trình xem đọc danh mục từ manifest. Khi có quân thứ hai, thêm cấu hình và bước chuẩn bị theo loại cơ thể, dùng lại kiểm tra và trình xem. Hiện mới kiểm chứng một quân.
+Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiện khi có dữ liệu hoặc mã thực. Registry `PREPARERS` trỏ tới bước chuẩn bị riêng của Hậu và Vua. Trình xem nền đọc danh mục từ manifest. Bản kiểm tra 4A của Vua có trang ngoại tuyến riêng.
 
 ## Hợp đồng hình học và kiểm tra
 
@@ -76,6 +76,32 @@ Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài
 [Bộ điều phối](../blender/tools/build.py) kiểm tra mã nhân vật và phiên bản cấu hình. [Lưu và mở lại cảnh](../blender/pipeline/export/authoring.py) và thao tác đọc tam giác thuộc phần dùng chung. [Ngai](../blender/props/throne.py) tự kiểm tra hình học, quan hệ cha con và vị trí điểm cầm sau khi Blender cập nhật cảnh. [Chuẩn bị Hậu](../blender/tools/rig_queen.py) và [kiểm tra rig](../blender/characters/queen/rig_checks.py) phụ thuộc hình thể đã duyệt. Phía web [dùng chung kiểm tra lớp, xương và kênh chuyển động](../web-preview/tests/samples.mjs) giữa các bài Hậu. Mỗi bài giữ kiểm tra tiếp xúc và góc xem riêng.
 
 Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
+
+## 4A · Kiểm toán và hình thể Vua
+
+Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation/king-form.md) và [cấu hình Vua](../assets/characters/king/character.json). `KingRoot` chứa chín lưới. Khi ẩn trang phục, giữ cơ thể liên tục đến tay, các ngón và hai đế giày, cùng tóc, râu và vương miện có thể ẩn riêng. Kiểm tra khoang áo, hai ống tay và gấu dưới trong Blender và Chrome. Kiếm, bao và ngai có gốc cục bộ riêng. Kiểm tra lắp kiếm trong bao bằng phép đặt lại về cụm ngồi. Đã duyệt hình thể lượt 6.
+
+## 4B · Master Rig Vua
+
+Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. Bản nghỉ giữ nguyên chín lưới 4A. Hệ điều khiển IK và ngón tay dùng chung với Hậu. Khớp, trọng số, phụ trợ vải và điểm gắn theo từng quân. [Kiểm tra 4B](validation/king-master.md) chỉ dùng tư thế tĩnh. Chủ dự án đã duyệt 4B.
+
+## 4C · Kiểm chứng chuyển động Vua
+
+Theo [ADR-026](decisions/026-king-seat.md), hình học ngai Vua được thay đồng bộ ở đạo cụ 4A và chuyển động 4C. Kiểm tra tiếp xúc hai tay, lưng và vạt choàng với ngai ở hai đầu bài `Posture`, kiểm tra nhả khi đứng lên và xem độ rủ dưới khuỷu khi tay khép vào.
+
+Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig với tư thế nghỉ, vai, khuỷu, cổ tay, các ngón, đứng lên và ngồi xuống, đi một ô 60 mm, xoay tại chỗ ±90° và cầm chuôi kiếm trong bao. Dùng lại cách phối kênh, chuyển trọng tâm và giải bước của Hậu. Đầu ra [4C](validation/king-motion.md) là bản kiểm tra trong Blender và Chrome. Chủ dự án đã duyệt bản sửa 4C và mở 4D ngày 22/12/2026. Chưa phát hành game-ready.
+
+## 4D · Ngân sách Vua và thử tải hai rig
+
+Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chủ dự án đã duyệt 4D, chốt [Vua 20k](../assets/characters/king/runtime.json) và mở 4E ngày 22/12/2026. Giữ nguyên Master Rig 4B để làm chuyển động. 12k và 16k chỉ dùng đối chiếu.
+
+## 4E · Kiến trúc dùng chung của Vua và Hậu
+
+Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` các thao tác có cả hai nhân vật sử dụng. Giữ riêng hình thể, quy tắc mặc đồ, điểm tì và thông số điều khiển. Bảo toàn các khóa Vua 20k và Hậu 3F. Dựng và nhập lại GLB, kiểm tra đồng bộ Hậu, đối chiếu trong Blender và Chrome. Xem [biên bản 4E](validation/king-pipeline.md). Ngày 22/12/2026, chủ dự án đã duyệt 4E và mở 4F.
+
+## 4F · Tổng kiểm tra và đóng khung hai nhân vật
+
+Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chủ dự án đã duyệt 4F tại `5832738` ngày 22/12/2026. Đóng giai đoạn 4 ở tag `stage-4-stable`. Chưa mở giai đoạn sau.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

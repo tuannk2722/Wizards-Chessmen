@@ -4,6 +4,10 @@ from math import pi, radians, sin
 
 from characters.queen.binding import SIDES
 from mathutils import Euler, Quaternion, Vector
+from pipeline.animation.phases import ease as smooth
+from pipeline.animation.phases import envelope, finger_angles, mix
+from pipeline.rigging.humanoid import DIGITS as HAND_DIGITS
+from pipeline.rigging.humanoid import hand_channels
 
 # Local XYZ rotations of the three thumb joints. Each joint contributes
 # independently, so opposition does not fold the entire web at its root.
@@ -77,39 +81,14 @@ PROPS = {
     "Rim": ("Edge", (4, 13, 2.2), (-1.648, -2.3, -5.362)),
     "Throne": ("Edge", None, None),
 }
-DIGITS = ("Index", "Middle", "Ring", "Little")
+DIGITS = HAND_DIGITS[1:]
 STEP = 24
 STUDY = STEP * (len(POSES) + 1)
 LENGTH = 120
 
 
-def smooth(t, a, b):
-    x = min(1, max(0, (t - a) / (b - a)))
-    return x * x * (3 - 2 * x)
-
-
-def envelope(t, a, b, c, d):
-    return smooth(t, a, b) - smooth(t, c, d)
-
-
-def mix(first, second, t):
-    return tuple(a + (b - a) * t for a, b in zip(first, second, strict=True))
-
-
 def fingers(name):
-    thumb, curls, fan = POSES[name]
-    rotations = []
-    # Precision and power grips set each joint instead of coupling all
-    # three to a single curl. The four values follow the OVERHAND layout.
-    if fan is None:
-        for lateral, base, mid, tip in curls:
-            rotations.extend((lateral, base, 0, mid, 0, tip))
-        return (*thumb, *rotations)
-    for j, curl in enumerate(curls):
-        for k, angle in enumerate((38, 58, 42)):
-            lateral = (j - 1.5) * 15 * fan if not k else -0.16 * angle * curl
-            rotations.extend((lateral, angle * curl))
-    return (*thumb, *rotations)
+    return finger_angles(POSES[name])
 
 
 def pose_at(t, prop, strength=1.0):
@@ -259,9 +238,5 @@ def animate(rig, prop, t, f, sockets, *, placement_in_root=None, torso=None):
         cuff = Quaternion(axis, -twist * 0.65) @ turn((1, 0, 0), 3 * amount)
         key(ctrl("Cuff"), "rotation_euler", cuff.to_euler(), f)
         pose = angles if active else fingers("Relaxed")
-        for k in range(3):
-            rotate(f"Thumb_{k + 1:02d}", *pose[k * 3 : k * 3 + 3])
-        for j, digit in enumerate(DIGITS):
-            for k in range(3):
-                i = 9 + 6 * j + 2 * k
-                rotate(f"{digit}_{k + 1:02d}", pose[i], pose[i + 1], 0)
+        for name, x, y, z in hand_channels(pose):
+            rotate(name, x, y, z)

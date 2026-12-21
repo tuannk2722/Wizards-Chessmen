@@ -68,9 +68,9 @@ def validate_meshes(parts, expected, *, contact_check=None):
     return original
 
 
-def check_export(file, original):
+def check_export(file, original, *, skinned=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(file))
+    bpy.ops.import_scene.gltf(filepath=str(file), disable_bone_shape=skinned)
     meshes = {o.name: o for o in bpy.context.scene.objects if o.type == "MESH"}
     if original.keys() != meshes.keys():
         raise ValueError(f"GLB mesh mismatch: {list(meshes)}")
@@ -80,6 +80,6 @@ def check_export(file, original):
         verts, faces, imported_uv = corners(obj)
         if uv is not None:
             np.testing.assert_allclose(imported_uv, uv, rtol=0, atol=1e-6)
-        np.testing.assert_allclose(verts[faces], xyz, rtol=0, atol=1e-4)
+        np.testing.assert_allclose(verts[faces], xyz, rtol=0, atol=0.001 if skinned else 1e-4)
         delta = max(delta, float(abs(verts[faces] - xyz).max()))
     return delta

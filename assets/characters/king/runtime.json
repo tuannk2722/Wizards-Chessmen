@@ -1,0 +1,24 @@
+{
+  "stage": "4D",
+  "level": 20,
+  "geometry": "974df7faee013c3b1524426d1d5b0fababf185a474c7dee7487b765f5f5fe306",
+  "triangles": {
+    "Body": 6312,
+    "HairBeard": 1800,
+    "Crown": 1400,
+    "Tunic": 1000,
+    "Belt": 400,
+    "Sleeve_L": 1008,
+    "Sleeve_R": 1008,
+    "Robe": 3072,
+    "Cloak": 4000
+  },
+  "props": {
+    "SwordMesh": 4800,
+    "ScabbardMesh": 3200,
+    "KingThroneMesh": 12000
+  },
+  "sha256": {
+    "motion.glb": "8fc418473531500364eb7c15728bbcea79011dbf7c33ecd4994170051314467e"
+  }
+}

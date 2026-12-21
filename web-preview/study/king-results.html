@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>4D · So sánh Vua</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #102327;
+      color: #f2ede2;
+      font: 15px/1.55 system-ui;
+    }
+    main {
+      width: min(1440px, 94vw);
+      margin: 3vw auto 6vw;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(32px, 4vw, 61px)/1.2 "Times New Roman",
+        serif;
+      margin: 10px 0 18px;
+    }
+    h2 {
+      font-size: 30px;
+    }
+    header {
+      color: #f2c382;
+      letter-spacing: 0.17em;
+      font-size: 13px;
+    }
+    p,
+    small {
+      color: #b6cac9;
+    }
+    p {
+      max-width: 88ch;
+    }
+    a {
+      color: #efca92;
+      text-underline-offset: 4px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0;
+    }
+    button,
+    select {
+      background: #193338;
+      color: #f1e6cf;
+      border: 1px solid #426268;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button[aria-pressed='true'],
+    button:hover {
+      color: #1b302f;
+      background: #ebc48f;
+    }
+    #images {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    article {
+      overflow: hidden;
+      background: #193036;
+      border: 1px solid #2b484c;
+      border-radius: 8px;
+    }
+    article div {
+      padding: 10px 14px;
+    }
+    article strong {
+      font-weight: 500;
+      font-size: 18px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.16;
+      object-fit: contain;
+    }
+    section {
+      margin-top: 40px;
+      border-top: 1px solid #395256;
+      padding-top: 24px;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 10px 11px;
+      border-bottom: 1px solid #30474b;
+      text-align: right;
+    }
+    th {
+      font-weight: 500;
+      color: #f2c382;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    td.bar {
+      background: linear-gradient(90deg, #315854 var(--p), transparent var(--p));
+    }
+    td.warn {
+      color: #ffac88;
+    }
+    tr:hover {
+      background: #203a3e;
+    }
+    label {
+      color: #c7d9d8;
+    }
+    select {
+      margin-left: 6px;
+    }
+    @media (max-width: 850px) {
+      #images {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      article div {
+        padding: 8px;
+      }
+      article strong {
+        font-size: 16px;
+      }
+      body {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header>WIZARD’S CHESSMEN　 /　 4D</header>
+    <h1>Ba mức chi tiết của Vua</h1>
+    <p>
+      Chọn tư thế để so với mẫu 4C đã duyệt. Bấm vào ảnh để xem đúng kích thước. Mỗi bản có 10 bài vận động
+      và một bàn thử tải với Hậu 20k.
+    </p>
+    <nav id="angles"></nav>
+    <div id="images"></div>
+    <p id="note"></p>
+    <section>
+      <h2>Tải dựng hình trong Chrome</h2>
+      <p id="machine"></p>
+      <nav>
+        <label
+          >Cảnh<select id="mode">
+            <option value="board">32 quân · hai rig</option>
+            <option value="solo">Một Vua</option>
+            <option value="pair">Vua và Hậu</option>
+            <option value="idle">32 quân · bốn rig nghỉ</option>
+            <option value="switch">32 quân · đổi trạng thái</option>
+            <option value="seat">Vua và ngai</option>
+            <option value="grip">Vua cầm kiếm</option>
+            <option value="">Tất cả</option>
+          </select></label
+        >
+        <label
+          >Đồ họa<select id="quality">
+            <option value="">Tất cả</option>
+            <option value="low">Thấp</option>
+            <option value="mid">Vừa</option>
+            <option value="high">Cao</option>
+          </select></label
+        >
+      </nav>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Cảnh · Vua</th>
+              <th>Góc</th>
+              <th>Đồ họa</th>
+              <th>FPS</th>
+              <th>p95</th>
+              <th>CPU</th>
+              <th>GPU</th>
+              <th>Lượt vẽ</th>
+              <th>Tam giác</th>
+              <th>JS MiB</th>
+              <th>Mở</th>
+              <th>&gt;50 ms</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p>
+        Thời gian tính bằng ms. p95 là ngưỡng bao phủ 95% khung. CPU là thời gian cập nhật và gửi lệnh, GPU
+        là thời gian theo truy vấn WebGL, cả hai ở p95. Mỗi dòng đo 240 khung sau 35 khung làm nóng. Thanh
+        FPS đầy ở 60. Màu cam đánh dấu p95 vượt 33,3 ms.
+      </p>
+      <p>
+        Số tam giác và lượt vẽ gồm cả bóng và hậu kỳ. Bộ nhớ là đỉnh heap JavaScript trong ba lần lấy mẫu.
+        Thời gian mở tính từ khi bắt đầu khởi tạo WebGL đến khi gửi khung đầu, chưa tính đọc HTML. Kết quả
+        chỉ áp dụng cho máy đo.
+      </p>
+      <a id="raw">Dữ liệu đo từng khung</a>
+    </section>
+  </main>
+  <!-- data -->
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const data = JSON.parse($('data').textContent)
+    const proof = '../../../artifacts/king-4d/'
+    const number = (n) => n.toLocaleString('vi-VN')
+    const fixed = (n) => (n == null ? '—' : n.toFixed(1).replace('.', ','))
+    const tiers = ['4C', 12, 16, 20]
+    function compare(key) {
+      for (const b of $('angles').children) b.setAttribute('aria-pressed', String(b.value === key))
+      $('images').replaceChildren()
+      for (const n of tiers) {
+        const master = n === '4C'
+        const src = proof + (master ? '../king-4c/' + data.reference : data.prefix + n) + '/' + key + '.png'
+        const name = master ? '4C · Mẫu duyệt' : number(data.sizes[n].total) + ' tam giác'
+        const folder = master ? '../king-4c' : n
+        const item = document.createElement('article')
+        item.innerHTML =
+          '<div><strong>' +
+          name +
+          '</strong></div><a href="' +
+          src +
+          '"><img alt="' +
+          name +
+          ' · ' +
+          data.views[key] +
+          '" src="' +
+          src +
+          '"></a>' +
+          '<div><a href="' +
+          folder +
+          '/index.html#' +
+          (key.startsWith('10')
+            ? 'Handle'
+            : key.startsWith('04')
+              ? 'Posture'
+              : key.startsWith('06')
+                ? 'Walk'
+                : key.startsWith('01')
+                  ? 'Elbows'
+                  : 'Idle') +
+          '">Chuyển động</a>' +
+          (master
+            ? ''
+            : '　<a href="' +
+              n +
+              '/board.html">Thử tải</a><br><small>GLB · ' +
+              number(data.sizes[n].glb) +
+              ' byte</small>') +
+          '</div>'
+        $('images').append(item)
+      }
+    }
+    for (const [key, name] of Object.entries(data.views)) {
+      const b = document.createElement('button')
+      b.value = key
+      b.textContent = name
+      b.onclick = () => compare(key)
+      $('angles').append(b)
+    }
+    compare(Object.keys(data.views)[0])
+    const s = data.sizes[16].sizes
+    $('note').textContent =
+      'Ngân sách chỉ tính nhân vật. Mỗi GLB còn có chuyển động, kiếm ' +
+      number(s.SwordMesh.triangles) +
+      ', bao ' +
+      number(s.ScabbardMesh.triangles) +
+      ' và ngai ' +
+      number(s.KingThroneMesh.triangles) +
+      ' tam giác.'
+    $('machine').textContent = 'Chrome ' + data.version + ' · ' + data.results[0].gpuName
+    $('raw').href = proof + data.run + '/measurements.json'
+    function render() {
+      const mode = $('mode').value,
+        q = $('quality').value
+      const labels = {
+        board: '32 quân',
+        idle: 'Nghỉ',
+        switch: 'Đổi',
+        solo: 'Vua',
+        pair: 'Hai rig',
+        seat: 'Ngai',
+        grip: 'Kiếm',
+      }
+      const levels = { low: 'Thấp', mid: 'Vừa', high: 'Cao' }
+      const rows = $('rows')
+      rows.replaceChildren()
+      for (const r of data.results) {
+        if ((mode && mode !== r.mode) || (q && q !== r.quality)) continue
+        const tr = rows.insertRow()
+        const link = document.createElement('a')
+        link.href =
+          r.tier +
+          '/board.html?' +
+          new URLSearchParams({ mode: r.mode, quality: r.quality, camera: r.camera })
+        link.textContent = labels[r.mode] + ' · ' + r.tier + 'k'
+        tr.insertCell().append(link)
+        for (const value of [
+          r.camera === 'near' ? 'Cận' : 'Xa',
+          levels[r.quality],
+          fixed(r.fps),
+          fixed(r.frame.p95),
+          fixed(r.cpuSubmit.p95),
+          fixed(r.gpu?.p95),
+          r.calls,
+          number(r.triangles),
+          fixed(Math.max(...r.resources.map((x) => x.heap)) / 1048576),
+          Math.round(r.readyMs),
+          r.over50,
+        ])
+          tr.insertCell().textContent = value
+        tr.cells[3].className = 'bar'
+        tr.cells[3].style.setProperty('--p', Math.min(100, (r.fps * 100) / 60) + '%')
+        if (r.frame.p95 > 33.3) tr.cells[4].className = 'warn'
+      }
+      if (!rows.children.length)
+        rows.insertRow().insertCell().textContent = 'Chưa đo cấu hình này. Chọn tất cả mức đồ họa.'
+    }
+    $('mode').onchange = $('quality').onchange = render
+    render()
+  </script>
+</html>

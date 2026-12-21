@@ -1,0 +1,15 @@
+{
+  "family": "rigid",
+  "sourceObject": "king_sword",
+  "name": "SwordMesh",
+  "root": "SwordRoot",
+  "label": "Kiếm Vua",
+  "centeredOriginMm": [-15.4959, -15.9555, 50.5],
+  "centeredRotationX": -0.028,
+  "retainRatio": 0.08,
+  "socketSource": "M3B centered/king, bề mặt cục bộ sau dựng, mm, Blender Z-up",
+  "socketsMm": {
+    "Grip_Handle": [-0.00004, -1.18255, -0.00029],
+    "Guard": [0.00012, -1.21306, 6.73115]
+  }
+}

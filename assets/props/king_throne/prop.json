@@ -1,0 +1,18 @@
+{
+  "family": "rigid",
+  "sourceObject": "king_throne",
+  "name": "KingThroneMesh",
+  "root": "KingThroneRoot",
+  "label": "Ngai Vua",
+  "centeredOriginMm": [0.818036, 6.835523, 0],
+  "centeredRotationX": 0,
+  "retainRatio": 0.115,
+  "socketSource": "Ngai dựng lại theo ảnh chủ dự án ngày 22/12/2026, mm, Blender Z-up",
+  "socketsMm": {
+    "Grip_L": [12, 12.4, 68],
+    "Grip_R": [-12, 12.4, 68],
+    "Seat": [0, 0, 26.4],
+    "Rail_L": [18, 0, 37.8],
+    "Rail_R": [-18, 0, 37.8]
+  }
+}

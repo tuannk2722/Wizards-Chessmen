@@ -1,0 +1,14 @@
+{
+  "family": "rigid",
+  "sourceObject": "king_scabbard",
+  "name": "ScabbardMesh",
+  "root": "ScabbardRoot",
+  "label": "Bao kiếm Vua",
+  "centeredOriginMm": [-15.4462185, -15.740301, 58.177773],
+  "centeredRotationX": -0.028,
+  "socketSource": "M3B centered/king, bề mặt cục bộ sau dựng, mm, Blender Z-up",
+  "socketsMm": {
+    "Grip_Scabbard": [0, -1.23756, 6.00015],
+    "Rim": [0, -1.1, 0]
+  }
+}

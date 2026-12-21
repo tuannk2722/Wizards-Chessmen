@@ -2,9 +2,121 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 4F · Đã duyệt và đóng giai đoạn 4
+
+Chủ dự án duyệt 4F ngày 22/12/2026. Mốc Git `stage-4-stable` giữ kiến trúc chung, hai Master Rig và quy trình kiểm tra Vua, Hậu 20k. Mốc này chưa phát hành game-ready.
+
+### Dựng sạch và đối chiếu hai nhân vật
+
+Xem [quyết định kỹ thuật](docs/decisions/029-humanoid.md) và [biên bản 4F](docs/validation/king-closure.md). Từ gốc kho, dùng Blender 5.3.0, Python, Git, npm và Chrome như phần 3F. Chọn hai thư mục mới dưới `artifacts`. Các lệnh lấy mã và cấu hình trên đĩa theo danh sách Git quản lý. Khi thêm tệp mã, đưa vào Git trước khi chạy. Dừng nếu có lỗi và giữ thư mục để kiểm tra.
+
+~~~powershell
+python blender/tools/rebuild_king.py artifacts/king-4f-check
+python blender/tools/rebuild_queen.py artifacts/queen-4f-check
+~~~
+
+Vua chỉ cần hai tệp M3B `centered/king.blend` và `rest-masters/king_cloak.blend`. Sau bước 4A một luồng, trình dựng chạy riêng ngai bằng bốn luồng như bản sửa 4C. Trình dựng đối chiếu GLB với khóa trước khi thử chuyển động và chạy Chrome. Hậu dùng hai tệp retopo04 theo 3F. Mở các kết quả bên trong từng thư mục mới. Không chép ngược lên nguồn hoặc bản đã duyệt.
+
+Để đo riêng thao tác ghi khóa và tính lại một cử động 61 khung trên rig Vua 4B đã duyệt tại kho chính, dùng lệnh dưới đây. Bài thử chỉ chạy trong bộ nhớ.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/probe_gesture.py
+~~~
+
+Đo lại 44 cấu hình theo phần 4D ở kho chính sau khi kết thúc các lượt dựng. Hai bản sao độc lập không cần tài sản của quân còn lại.
+
+## 4E · Mã dùng chung cho Vua và Hậu
+
+Chủ dự án đã duyệt [Vua 20k](assets/characters/king/runtime.json) cho bản thử. Chín lớp nhân vật có 20.000 tam giác. Kiếm, bao và ngai tính riêng. Giữ Master Rig 4B để tạo dáng và làm chuyển động. Xem [phân chia mã](docs/decisions/028-shared-pipeline.md) và [biên bản hồi quy](docs/validation/king-pipeline.md).
+
+Khi đã có các cảnh đã duyệt, chạy kiểm tra nhanh Hậu trong phần 3F và các lệnh sau từ gốc kho. Các lệnh thay bản thử 20k cục bộ. Dừng khi có lỗi. Nếu đổi `standing.py`, trước khi kiểm tra web cần xuất lại danh mục tĩnh bằng lệnh đầu và dựng lại 3A, 3B cùng các bản GLB theo hướng dẫn từng mục. Khi thay hình thể hoặc rig, chạy quy trình 3F trong thư mục mới.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py -- --catalog
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_queen.py -- 20
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_king.py -- 20
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_king_motion.py -- 20
+node web-preview/scripts/king-motion.mjs 20
+node web-preview/tests/king-motion.mjs "check-$([DateTime]::Now.Ticks)" 20
+~~~
+
+Hai lệnh dựng 20k kiểm tra khóa trước khi thay bản thử. Nếu khác, kiểm tra nguồn, phiên bản Blender, tên cảnh, số luồng và nội dung GLB. Không sửa khóa để vượt kiểm tra. Khi có đủ ba mức của 4D, chạy `node web-preview/scripts/king-runtime.mjs` để kiểm tra thêm đầu vào của trang thử tải.
+
+## 4D · So sánh Vua và thử tải hai rig
+
+[Quyết định](docs/decisions/027-king-runtime.md) · [Kết quả và giới hạn](docs/validation/king-runtime.md). Mở `validation/latest/king-4d/index.html` trong Chrome sau khi dựng. Chọn tư thế để đối chiếu 4C, bấm **Chuyển động** để kiểm tra từng lớp hoặc **Thử tải** để chạy Vua cùng Hậu. Bấm tên cảnh trong bảng để mở đúng cấu hình đã đo. Mỗi thư mục `12`, `16`, `20` có `motion.blend` với cùng khoảng khung như 4C.
+
+Chạy từ gốc kho khi đã có rig 4B, đạo cụ 4A cập nhật theo ADR-026, trang 4C và dữ liệu 3B.5 theo phần dưới. Bản Hậu và bốn quân tĩnh chỉ dùng để đo. Nếu chưa có các tệp đó, dựng lại theo phần 3B.5. Các lệnh thay bản thử 4D cục bộ. Lưu riêng nếu đã sửa thủ công. Chọn tên mới cho từng lượt ảnh và số đo, dừng nếu lệnh lỗi. Khi đo, đóng các ứng dụng dùng GPU.
+
+~~~powershell
+npm.cmd --prefix web-preview run runtime:check
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_king.py -- 12 16 20
+node web-preview/tests/king-motion.mjs ref-01
+foreach ($n in 12,16,20) {
+  blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_king_motion.py -- $n
+  if ($LASTEXITCODE) { throw "Kiểm tra tiếp xúc $n" }
+  blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/king_motion_review.py -- "blender-01-$n" $n
+  if ($LASTEXITCODE) { throw "Ảnh Blender $n" }
+  node web-preview/scripts/king-motion.mjs $n
+  if ($LASTEXITCODE) { throw "Kiểm tra GLB $n" }
+  node web-preview/tests/king-motion.mjs "chrome-01-$n" $n
+  if ($LASTEXITCODE) { throw "Ảnh Chrome $n" }
+}
+node web-preview/scripts/king-runtime.mjs
+node web-preview/tests/king-runtime.mjs bench-01
+node web-preview/scripts/king-results.mjs bench-01 chrome-01- ref-01
+node web-preview/tests/king-results.mjs
+~~~
+
+Lệnh tạo trang kết quả lấy tên lượt đo, tiền tố ảnh Chrome 4D và tên lượt ảnh Chrome 4C. Giữ các thư mục tương ứng dưới `artifacts/` khi xem trang so sánh. Thêm `--smoke` sau tên lượt đo riêng để thử nhanh giao diện 16k. Lượt nhanh không có số đo để lập bảng.
+
+## 4C · Chuyển động Vua
+
+[Quyết định](docs/decisions/025-king-motion.md) · [Khung từng bài, bằng chứng và giới hạn](docs/validation/king-motion.md). Dùng đúng `assets/characters/king/rig.blend` đã duyệt 4B, kiếm và bao 4A cùng [ngai dựng lại](docs/decisions/026-king-seat.md) trong `assets/props/king_throne/model.blend`. Dừng nếu tệp không khớp mã băm. Dựng lại BLEND có thể đổi mã tệp. Giữ riêng các bản đã duyệt và thay đổi thủ công trước khi chạy. Chạy từ gốc kho, dừng khi có lỗi. Chọn tên thư mục mới cho hai lượt chụp ảnh.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/motion_king.py
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_king_motion.py
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/king_motion_review.py -- check-01
+node web-preview/scripts/king-motion.mjs
+node web-preview/tests/king-motion.mjs web-01
+~~~
+
+Mở `validation/latest/king-4c/index.html` trong Chrome. Chọn bài rồi bấm **Phát**. Có thể kéo thanh khung, bật **Ngược**, chọn 0,25× hoặc 0,5×, đổi góc và ẩn lớp. Thêm `#Posture`, `#Walk` hoặc `#Handle` vào địa chỉ để mở thẳng một bài. Mở `motion.blend` cùng thư mục trong Blender. Khoảng xem trước mặc định là 0–90. Trong Timeline, dùng P để khoanh đúng khoảng bài khác theo biên bản. Bật Overlays và vào Pose Mode để chỉnh điều khiển. Ảnh nằm dưới `artifacts/king-4c/`. Các bản dựng kiểm tra sẽ được thay khi chạy lại.
+
+## 4B · Master Rig Vua
+
+[Quyết định](docs/decisions/024-king-master.md) · [Kiểm tra và giới hạn](docs/validation/king-master.md). Dùng bản 4A lượt 6. Nếu chưa có model và GLB 4A, chạy phần 4A bên dưới trước. Lưu riêng các thay đổi thủ công trước khi dựng lại. Dùng tên lượt mới để lưu ảnh kiểm tra.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_king.py
+node web-preview/scripts/king-rig.mjs
+node web-preview/tests/king-rig.mjs check-01
+~~~
+
+Mở `assets/characters/king/rig.blend` ở Pose Mode. FK mặc định. Bật nhóm Fingers hoặc Cloth trong Bone Collections để xem các vòng nhỏ. Chỉnh Grip, Spread, Oppose và từng ngón trên `CTRL_Hand_L/R`. Đặt đích và cực trước khi chuyển thuộc tính IK của `CTRL_IK_Hand_L/R` hoặc `CTRL_IK_Foot_L/R` từ 0 sang 1. Dùng Heel và Ball khi IK chân đang bật. Bật Extras để nhìn các điểm `Socket_*`.
+
+Mở trực tiếp `validation/latest/king-4b/index.html` trong Chrome. Đổi **Kiểm tra khớp**, bật **Hiện xương**, tắt trang phục hoặc chọn góc nhìn. Các mẫu tĩnh dùng chung skin. Xem `rig.json`, `validator.json` cùng thư mục và ảnh trong `artifacts/king-4b-web/check-01`.
+
+## 4A · Vua đứng theo M3B
+
+Xem [quyết định](docs/decisions/023-king-form.md) và [kiểm toán, ảnh và giới hạn](docs/validation/king-form.md). Chủ dự án đã duyệt bản tĩnh lượt 6. Mở `assets/characters/king/model.blend` và ẩn `COL_Clothing` để kiểm tra cơ thể. Ba cảnh đạo cụ ở `assets/props/{sword,scabbard,king_throne}/model.blend`. Mở `validation/latest/king-4a/index.html` trực tiếp trong Chrome. Chọn Vua, Kiếm, Bao kiếm hoặc Ngai. Bật phân màu, tắt từng lớp, đổi góc hoặc kéo chuột để xoay. Đặt lại để hiện đủ lớp.
+
+Sau khi chuẩn bị nguồn và thư viện theo **Dựng lại trên Windows**, chạy từ gốc. Hai lệnh kết xuất ảnh yêu cầu tên thư mục mới dưới `artifacts/` cho mỗi lượt. Dừng khi có lỗi. Lưu riêng chỉnh sửa thủ công trước khi dựng lại.
+
+~~~powershell
+blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/audit_king.py -- king-4a-source-01
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/build.py -- king
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/king_review.py -- king-4a-model-01
+node web-preview/scripts/king.mjs
+node web-preview/tests/king.mjs check-01
+~~~
+
+Lệnh dựng đọc hai BLEND M3B và các cấu hình trong Git, độc lập với kiểm toán. Sau khi xuất và nhập lại, kiểm tra `export.json` và `validator.json` trong thư mục chứa trang xem. Ảnh Chrome ở `artifacts/king-4a-web/check-01`. Đối chiếu cùng góc với ảnh nguồn và chạy kiểm tra nhanh Hậu bên dưới khi sửa phần dùng chung.
+
 ## 3F · Đã duyệt và đóng khung Hậu
 
-Phạm vi hiện tại chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Thư mục `artifacts/` chứa dữ liệu tạm ngoài Git, có thể trống hoặc chưa tồn tại sau khi dọn. Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
+Quy trình 3F chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Thư mục `artifacts/` chứa dữ liệu tạm ngoài Git, có thể trống hoặc chưa tồn tại sau khi dọn. Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
 
 **Dựng sạch trong thư mục riêng.** Cài công cụ theo **Dựng lại trên Windows**. Từ gốc kho Git, chọn một đường dẫn chưa tồn tại và chạy lệnh sau.
 

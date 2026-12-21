@@ -220,8 +220,9 @@ if __name__ == "__main__":
         check_sync()
     elif args == ["--check-studies"]:
         check_studies()
-    elif not args:
-        build()
+    elif args in ([], ["--catalog"]):
+        if not args:
+            build()
         from preview_support import CONFIG, catalog
 
         catalog(json.loads(CONFIG.read_text(encoding="utf8")))

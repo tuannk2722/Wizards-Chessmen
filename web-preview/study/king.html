@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vua · Kiểm tra hình thể 4A</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10191c;color:#f4ecdc;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:16px}
+header,nav,label{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+small,h2{letter-spacing:.14em;text-transform:uppercase;font:600 12px system-ui;color:#e7bf84}
+h1{font:normal 30px Cambria,serif;margin:4px 0}
+h2{margin:0 0 8px}
+button,select{font:inherit;color:inherit;padding:9px;cursor:pointer;background:#233236;border:1px solid #486064;border-radius:6px}
+button:hover,select:hover{border-color:#eac18b}
+#asset{color:#efc98e}
+section{display:grid;grid-template-columns:minmax(0,1fr) 238px;gap:16px}
+figure{margin:0;position:relative;background:radial-gradient(ellipse at center,#294347,#13262b);border-radius:10px}
+canvas{display:block;width:100%;height:clamp(460px,calc(100dvh - 150px),1050px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+output{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#162326;padding:10px 16px;border-radius:6px}
+output:empty,[hidden]{display:none}
+aside{padding:14px 6px}
+label{cursor:pointer;min-height:34px}
+input{accent-color:#e2b67a;margin:0;width:16px;height:16px}
+#layers{display:grid;border-top:1px solid #354b4f;margin:10px 0;padding-top:10px}
+#stats,footer{font-size:13px;color:#b5cacc;margin-top:12px}
+#stats{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  body{font-size:14px}main{padding:10px}section{display:block}nav{width:100%;gap:6px}
+  select{padding:9px 2px;min-width:0}#view{flex:1}h1{font-size:25px}
+  canvas{height:clamp(300px,51dvh,660px)}#layers{grid-template-columns:repeat(2,1fr)}
+  aside{padding-bottom:0}
+}
+</style>
+<main>
+<header>
+  <div><small>Wizard’s Chessmen · 4A</small><h1>Vua · Kiểm tra hình thể</h1></div>
+  <nav>
+    <select id="asset" aria-label="Mô hình">
+      <option value="king">Vua</option><option value="sword">Kiếm</option>
+      <option value="scabbard">Bao kiếm</option><option value="king_throne">Ngai</option>
+    </select>
+    <select id="view" aria-label="Góc nhìn"></select>
+    <button id="reset">Đặt lại</button>
+  </nav>
+</header>
+<section>
+  <figure><canvas aria-label="Mô hình 3D"></canvas><output>Đang mở…</output></figure>
+  <aside>
+    <div id="panel">
+      <!-- rig -->
+      <h2>Lớp hình học</h2>
+      <label><input id="clothes" type="checkbox" checked>Trang phục</label>
+      <label><input id="colors" type="checkbox">Phân màu từng lớp</label>
+      <div id="layers"></div>
+    </div>
+    <h2>Kích thước toàn khối</h2>
+    <div id="stats"></div>
+  </aside>
+</section>
+<footer>Kéo để xoay · Cuộn để thu phóng · Kéo chuột phải để dịch · Chạm hai ngón để dịch và thu phóng</footer>
+</main>
+<!-- viewer -->
+</html>

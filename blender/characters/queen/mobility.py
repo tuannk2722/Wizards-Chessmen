@@ -2,6 +2,7 @@
 from math import radians
 
 from characters.queen.binding import SIDES
+from pipeline.animation.phases import interpolate
 
 REST = {"drop": 62, "elbow": 8, "roll": 10, "cuff": 39, "wrist": 6, "grip": .15}
 # Each section starts and ends at the same relaxed stance. Frames are local.
@@ -36,20 +37,7 @@ for side, sign in SIDES.items():
 
 
 def samples():
-    start = 0
-    for label, keys in SECTIONS:
-        prev, left = 0, REST
-        for end, target in keys:
-            right = REST | target
-            for frame in range(prev, end):
-                u = (frame - prev) / (end - prev)
-                t = u * u * (3 - 2 * u)
-                yield start + frame, label, {
-                    key: (1 - t) * left.get(key, 0) + t * right.get(key, 0)
-                    for key in sorted(left.keys() | right.keys())}
-            prev, left = end, right
-        start += prev
-    yield start, label, REST
+    yield from interpolate(SECTIONS, REST)
 
 
 def arm_exercise(rig, scene):
