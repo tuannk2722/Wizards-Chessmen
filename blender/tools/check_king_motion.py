@@ -13,10 +13,46 @@ sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from motion_king import OUT, motion
 from pipeline.geometry.inspect_mesh import positions, triangle_indices
 from pipeline.sources import digest
+from props.king_throne import CLEAR, HALF_DEPTH, RAIL
 
 
 def tree(points, faces):
     return BVHTree.FromPolygons(points.tolist(), faces.tolist(), all_triangles=True)
+
+
+def supports(scene, points, body, rest, seated):
+    """Follow the same palms and panels into contact and through release."""
+    throne = tree(
+        points("KingThroneMesh"), triangle_indices(scene.objects["KingThroneMesh"].data)
+    )
+    cloak = points("Cloak")
+    x, y, z = (positions(scene.objects["Cloak"]) * 1000).T
+    surfaces = {
+        "back": cloak[(abs(x) < CLEAR) & (y > 12) & (z > 70)],
+        "seat": cloak[(abs(x) < CLEAR - 2) & (y > 14) & (abs(z - 42) < 2)],
+    }
+    for side, sign in motion.SIDES.items():
+        palm = body[(rest[:, 0] * sign > 24) & (rest[:, 2] < 57)]
+        surfaces[side] = palm
+    gaps = {
+        k: min((throne.find_nearest(Vector(v))[3] for v in pts), default=None)
+        for k, pts in surfaces.items()
+    }
+    if seated and any(v is None or v > 0.03 for v in gaps.values()):
+        raise ValueError(("Missing support", gaps))
+    if not seated and any(v is not None and v < 0.5 for v in gaps.values()):
+        raise ValueError(("Failed to release", gaps))
+    if seated:
+        faces = triangle_indices(scene.objects["Body"].data)
+        contact = tree(body, faces).overlap(throne)
+        x, y, z = body[faces[[a for a, _ in contact]]].reshape(-1, 3).T
+        if np.any(
+            (abs(x) < CLEAR - 0.3)
+            | (abs(y - motion.THRONE_Y + HALF_DEPTH) > 1)
+            | (abs(z - RAIL) > 0.6)
+        ):
+            raise ValueError("Body crosses chair outside the palm contact patch")
+    return gaps
 
 
 def check():
@@ -56,6 +92,7 @@ def check():
     floors = []
     drift = []
     gaps = {}
+    chair = {}
     last = {}
     crossings = {}
     count = 0
@@ -69,6 +106,8 @@ def check():
             return positions(scene.objects[n].evaluated_get(graph)) * 1000
 
         xyz = points("Body")
+        if f in (437, 480, 529, 592, 633):
+            chair[f] = supports(scene, points, xyz, rest, f in (437, 633))
         if name == "Handle":
             sword = tree(
                 points("SwordMesh"), triangle_indices(scene.objects["SwordMesh"].data)
@@ -93,7 +132,7 @@ def check():
             last[side] = name, target, shoe, pts
             floor.append(float(pts[:, 2].min()))
         floors.append(min(floor))
-        # Keep hand-on-lap and seat compression outside the leg clearance test.
+        # Keep seat compression outside the leg clearance test.
         if f >= 755 or f % 4 == 0 or f in (437, 496, 504, 529, 633, 683):
             count += 1
             hits = tree(xyz[lower], sub).overlap(tree(points("Robe"), robe))
@@ -108,6 +147,7 @@ def check():
         "driftMm": max(drift),
         "samples": count,
         "contacts": gaps,
+        "chairMm": chair,
         "crossings": crossings,
     }
     (OUT / "contacts.json").write_text(json.dumps(data, indent=2))

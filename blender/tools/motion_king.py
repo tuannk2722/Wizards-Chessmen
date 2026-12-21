@@ -15,7 +15,7 @@ from rig_king import KING, open_scene
 OUT = REPORTS / "king-4c"
 LOCKS = {
     "characters/king": "a83e9e13a6fd4d58ecee9c6235e777db91e15690a8ede1ccef0292c330637664",
-    "props/king_throne": "8821eea6e3fbc9097130e4496795bea137f5c6eabd52de8df24d87e16fd103dc",
+    "props/king_throne": "b4b43239f238bb4dcefc9039d868e358b10ee8e132d2987fa66c2a337b1d35bd",
     "props/sword": "9dfc33bb8f6803eab74ada164b2d9c2f83db95a401df45eb44423f25a04bd62d",
     "props/scabbard": "7ac38bad6f3a52ea33fea474b17bbafbfa289e6c672d5175cb21c29bd2f6416f",
 }
@@ -52,6 +52,7 @@ def prepare():
         group.objects.link(obj)
         obj.matrix_world = Matrix.Identity(4)
         if key == "king_throne":
+            obj.location.y = motion.THRONE_Y * 0.001
             continue
         origin = Vector(spec["centeredOriginMm"])
         if key == "sword":

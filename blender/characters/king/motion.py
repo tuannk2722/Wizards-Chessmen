@@ -14,6 +14,7 @@ from pipeline.animation.phases import (
 )
 from pipeline.animation.stride import foot, leg, phase, yaw
 from pipeline.geometry.inspect_mesh import positions
+from props.king_throne import BACK, SEAT
 
 from .binding import DIGITS, SIDES
 
@@ -196,8 +197,9 @@ def locomotion(rig, clip, t, soles):
 # the space of the stationary throne, not offsets to individual vertices.
 ANKLE = -26.0
 STRIDE = 13.0
-DROP = 24.6
+DROP = 59 - (SEAT + 6.1)
 REACH = 23.15
+THRONE_Y = 6.1 - BACK
 
 
 def posture(rig, t):
@@ -223,18 +225,25 @@ def posture(rig, t):
     # Resist the rotation of the chest at the weighted end of the mantle.
     p.angle("CloakBack", -bow, -lean)
     p.move("CloakBack", (0, -dy + 3 * sin(radians(bow)), drop + 5 * sin(radians(bow))))
-    release = envelope(clock, 12, 28, 36, 49)
+    release = envelope(clock, 10, 25, 36, 50)
     for side, s in SIDES.items():
         rest = 1 - ease(clock, 31, 62)
         reach = 1 - ease(clock, 33, 75)
+        # Support the forearms on the rails. Leave the wrists free to
+        # drape over the leading edge before lifting clear of the posts.
         p.angle(
-            "UpperArm_" + side, -30 * rest - bow * 0.65, 15 * s * reach, -3 * s * rest
+            "UpperArm_" + side,
+            10 * rest - bow * 0.8 - 26 * release,
+            8.36 * s * reach,
+            -10.78 * s * rest,
         )
         p.angle(
-            "Forearm_" + side, -47 * reach - 10 * release, 25 * s * rest, -34 * s * rest
+            "Forearm_" + side,
+            -(73.3 if side == "R" else 66.8) * reach,
+            -16.08 * s * rest,
+            -19.1 * s * rest,
         )
-        p.angle("Hand_" + side, 38 * reach, 14 * s * rest)
-        p.angle("Cuff_" + side, 6 * reach)
+        p.angle("Hand_" + side, 42 * reach, 13 * s * rest, -38.5 * s * rest)
     return p
 
 
@@ -310,8 +319,15 @@ def apply(rig, p, keys, frame=None):
             ctrl.keyframe_insert(data_path=path, frame=frame)
     for part in ("Robe", "Cloak"):
         blocks = rig.users_scene[0].objects[part].data.shape_keys.key_blocks
+        channels = {"Fold": p.fold, "Gather": p.gather, "Flex": p.flex}
+        for side, sign in SIDES.items():
+            forward, inward, _ = p.channels.get(
+                ("UpperArm_" + side, "rotation_euler"), (0, 0, 0)
+            )
+            channels["Fall_" + side] = ease(sign * inward, radians(9), radians(25))
+            channels["Cap_" + side] = ease(-forward, radians(7), radians(24))
         for key in list(blocks)[1:]:
-            key.value = {"Fold": p.fold, "Gather": p.gather, "Flex": p.flex}[key.name]
+            key.value = channels[key.name]
             if frame is not None:
                 key.keyframe_insert(data_path="value", frame=frame)
     rig.update_tag()
