@@ -66,3 +66,5 @@ Ngày 22/12/2026, đóng giai đoạn 4 với tag cục bộ `stage-4-stable`. T
 Theo yêu cầu chủ dự án, đã dọn thêm các bản dựng sạch và bản xuất thử có thể tạo lại từ 4A–4F, dữ liệu tạm khi chỉnh ngai, cache Python và Ruff. Dung lượng trong `artifacts` giảm từ 5,15 GB xuống 2,04 GB. Đã bỏ hai bản sao lưu kiếm và bao trùng từng byte với tệp chính. Giữ bảy bản sao lưu có nội dung khác, ảnh, log, số đo, trang đối chiếu dùng trong báo cáo và các nguồn chính. Hệ thống chặn xóa hai thư mục phụ thuộc của bản sao 4F và một số bản nháp 4A. Các đường dẫn tới bản dựng tạm ở biên bản cũ ghi nhận lịch sử và có thể đã được dọn.
 
 Đã bỏ 10 nhánh cục bộ có lịch sử nằm trong `main`. Giữ tag `stage-4-stable` tại bản bàn giao, không thay nhánh từ xa và không chạy lại kiểm thử 4F.
+
+Lượt dọn bổ sung đã bỏ 28 tệp tạm của 4A, các lần thử đạo cụ và 4C, giảm thêm 164.355.641 byte. Giữ ảnh đối chiếu, nhật ký, dữ liệu thử phục hồi và các bản sao lưu có nội dung khác. Hai thư mục `web-preview/node_modules` trong `artifacts/king-4f/queen` và `artifacts/king-4f/king-final` là bản cài tạm có thể xóa thủ công. Hệ thống chặn thao tác xóa đệ quy.
