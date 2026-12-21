@@ -2,6 +2,8 @@
 
 Khi bàn giao kết quả và bằng chứng trong chat, kiểm tra từng tệp và mở thử đúng đích bằng ứng dụng phù hợp.
 
+Dùng `artifacts/` cho dữ liệu tạm theo từng lượt kiểm tra. Sau khi chủ dự án duyệt mốc, ghi kết quả và giới hạn vào biên bản rồi dọn đúng dữ liệu tạm của lượt đó. Trước khi dọn, kiểm tra đường dẫn, nguồn gốc và phụ thuộc. Giữ tệp chưa rõ chủ sở hữu, nguồn, khóa đối chứng, bản đang dùng và bằng chứng được yêu cầu lưu. Không xóa hàng loạt theo danh sách Git bỏ qua.
+
 Khi tạo dáng và chuyển động, xác định vùng nào phải tì, ép, khép kín hoặc chồng lớp theo ảnh và lực tác động. Cho phép các chi tiết áp sát, đè lên nhau và lún cục bộ có chủ đích, ví dụ nách khép, nếp tay áo ép vào nhau, tay tì lên đùi hoặc tay vịn. Không tự tạo khe hở để đưa số giao mặt về 0. Xem cận cảnh từ nhiều phía trước, trong và sau tiếp xúc. Phân biệt tiếp xúc tự nhiên với xuyên lộ ra mặt kia, nhấp nháy, mất thể tích, trượt hoặc dính khi đã nhả. Ghi rõ vùng, tư thế và lý do cho ngoại lệ. Giữ kiểm tra ngoài vùng được phép và báo riêng các lỗi chưa xử lý.
 
 Khi sửa mô hình hoặc chuyển động, AI phải tự mở và xem kết quả thật trong Blender và bản xuất trong Chrome. Trước khi sửa, đối chiếu từng vùng lỗi với ảnh tham chiếu nếu có. Sau mỗi lượt chỉnh, so trực tiếp ảnh trước và sau cùng góc, cùng tư thế, cả cận cảnh và toàn thân. Xem chính diện, hai bên, góc chéo và phía sau. Với chuyển động, xem cả lúc chuyển tiếp và hai chiều ở tốc độ thường và chậm. Kiểm tra đường bao, nếp gấp, khe hở, tiếp xúc và lỗi mới. Ghi rõ tệp, góc, khung đã xem, nhận xét cụ thể và phần còn lỗi trong báo cáo hiện có. Số đo và kiểm thử chỉ bổ trợ. Nếu chưa xem được hoặc còn lỗi nhìn thấy, phải nêu rõ và không kết luận đạt mỹ thuật.

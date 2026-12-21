@@ -2,9 +2,9 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
-## 3F · Kiểm tra lại toàn bộ Hậu
+## 3F · Đã duyệt và đóng khung Hậu
 
-Phạm vi hiện tại chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
+Phạm vi hiện tại chỉ gồm Hậu. Xem [quyết định](docs/decisions/022-queen-sync.md) và [biên bản](docs/validation/queen-sync.md). Thư mục `artifacts/` chứa dữ liệu tạm ngoài Git, có thể trống hoặc chưa tồn tại sau khi dọn. Không dùng đầu ra QA làm nguồn, không tự thay mã băm khi lệnh báo sai.
 
 **Dựng sạch trong thư mục riêng.** Cài công cụ theo **Dựng lại trên Windows**. Từ gốc kho Git, chọn một đường dẫn chưa tồn tại và chạy lệnh sau.
 

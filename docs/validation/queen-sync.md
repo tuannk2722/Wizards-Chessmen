@@ -1,6 +1,6 @@
 # Hậu 3F · Hồ sơ đồng bộ
 
-Chủ dự án đã duyệt kết quả đến 3E. Phạm vi [ADR-022](../decisions/022-queen-sync.md) chỉ gồm Hậu. Codex thực hiện và tự kiểm tra trên nhánh `chore/queen-sync` từ mốc duyệt `4f27afc`, bổ sung kiểm tra dựng sạch sau `a4647d8`. Chưa có đánh giá độc lập cho 3F. Công cụ cục bộ, không dùng credit dịch vụ. Không sửa nguồn, hình thể, trọng số, diễn xuất hay khóa 3B.5.
+Chủ dự án đã duyệt kết quả đến hết 3F tại `deef642`. Phạm vi [ADR-022](../decisions/022-queen-sync.md) chỉ gồm Hậu. Codex thực hiện và tự kiểm tra trên nhánh `chore/queen-sync` từ mốc duyệt `4f27afc`, bổ sung kiểm tra dựng sạch sau `a4647d8`. Chưa có đánh giá độc lập cho 3F. Công cụ cục bộ, không dùng credit dịch vụ. Không sửa nguồn, hình thể, trọng số, diễn xuất hay khóa 3B.5.
 
 ## Đối chứng và cách chạy lại
 
@@ -33,7 +33,7 @@ Ruff, 8 bài Python và 5 bài Node đều qua. Sau khi dựng đủ sáu cảnh
 
 Trong 160 ảnh Chrome đối chiếu ở sáu thư mục từ `queen-rig` đến `queen-lift` (trừ `queen-runtime`), 117 cặp trùng RGB. Có 41 dải chụp khi đang phát khác nhau, gồm 24 dải đi và xoay, 16 dải nâng ngai và `queen-posture/playback.png`. Thời điểm lấy mẫu có thể lệch, ví dụ dải Walk tiến 1× bắt đầu tại khung 0 và 1. Đã xem cả hai chiều Walk 20k ở 1× và 0,25×, LiftLeft 20k tiến và LiftRight Master lùi ở cả hai tốc độ. Hai ảnh còn lại là `queen-motion/standing.png` lệch tối đa một mức màu và `queen-posture/mobile.png` có 53 điểm lệch trên năm mức màu. Đặt hai cặp cạnh nhau chưa thấy đổi dáng. Chưa xác định nguyên nhân chính xác của sai khác ảnh tĩnh. Không dùng ảnh phát để kết luận trùng từng khung.
 
-Sau đối chiếu, chỉ giữ nhật ký, báo cáo JSON và ảnh trong `artifacts/queen-3f-clean` cục bộ ngoài Git. Xem `web.log` và ảnh trong `validation/latest` dưới thư mục này. Đã dọn bản sao nguồn, mã, thư viện và các cảnh thử. Bản hiện hành ở gốc kho được giữ nguyên.
+Sau khi chủ dự án duyệt 3F, đã chuyển bốn mục tạm trong `artifacts/` vào Thùng rác Windows. Hai thư mục `32a5fd6`, `413e515` chứa bản dựng cũ, `game-progress.md` là ghi chú nền và `queen-3f-clean` chứa bằng chứng của lần dựng sạch. Đường dẫn bản sao ở trên chỉ ghi lại lần chạy. Giữ nguyên nguồn, khóa và `validation/latest` ở gốc kho. Để tạo bộ bằng chứng mới, chạy [quy trình dựng sạch](../../README.md).
 
 ## Đợt kiểm tra ban đầu tại `a4647d8`
 
