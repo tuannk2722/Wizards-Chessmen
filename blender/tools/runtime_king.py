@@ -11,7 +11,7 @@ import numpy as np
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.king.binding import weights
 from characters.king.garments import shell
-from motion_king import build
+from motion_king import LOCKS, build
 from pipeline.geometry.inspect_mesh import inspect_mesh, positions
 from pipeline.geometry.reduction import check_closed, collapse
 from pipeline.rigging.skin import check_weights, skin
@@ -46,7 +46,7 @@ def garment(obj, rig, dims):
     skin(obj, rig, xyz, groups, dict.fromkeys(groups, np.eye(4)))
 
 
-def build_level(level, out):
+def build_level(level, out, *, inputs=LOCKS):
     counts = {}
 
     def measure(obj):
@@ -82,22 +82,22 @@ def build_level(level, out):
             measure(obj)
         bpy.context.view_layer.objects.active = scene.objects["ARM_King"]
 
-    build(out, character, props)
+    build(out, character, props, inputs=inputs)
     (out / "triangles.json").write_text(json.dumps(counts, indent=2))
     return counts
 
 
-def run(level):
+def run(level, *, inputs=LOCKS):
     out = OUT / str(level)
     if level != 20:
-        build_level(level, out)
+        build_level(level, out, inputs=inputs)
         return
     lock = json.loads((KING / "runtime.json").read_text(encoding="utf8"))
     out.mkdir(parents=True, exist_ok=True)
     # motion_king derives the exported scene name from the tier directory.
     with TemporaryDirectory(dir=OUT) as temp:
         folder = Path(temp) / str(level)
-        counts = build_level(level, folder)
+        counts = build_level(level, folder, inputs=inputs)
         verify_runtime(
             folder,
             lock,

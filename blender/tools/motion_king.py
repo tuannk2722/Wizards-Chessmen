@@ -23,8 +23,10 @@ LOCKS = {
 PROPS = ("KingThroneMesh", "SwordMesh", "ScabbardMesh")
 
 
-def prepare(simplify=None):
-    for name, sha in LOCKS.items():
+def prepare(simplify=None, *, inputs=LOCKS):
+    if inputs.keys() != LOCKS.keys():
+        raise ValueError("Expected the rig and all three props")
+    for name, sha in inputs.items():
         if (
             digest(
                 ASSETS
@@ -203,9 +205,9 @@ def check_import(path, parts, rows):
     return maximum
 
 
-def build(out=OUT, simplify=None, props=None):
+def build(out=OUT, simplify=None, props=None, *, inputs=LOCKS):
     out.mkdir(parents=True, exist_ok=True)
-    scene, rig = prepare(simplify)
+    scene, rig = prepare(simplify, inputs=inputs)
     if props:
         props(scene)
     parts = sorted(
@@ -241,7 +243,7 @@ def build(out=OUT, simplify=None, props=None):
     report = {
         "clips": motion.CLIPS,
         "frames": rows,
-        "inputs": LOCKS,
+        "inputs": inputs,
         "blender": bpy.app.version_string,
         "feetMm": max(errors),
         "parts": parts,
