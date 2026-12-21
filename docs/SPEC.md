@@ -83,7 +83,7 @@ Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation
 
 ## 4B · Master Rig Vua
 
-Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. Bản nghỉ giữ nguyên chín lưới 4A. Hệ điều khiển IK và ngón tay dùng chung với Hậu. Khớp, trọng số, phụ trợ vải và điểm gắn theo từng quân. [Kiểm tra 4B](validation/king-master.md) chỉ dùng tư thế tĩnh, chưa mở 4C.
+Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. Bản nghỉ giữ nguyên chín lưới 4A. Hệ điều khiển IK và ngón tay dùng chung với Hậu. Khớp, trọng số, phụ trợ vải và điểm gắn theo từng quân. [Kiểm tra 4B](validation/king-master.md) chỉ dùng tư thế tĩnh. Chủ dự án đã duyệt 4B.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

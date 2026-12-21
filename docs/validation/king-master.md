@@ -1,6 +1,6 @@
 # Vua 4B · Master Rig
 
-Ngày 21/12/2026 · `feat/king-4b` từ `4fde38e` · **Chờ chủ dự án duyệt 4B.** Xem [ADR-024](../decisions/024-king-master.md), [4A đã duyệt](king-form.md), [đặc tả](../SPEC.md) và [cách dựng, mở và sử dụng](../../README.md).
+Ngày 21/12/2026 · `feat/king-4b` từ `4fde38e` · **Chủ dự án đã duyệt 4B và mở 4C.** Xem [ADR-024](../decisions/024-king-master.md), [4A đã duyệt](king-form.md), [đặc tả](../SPEC.md) và [cách dựng, mở và sử dụng](../../README.md).
 
 ## Phạm vi và trách nhiệm
 
@@ -37,4 +37,4 @@ Mở BLEND và GLB khung 1, không chạy clip. Lượt cuối có 96 ảnh Blen
 - `arms` gập khuỷu 24°, xoay cổ tay 6°, Grip 0,32, Oppose 0,25 và Spread 0,12. Ảnh `arms-handL` và `arms-handR` trong `king-4b-final` cho thấy vệt ở gốc ngón cái. Làm mượt theo cạnh ở `king-4b-verified` sinh chấm tối. Bỏ cách đó, giảm ảnh hưởng về lòng bàn tay và dùng mặt phẳng qua từng khớp. Ở lượt cuối, hai gốc ngón cái đã liền, không còn dải chấm tối. Khe ngón còn phân biệt được khi co nhẹ. Ảnh `arms-cuffL` và `arms-cuffR` cho thấy vành ống tay có độ dày, còn khoảng trống quanh cổ tay.
 - `IK_Foot_R` góc trước và 270° ở `king-4b-before` và Chrome `draft` cho thấy gối phải lộ ra mặt trước áo. Tà bản đầu có xương đỡ phồng rộng quá mức. Giảm mức theo gối từ 0,78 xuống 0,54. Tà đi theo gối, còn độ phồng nhìn nghiêng. `support` giữ hai đế dưới gấu. Phép thử BVH giữa thân và tà không phát hiện giao ở cả năm tư thế.
 
-Kiểm tra trên không bao quát mọi góc khớp hoặc mọi giao mặt giữa các lớp. Chưa kết luận về nắm chặt, xoay người, ngồi, bước đi, áp lực vải theo thời gian hay tiếp xúc với ngai và kiếm. Cần chủ dự án duyệt trước khi mở 4C.
+Kiểm tra trên không bao quát mọi góc khớp hoặc mọi giao mặt giữa các lớp. Chưa kết luận về nắm chặt, xoay người, ngồi, bước đi, áp lực vải theo thời gian hay tiếp xúc với ngai và kiếm. Chủ dự án đã duyệt với các giới hạn này.
