@@ -1,6 +1,6 @@
 # Vua 4A · Kiểm toán và dựng lại hình thể
 
-Ngày 21/12/2026 · Nhánh `feat/king-4a` từ `16fdf1d` · **Chờ chủ dự án duyệt hình thể.** Đã duyệt phương án 4A.2 và dáng đứng M3B. Chưa mở 4B.
+Ngày 21/12/2026 · Nhánh `feat/king-4a` từ `16fdf1d` · **Chủ dự án đã duyệt hình thể lượt 6 và mở 4B.** Bản chốt tại `152e048`.
 
 ## Phạm vi và trách nhiệm
 
@@ -112,8 +112,8 @@ Tại Y 3 và Z 74 mm, khoảng cách ngang từ trục giữa tới mặt ngoà
 
 Chạy lại các lệnh dựng, xuất và xem 4A với `king-r6` và `r6`, Ruff và 11 kiểm thử Python đều đạt. Không phát hiện tự giao theo phép đo trên. Tọa độ GLB chỉ đổi trên Cloak, ba GLB đạo cụ giữ nguyên mã băm. Dựng riêng Vua từ M3B trong `artifacts/king-drape-clean2` cho cùng SHA-256 với bản ghi đè. Chưa thử khi gập tay. Không thay phần dùng chung và không chạy lại bộ chuyển động Hậu ở lượt 6.
 
-## Điểm cần duyệt
+## Phạm vi đã duyệt và giới hạn
 
 Đối chiếu `rest-full-0.png`, `rest-face-0.png` và `body-bare-0.png` cùng tên giữa nguồn và lượt 6. Phần vai choàng đã thu gọn. Răng giữa vương miện, tư thế bàn tay và chân giữ dáng M3B. Có đường chuyển rõ hơn ở má và dưới ria, nếp tóc và ngực mềm hơn, viền cổ tay tròn hơn. Khi ẩn choàng còn thấy đường ráp nhỏ ở vai. Chưa thấy đầu vai xuyên ra ngoài choàng ở các góc đã xem. Dưới gấu thấy cả hai đế, khoảng rỗng quanh chân và hai lớp vải. Cổ tay và gối có hình khối đơn giản. Khi ẩn tóc râu thấy rõ ranh giới vùng chạm mặt trên đầu.
 
-Đề nghị chủ dự án xem các khác biệt này và duyệt hoặc chỉ vùng cần sửa. Chưa kết luận đạt mỹ thuật. Chưa gắn xương, chưa thử biến dạng, tiếp xúc động hay tạo dáng ngồi mới. Vùng ngón và chân còn lưới tam giác dày cần kiểm tra khi mở rig. Giữ dữ liệu tạm theo lượt đến khi chủ dự án duyệt. Mã nguồn và biên bản nằm trong Git. BLEND, GLB, trang xem và ảnh là đầu ra cục bộ có thể dựng lại.
+Chủ dự án đã duyệt bản đứng với các khác biệt trên. Chưa gắn xương, chưa thử biến dạng, tiếp xúc động hay tạo dáng ngồi mới. Vùng ngón và chân còn lưới tam giác dày cần kiểm tra khi mở rig. Các bản sao dựng sạch trong artifacts còn trên máy do lệnh dọn bị chặn. Mã nguồn và biên bản nằm trong Git. BLEND, GLB, trang xem và ảnh là đầu ra cục bộ có thể dựng lại.

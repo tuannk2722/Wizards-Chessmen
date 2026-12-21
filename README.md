@@ -4,7 +4,7 @@ Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. H
 
 ## 4A · Vua đứng theo M3B
 
-Xem [quyết định](docs/decisions/023-king-form.md) và [kiểm toán, ảnh và giới hạn](docs/validation/king-form.md). Đây là bản tĩnh chờ duyệt mỹ thuật. Mở `assets/characters/king/model.blend` và ẩn `COL_Clothing` để kiểm tra cơ thể. Ba cảnh đạo cụ ở `assets/props/{sword,scabbard,king_throne}/model.blend`. Mở `validation/latest/king-4a/index.html` trực tiếp trong Chrome. Chọn Vua, Kiếm, Bao kiếm hoặc Ngai. Bật phân màu, tắt từng lớp, đổi góc hoặc kéo chuột để xoay. Đặt lại để hiện đủ lớp.
+Xem [quyết định](docs/decisions/023-king-form.md) và [kiểm toán, ảnh và giới hạn](docs/validation/king-form.md). Chủ dự án đã duyệt bản tĩnh lượt 6. Mở `assets/characters/king/model.blend` và ẩn `COL_Clothing` để kiểm tra cơ thể. Ba cảnh đạo cụ ở `assets/props/{sword,scabbard,king_throne}/model.blend`. Mở `validation/latest/king-4a/index.html` trực tiếp trong Chrome. Chọn Vua, Kiếm, Bao kiếm hoặc Ngai. Bật phân màu, tắt từng lớp, đổi góc hoặc kéo chuột để xoay. Đặt lại để hiện đủ lớp.
 
 Sau khi chuẩn bị nguồn và thư viện theo **Dựng lại trên Windows**, chạy từ gốc. Hai lệnh kết xuất ảnh yêu cầu tên thư mục mới dưới `artifacts/` cho mỗi lượt. Dừng khi có lỗi. Lưu riêng chỉnh sửa thủ công trước khi dựng lại.
 

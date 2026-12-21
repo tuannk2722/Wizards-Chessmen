@@ -1,6 +1,6 @@
 # ADR-023 · Hình thể Vua 4A
 
-Ngày 21/12/2026, chủ dự án mở 4A theo *tài liệu 2.md* §IV, VIII và yêu cầu dựng lại Vua theo kinh nghiệm Hậu. Sau khi xem đề xuất 4A.2 kèm ảnh, chủ dự án duyệt tách lớp và chọn dáng đứng M3B làm chuẩn cho 4A.3. Chờ duyệt mỹ thuật bản dựng. Chưa mở rig, chuyển động, tối ưu hay game-ready.
+Ngày 21/12/2026, chủ dự án mở 4A theo *tài liệu 2.md* §IV, VIII và yêu cầu dựng lại Vua theo kinh nghiệm Hậu. Sau khi xem đề xuất 4A.2 kèm ảnh, chủ dự án duyệt tách lớp và chọn dáng đứng M3B làm chuẩn cho 4A.3. Chủ dự án đã duyệt lượt 6 sau khi hạ viền choàng ôm bắp tay, mở riêng Master Rig 4B.
 
 ## Quyết định
 
@@ -10,4 +10,4 @@ Ngày 21/12/2026, chủ dự án mở 4A theo *tài liệu 2.md* §IV, VIII và 
 - Kiếm có gốc giữa chuôi, bao có gốc giữa miệng, ngai có gốc ở đáy. Mỗi đạo cụ có cấu hình và cảnh riêng với điểm gắn tính bằng mm. Giữ phép đặt về cảnh ngồi để kiểm tra kiếm và bao. Chưa gắn vào tay hoặc hông.
 - Giữ giao diện dựng theo mã quân và các công cụ chung đã có. Trình xem 4A ngoại tuyến phục vụ kiểm tra bốn GLB tĩnh. Giữ riêng danh mục và các khóa của Hậu theo ADR-022. Chưa chốt UV mới hay giới hạn tam giác hiển thị.
 
-Xem [biên bản kiểm toán và giới hạn](../validation/king-form.md). Việc duyệt phương án chưa thay thế duyệt hình thể và mở mốc tiếp theo.
+Xem [biên bản kiểm toán và giới hạn](../validation/king-form.md). Giữ hình thể lượt 6 làm đối chứng khi gắn xương.
