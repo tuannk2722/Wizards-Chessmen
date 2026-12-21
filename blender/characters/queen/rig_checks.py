@@ -1,36 +1,10 @@
 """Check the editable FK/IK controls on an isolated scene before publishing."""
 
-import bpy
 import numpy as np
 from characters.queen.binding import SIDES
 from characters.queen.standing import PARTS
 from characters.queen.support import evaluated, update
-
-
-def check_ik(rig, inspect):
-    pose = rig.pose.bones
-    results = {}
-    for side, sign in SIDES.items():
-        for limb, joint, delta in [
-            ("Hand", "Forearm", (-sign * 0.004, -0.005, 0.001)),
-            ("Foot", "Shin", (0, -0.003, 0.004)),
-        ]:
-            name = limb + "_" + side
-            target = pose["CTRL_IK_" + name]
-            target["IK"] = 1.0
-            for amount in (0.0, 0.3, 0.6, 1.0):
-                target.location = tuple(amount * x for x in delta)
-                inspect("IK_" + name, amount)
-            joint_bone = pose[joint + "_" + side]
-            distance = (joint_bone.tail - target.head).length * 1000
-            if distance > 0.01 or (pose[name].head - joint_bone.tail).length > 0.00001:
-                raise ValueError(f"IK missed {name} by {distance} mm")
-            results[name] = distance
-            target["IK"] = 0.0
-            target.location = (0, 0, 0)
-            rig.update_tag()
-    bpy.context.view_layer.update()
-    return results
+from pipeline.validation.limbs import check_ik
 
 
 def verify(scene):
@@ -81,7 +55,7 @@ def verify(scene):
         if not np.isfinite(evaluated(body)).all():
             raise ValueError((name, amount))
 
-    ik = check_ik(rig, inspect)
+    ik = check_ik(rig, SIDES, inspect)
     for side in SIDES:
         hand = rig.pose.bones["CTRL_Hand_" + side]
         hand["Grip"] = hand["Oppose"] = 0.8
