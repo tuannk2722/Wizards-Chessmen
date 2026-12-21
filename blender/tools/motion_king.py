@@ -22,7 +22,7 @@ LOCKS = {
 PROPS = ("KingThroneMesh", "SwordMesh", "ScabbardMesh")
 
 
-def prepare():
+def prepare(simplify=None):
     for name, sha in LOCKS.items():
         if (
             digest(
@@ -39,6 +39,8 @@ def prepare():
     scene.render.fps = 30
     scene.frame_start = 0
     scene.frame_end = max(e for _, e in motion.CLIPS.values())
+    if simplify:
+        simplify(scene)
     drape.setup(scene)
     group = bpy.data.collections.new("COL_Props")
     scene.collection.children.link(group)
@@ -216,15 +218,19 @@ def check_import(path, parts, rows):
     return maximum
 
 
-def build():
-    OUT.mkdir(parents=True, exist_ok=True)
-    scene, rig = prepare()
+def build(out=OUT, simplify=None, props=None):
+    out.mkdir(parents=True, exist_ok=True)
+    scene, rig = prepare(simplify)
+    if props:
+        props(scene)
     parts = sorted(
         o.name for o in scene.objects if o.type == "MESH" and o.name not in PROPS
     )
     poses = animate(scene, rig)
+    if simplify:
+        scene.name = f"King_4D_{out.name}"
     print("Keyed", len(poses), flush=True)
-    blend = OUT / "motion.pending.blend"
+    blend = out / "motion.pending.blend"
     bpy.context.preferences.filepaths.save_version = 0
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -246,7 +252,7 @@ def build():
     if max(errors) > 0.002:
         raise ValueError(max(errors))
     print("Verified", len(rows), max(errors), flush=True)
-    path = OUT / "motion.pending.glb"
+    path = out / "motion.pending.glb"
     report = {
         "clips": motion.CLIPS,
         "frames": rows,
@@ -255,7 +261,7 @@ def build():
         "feetMm": max(errors),
         "parts": parts,
     }
-    draft = OUT / "motion.pending.json"
+    draft = out / "motion.pending.json"
     draft.write_text(json.dumps(report), encoding="utf8")
     bake(scene, parts, path)
     report.update(
@@ -265,7 +271,7 @@ def build():
     )
     draft.write_text(json.dumps(report), encoding="utf8")
     for asset in [blend, path, draft]:
-        asset.replace(OUT / ("motion" + asset.suffix))
+        asset.replace(out / ("motion" + asset.suffix))
     print("Verified import", report["importMm"], flush=True)
 
 

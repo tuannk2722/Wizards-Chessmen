@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import intersect_ray_tri
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from motion_king import OUT, motion
@@ -20,7 +21,21 @@ def tree(points, faces):
     return BVHTree.FromPolygons(points.tolist(), faces.tolist(), all_triangles=True)
 
 
-def supports(scene, points, body, rest, seated):
+def intersections(a, b):
+    """Vertices of the intersection segment, not the corners of long faces."""
+    for edges, target in ((a, b), (b, a)):
+        triangle = list(map(Vector, target))
+        for start, end in zip(edges, np.roll(edges, 1, axis=0)):
+            direction = Vector(end - start)
+            hit = intersect_ray_tri(*triangle, direction, Vector(start), True)
+            if (
+                hit is not None
+                and (hit - Vector(start)).length <= direction.length + 1e-5
+            ):
+                yield hit
+
+
+def supports(scene, points, body, rest, seated, coarse=False):
     """Follow the same palms and panels into contact and through release."""
     throne = tree(
         points("KingThroneMesh"), triangle_indices(scene.objects["KingThroneMesh"].data)
@@ -38,26 +53,39 @@ def supports(scene, points, body, rest, seated):
         k: min((throne.find_nearest(Vector(v))[3] for v in pts), default=None)
         for k, pts in surfaces.items()
     }
-    if seated and any(v is None or v > 0.03 for v in gaps.values()):
-        raise ValueError(("Missing support", gaps))
     if not seated and any(v is not None and v < 0.5 for v in gaps.values()):
         raise ValueError(("Failed to release", gaps))
     if seated:
         faces = triangle_indices(scene.objects["Body"].data)
         contact = tree(body, faces).overlap(throne)
         x, y, z = body[faces[[a for a, _ in contact]]].reshape(-1, 3).T
+        if coarse and contact:
+            chair = points("KingThroneMesh")
+            panels = triangle_indices(scene.objects["KingThroneMesh"].data)
+            hits = []
+            for i, j in contact:
+                section = list(intersections(body[faces[i]], chair[panels[j]]))
+                if not section:
+                    raise ValueError("Unresolved chair intersection")
+                hits.extend(section)
+            x, y, z = np.array(hits).T
+            for side, sign in motion.SIDES.items():
+                if np.any(x * sign > 0):
+                    gaps[side] = 0
         if np.any(
             (abs(x) < CLEAR - 0.3)
             | (abs(y - motion.THRONE_Y + HALF_DEPTH) > 1)
             | (abs(z - RAIL) > 0.6)
         ):
             raise ValueError("Body crosses chair outside the palm contact patch")
+    if seated and any(v is None or v > 0.03 for v in gaps.values()):
+        raise ValueError(("Missing support", gaps))
     return gaps
 
 
-def check():
-    report = json.loads((OUT / "motion.json").read_text())
-    blend = OUT / "motion.blend"
+def check(out=OUT):
+    report = json.loads((out / "motion.json").read_text())
+    blend = out / "motion.blend"
     if digest(blend) != report["blend"]:
         raise ValueError("Scene changed")
     bpy.ops.wm.open_mainfile(filepath=str(blend), load_ui=False, use_scripts=False)
@@ -107,7 +135,7 @@ def check():
 
         xyz = points("Body")
         if f in (437, 480, 529, 592, 633):
-            chair[f] = supports(scene, points, xyz, rest, f in (437, 633))
+            chair[f] = supports(scene, points, xyz, rest, f in (437, 633), out != OUT)
         if name == "Handle":
             sword = tree(
                 points("SwordMesh"), triangle_indices(scene.objects["SwordMesh"].data)
@@ -116,6 +144,28 @@ def check():
                 digit: min(sword.find_nearest(Vector(v))[3] for v in xyz[ids])
                 for digit, ids in fingers.items()
             }
+            if out != OUT:
+                for digit, ids in fingers.items():
+                    patch = faces[np.isin(faces, ids).sum(axis=1) >= 2]
+                    if tree(xyz, patch).overlap(sword):
+                        gaps[f][digit] = 0
+                    elif gaps[f][digit] > 0.02:
+                        # Include edge and interior samples on the coarse pads.
+                        bary = (
+                            np.array(
+                                [
+                                    (i, j, 16 - i - j)
+                                    for i in range(17)
+                                    for j in range(17 - i)
+                                ]
+                            )
+                            / 16
+                        )
+                        samples = (bary @ xyz[patch]).reshape(-1, 3)
+                        gaps[f][digit] = min(
+                            gaps[f][digit],
+                            min(sword.find_nearest(Vector(v))[3] for v in samples),
+                        )
             print("hilt", f, gaps[f], flush=True)
             continue
         floor = []
@@ -150,7 +200,7 @@ def check():
         "chairMm": chair,
         "crossings": crossings,
     }
-    (OUT / "contacts.json").write_text(json.dumps(data, indent=2))
+    (out / "contacts.json").write_text(json.dumps(data, indent=2))
     if (
         crossings
         or max(drift) > 0.01
@@ -162,4 +212,9 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    if "--" in sys.argv:
+        from runtime_king import OUT as runtime
+
+        check(runtime / str(int(sys.argv[sys.argv.index("--") + 1])))
+    else:
+        check()

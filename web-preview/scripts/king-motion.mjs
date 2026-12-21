@@ -6,7 +6,9 @@ import { build } from 'vite'
 import { hash } from './contract.mjs'
 
 const root = new URL('../', import.meta.url)
-const dir = new URL('../validation/latest/king-4c/', root)
+const tier = process.argv[2]
+if (tier) assert.match(tier, /^(12|16|20)$/)
+const dir = new URL('../validation/latest/' + (tier ? 'king-4d/' + tier : 'king-4c') + '/', root)
 const read = name => readFile(new URL(name, dir))
 const report = JSON.parse(await read('motion.json'))
 const bytes = await read('motion.glb')
@@ -34,7 +36,7 @@ const bundle = await build({
 })
 const script = bundle[0].output[0].code.replaceAll('</script', '<\\/script')
 const template = await readFile(new URL('study/king.html', root), 'utf8')
-const html = template.replaceAll('4A', '4C').replaceAll('Kiểm tra hình thể', 'Chuyển động')
+const html = template.replaceAll('4A', tier ? '4D · ' + tier + 'k' : '4C').replaceAll('Kiểm tra hình thể', 'Chuyển động')
   .replace('id="asset"', 'id="asset" hidden')
   .replace('Kích thước toàn khối', 'Kích thước dáng gốc')
   .replace('</style>', `

@@ -13,13 +13,18 @@ from pipeline.sources import ROOT
 from review_camera import review_camera
 
 
-def review(run):
+def review(run, level=None):
     if not run.replace("-", "").isalnum():
         raise ValueError(run)
-    dest = ROOT / "artifacts/king-4c" / run
+    out = OUT
+    if level:
+        from runtime_king import OUT as runtime
+
+        out = runtime / str(int(level))
+    dest = ROOT / "artifacts" / ("king-4d" if level else "king-4c") / run
     dest.mkdir(parents=True, exist_ok=False)
     bpy.ops.wm.open_mainfile(
-        filepath=str(OUT / "motion.blend"), load_ui=False, use_scripts=False
+        filepath=str(out / "motion.blend"), load_ui=False, use_scripts=False
     )
     scene = bpy.context.scene
     scene.use_preview_range = False
@@ -129,4 +134,4 @@ def review(run):
 
 
 if __name__ == "__main__":
-    review(sys.argv[sys.argv.index("--") + 1])
+    review(*sys.argv[sys.argv.index("--") + 1 :])

@@ -5,10 +5,12 @@ import { chromium } from 'playwright-core'
 
 const run = process.argv[2] || String(Date.now())
 assert.match(run, /^[a-zA-Z0-9_-]+$/)
-const dst = new URL('../../artifacts/king-4c/' + run + '/', import.meta.url)
+const tier = process.argv[3]
+if (tier) assert.match(tier, /^(12|16|20)$/)
+const dst = new URL('../../artifacts/' + (tier ? 'king-4d/' : 'king-4c/') + run + '/', import.meta.url)
 await mkdir(new URL('../', dst), { recursive: true })
 await mkdir(dst)
-const dir = new URL('../../validation/latest/king-4c/', import.meta.url)
+const dir = new URL('../../validation/latest/' + (tier ? 'king-4d/' + tier : 'king-4c') + '/', import.meta.url)
 const report = JSON.parse(await readFile(new URL('motion.json', dir)))
 const browser = await chromium.launch({ channel: 'chrome' })
 const errors = []
