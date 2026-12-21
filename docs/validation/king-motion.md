@@ -15,7 +15,7 @@ Mở `index.html` bằng Chrome hoặc `motion.blend` trong Blender. Action `AN_
 | Elbows | 152–224 | Hai khuỷu gập tới 67°, đưa bắp tay vào trong và duỗi về nghỉ |
 | Wrists | 225–321 | Giữ khuỷu gập, đổi hướng ở 259 và 285 |
 | Hands | 322–436 | Thế mở và nắm từ 3C, kiểm tra ở 342, 377 và 413 |
-| Posture | 437–633 | Nhịp 3B. Hông hạ 24,6 mm khi ngồi, bước ra 13 mm mỗi bên, đứng ở 529 rồi lùi và tựa lại |
+| Posture | 437–633 | Nhịp 3B. Hông hạ 26,5 mm khi ngồi, hai lòng tay tì tay vịn. Bước ra 13 mm mỗi bên, đứng ở 529 rồi lùi và tựa lại |
 | Walk | 634–754 | Bảy pha nhấc chân của 3D, tăng và giảm tốc trên một ô |
 | TurnLeft | 755–844 | Bốn bước, hai lần đổi hướng 45° cho mỗi chân |
 | TurnRight | 845–934 | Đổi bên dẫn, không dịch gốc |
@@ -23,7 +23,34 @@ Mở `index.html` bằng Chrome hoặc `motion.blend` trong Blender. Action `AN_
 
 Dùng lại cách nội suy, các kênh đốt ngón, nhịp chuyển trọng tâm, hướng nhìn sớm, bước, xoay và giải hai đoạn. Tính lại chiều dài chi, đường đế, độ nhún, độ gập tay và độ mở vải. Thế nắm chuôi có góc từng đốt riêng theo đường kính chuôi và khoảng hở đến chắn tay. Không sao chép action của Hậu hoặc dùng cảnh QA làm nguồn.
 
-## Kiểm tra và bằng chứng
+## Bản hiện hành · 22/12/2026
+
+Chủ dự án yêu cầu sửa 4C theo ba ảnh, thay cả ngai đang dùng của Vua. Codex dựng và tự kiểm tra theo [ADR-026](../decisions/026-king-seat.md), không phát sinh chi phí dịch vụ. Chưa có đánh giá độc lập hay duyệt mỹ thuật. Mở `artifacts/king-4c/fit-seat/compare.html` trong Chrome để đối chiếu chín cặp ảnh và mở hai bài. Đã thử cả 18 ảnh và hai đường dẫn chuyển động.
+
+| Mốc đo trong Blender | Trước | Hiện tại |
+|---|---:|---:|
+| Mặt ngồi | 28,31 mm | 26,40 mm |
+| Tay vịn trái và phải | 42,37 mm | 37,80 mm |
+| Tâm hông khi ngồi | 34,40 mm | 32,50 mm |
+| Tâm gối phải khi ngồi | 31,32 mm | 31,28 mm |
+| Kích thước ngai kể cả chạm nổi | 42,62 × 33,34 × 68,50 mm | 42,20 × 30,11 × 68,00 mm |
+
+**Ngai.** Ảnh 3 cho thấy tay vịn nằm ngang, lưng phẳng, bệ có nẹp trên và rãnh dọc. Giữ chiều cao lưng gần mẫu cũ để đỡ tới vai. Tỷ lệ ưu tiên đế chân chạm sàn và hai cẳng tay được đỡ. Dựng riêng bằng nhánh `king_throne` của quy trình 4A trong README, giữ nguyên các tệp đã duyệt khác. Mở lại `assets/props/king_throne/model.blend`, xác minh năm điểm gắn, 65.432 tam giác, không biên hở, cạnh nhiều mặt, đỉnh rời hoặc giao giữa tam giác không chung đỉnh. Nhập lại GLB có sai số góc 0 mm. Dựng từ đầu lần hai trong `fit-seat/fresh/` cho cùng SHA-256 GLB `b896cf623eefbda36d3be204a635695f58e0ee2e90bf0c72199a838aa41d5581`. Chỉ thay mã đầu vào BLEND ngai ở 4C sau khi dựng lại theo yêu cầu. Mã mới `b4b43239f238bb4dcefc9039d868e358b10ee8e132d2987fa66c2a337b1d35bd`. Tính lại ba phép ghép ngai trong báo cáo 4B từ rig đã duyệt. Chạy lại hai trang 4A, 4B và kiểm tra Chrome bằng tên lượt `seat4`.
+
+**Tư thế.** Ở 437 và 633, `contacts.json` đo khoảng cách nhỏ nhất đến ngai của vải sau lưng 0,00036 mm, vạt trên mặt ghế 0,00006 mm, tay trái 0,00053 mm và tay phải 0,00105 mm, làm tròn. Phép thử bổ sung kiểm tra vùng giao cơ thể với mép trước hai tay vịn. Cho phép ép lòng bàn tay quanh mép bo, vải tay áo dưới cẳng tay, vải lưng và vạt choàng lót dưới hông. Các vùng lấy mẫu đã tách khỏi ngai tại 480, 529 và 592. Ảnh nghiêng còn khoảng trống nhỏ theo độ cong thắt lưng dưới điểm tựa. Không ép toàn lưng thành một mặt phẳng.
+
+**Đối chiếu ảnh.** Dùng cùng môi trường như ngày 21/12, lệnh trong README với `seat-review` (192 ảnh Blender) và `seat-web` (200 ảnh Chrome). Thư mục bổ sung dưới `artifacts/king-4c/fit-seat/` gồm `initial/`, các thử nghiệm `p1/` đến `p4/`, `saved/` (79 ảnh BLEND đã mở lại), `detail/` (114 ảnh Chrome phân màu). Đối chiếu trước, chéo, hai bên và sau tại 437, 480 và 1000. So ngai riêng trước và sau ở 0°, 33°, 90° và 180° trong Blender, cùng các góc cách 45° ở trình xem 4A. Sửa vệt tam giác trên nền phẳng quanh phù điêu. Khi phóng sát vẫn có bậc nhỏ ở nét chạm.
+
+- Ảnh 2 và `initial/437-high.png` có tay lơ lửng và mảng tay áo xuyên vai. Lượt đầu còn đưa cổ tay quá xa. So `saved/437-high.png`, `437-hands.png` và hai bên ở 449, 457, 463, 470, 480, 592, 608, 622, 633. Hai tay ôm mép trước, rời tay vịn khi nghiêng, trở về khi tựa lại. Không còn thấy mảng xanh trên vai ở các góc đã so. Nếp ngang trên đùi còn khá thẳng lúc rời ngai.
+- Ảnh 1 và `initial/935-close.png` có nếp quặp về trước dưới khuỷu. Các thử nghiệm làm trơn trực tiếp gây gãy nếp. Bản cuối kéo viền theo cánh tay và thả dọc xuống. So `saved/*-close.png`, `*-back.png` và `detail/*-270.png` tại 935, 970, 1000, 1020, 1055. Đường rủ thẳng hơn, còn đầu viền chạm nổi hơi cong khi nhìn chéo sau. Giữ nguyên tư thế nắm chuôi.
+- Ẩn lần lượt choàng, hai ống tay, đai, tà, áo thân ở 437 và 1000. Xem từ vai qua cổ tay đến các ngón, thân qua hông đến giày. Khi mặc lại thấy mép ống và khoảng trong cổ tay, hai đế dưới gấu. Xem thêm đáy và ống tay ở 0, 183, 377, 437, 463, 480, 496, 633 theo bộ ảnh. Chưa kiểm hết mọi mặt vải nằm khuất khi bị ép.
+- Phát cả hai chiều ở 1× và 0,25× trong Blender và Chrome. Xem `live/run.log` và `play.log`. Blender đồng bộ theo thời gian có bỏ khung, ảnh chụp lệch tối đa 22 khung khi máy tải cao. Dùng thêm kết xuất đúng khung cho các mốc tiếp xúc.
+
+**Kiểm thử.** Dựng hai lần, một lần trong `fit-seat/clean/` không có đầu ra cũ. Hai GLB 83.254.384 byte cùng SHA-256 `0ad2ee62eba6b7beea9da8b872e35e68d188de73a027aa33cc4d20b82270ea79`. BLEND bàn giao `16319d5d82d4c3354632baac1084cf3fbd3b86cda1b1debce7f1a48167381567`. Sai số khung bao sau nhập lại ở 84 khung dưới 0,0001 mm, Chrome ở 33 khung dưới 0,000235 mm. Không phát hiện giao chân dưới với tà trong 263 mẫu. Giữ tiếp xúc năm ngón khi siết. Validator 0 lỗi, 0 cảnh báo, một ghi chú UV ngai chưa dùng. Chrome phục hồi sau thử dữ liệu hỏng. Ruff, 14 bài unittest và kiểm tra đồng bộ Hậu `rig_queen.py -- --check-sync` đạt. Chưa đo điện thoại thật hoặc mở 4D.
+
+## Lượt đầu ngày 21/12/2026 · Lưu đối chứng
+
+Các mã tệp, mô tả điểm tì và lỗi dưới đây thuộc bản trước khi thay ngai.
 
 Windows, Blender 5.3.0 `02f0899d78e3`, Python 3.14.2, Node 24.22.3, Three.js 0.187.0, Vite 7.3.8, Chrome 159.0.8154.108. Dùng lệnh 4C trong README với tên lượt `final` và `final-web`. Nhật ký, ảnh, các lần thử và bản dựng riêng nằm dưới `artifacts/king-4c/`.
 

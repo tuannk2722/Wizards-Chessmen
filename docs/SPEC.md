@@ -87,6 +87,8 @@ Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. B�
 
 ## 4C · Kiểm chứng chuyển động Vua
 
+Theo [ADR-026](decisions/026-king-seat.md), hình học ngai Vua được thay đồng bộ ở đạo cụ 4A và chuyển động 4C. Kiểm tra tiếp xúc hai tay, lưng và vạt choàng với ngai ở hai đầu bài `Posture`, kiểm tra nhả khi đứng lên và xem độ rủ dưới khuỷu khi tay khép vào.
+
 Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig với tư thế nghỉ, vai, khuỷu, cổ tay, các ngón, đứng lên và ngồi xuống, đi một ô 60 mm, xoay tại chỗ ±90° và cầm chuôi kiếm trong bao. Dùng lại cách phối kênh, chuyển trọng tâm và giải bước của Hậu. Đầu ra [4C](validation/king-motion.md) là bản kiểm tra trong Blender và Chrome. Chưa mở 4D hoặc phát hành game-ready.
 
 ## Lộ trình tham khảo sau mốc hiện tại

@@ -1,5 +1,7 @@
 # ADR-025 · Vua 4C, kiểm chứng chuyển động
 
+Cập nhật ngày 22/12/2026 theo [ADR-026](026-king-seat.md) cho ngai, các điểm tì khi ngồi và cách điều khiển nếp choàng. Giữ nguyên quyết định về rig, kiếm và phạm vi 4C.
+
 Chủ dự án duyệt [4B](024-king-master.md) và yêu cầu triển khai 4C theo *tài liệu 2.md* §IV, VI, VII. Áp dụng *tài liệu.md* §3–6, 9–11, *tài liệu thêm.md* §10–12, 17, [3A](015-queen-motion.md), [3B](017-queen-posture.md), [3C](019-queen-grip.md), [3D](020-queen-gait.md) và [3F](022-queen-sync.md). Mốc này chưa mở 4D.
 
 ## Quyết định

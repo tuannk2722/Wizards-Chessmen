@@ -1,5 +1,7 @@
 # Vua 4A · Kiểm toán và dựng lại hình thể
 
+**Cập nhật 22/12/2026** · Chủ dự án yêu cầu thay riêng ngai Vua trong lượt chỉnh 4C. Bảng và ảnh ngai bên dưới áp dụng cho đợt 4A trước khi thay. Xem [hình học, mã băm và kiểm tra mới](king-motion.md) và [ADR-026](../decisions/026-king-seat.md). Hình thể Vua đứng, kiếm và bao giữ nguyên.
+
 Ngày 21/12/2026 · Nhánh `feat/king-4a` từ `16fdf1d` · **Chủ dự án đã duyệt hình thể lượt 6 và mở 4B.** Bản chốt tại `152e048`.
 
 ## Phạm vi và trách nhiệm

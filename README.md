@@ -4,7 +4,7 @@ Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. H
 
 ## 4C · Chuyển động Vua
 
-[Quyết định](docs/decisions/025-king-motion.md) · [Khung từng bài, bằng chứng và giới hạn](docs/validation/king-motion.md). Dùng đúng `assets/characters/king/rig.blend` đã duyệt 4B và `model.blend` của `king_throne`, `sword`, `scabbard` đã duyệt 4A. Dừng nếu tệp không khớp mã băm. Dựng lại BLEND có thể đổi mã tệp. Giữ riêng các bản đã duyệt và thay đổi thủ công trước khi chạy. Chạy từ gốc kho, dừng khi có lỗi. Chọn tên thư mục mới cho hai lượt chụp ảnh.
+[Quyết định](docs/decisions/025-king-motion.md) · [Khung từng bài, bằng chứng và giới hạn](docs/validation/king-motion.md). Dùng đúng `assets/characters/king/rig.blend` đã duyệt 4B, kiếm và bao 4A cùng [ngai dựng lại](docs/decisions/026-king-seat.md) trong `assets/props/king_throne/model.blend`. Dừng nếu tệp không khớp mã băm. Dựng lại BLEND có thể đổi mã tệp. Giữ riêng các bản đã duyệt và thay đổi thủ công trước khi chạy. Chạy từ gốc kho, dừng khi có lỗi. Chọn tên thư mục mới cho hai lượt chụp ảnh.
 
 ~~~powershell
 blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/motion_king.py
