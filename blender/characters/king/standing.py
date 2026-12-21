@@ -42,6 +42,12 @@ def make(name, geometry, collection, root, mat):
     # Re-test the fine relief on the cloak after relaxing its tight folds.
     for _ in range({"Cloak": 2, "Body": 1, "HairBeard": 1}.get(name, 0)):
         relax_carving(obj.data)
+    if name == "Cloak":
+        # Move both faces of the cleaned relief together, then check the rolled edge.
+        draped = garments.drape(garments.positions(obj) * 1000)
+        obj.data.vertices.foreach_set("co", (draped * 0.001).astype(np.float32).ravel())
+        obj.data.update()
+        relax_carving(obj.data)
     print(name, len(obj.data.vertices), len(obj.data.polygons), flush=True)
 
 

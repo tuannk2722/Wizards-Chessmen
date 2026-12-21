@@ -149,3 +149,26 @@ def cloak(obj):
     p = positions(obj) * 1000
     points, ids = np.unique(p, axis=0, return_inverse=True)
     return points, ids.ravel()[triangle_indices(obj.data)]
+
+
+def drape(points):
+    """Settle the mantle over each upper arm before it hangs free at the back."""
+    x, y, z = points.T
+    side = abs(x)
+    spread = ramp(side, 6, 31)
+    front = ramp(y, 18, 3)
+    fall = spread * ramp(z, 40, 70) * ramp(z, 86, 74)
+    result = points.copy()
+    result[:, 2] -= fall * (3.8 + 1.05 * front + 0.065 * sin(y * 0.59))
+    gather = np.logaddexp(0, (side - 23) * 0.8) * 0.42
+    gather *= ramp(z, 37, 67) * ramp(z, 88, 77) * ramp(y, 20, 7)
+    # Ease the lining over the rounded sleeve head.
+    gather -= (
+        0.75
+        * ramp(side, 9, 20)
+        * ramp(side, 30, 21)
+        * ramp(z, 63, 77)
+        * ramp(z, 85, 77)
+    )
+    result[:, 0] -= np.sign(x) * gather
+    return result

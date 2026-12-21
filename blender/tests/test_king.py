@@ -34,3 +34,11 @@ class KingTests(unittest.TestCase):
         for pair in ("Robe/Body", "Cloak", "Sleeve_R/Sleeve_L", "Body"):
             with self.assertRaises(ValueError):
                 check_contacts({pair: (1, [0, 0, 81], [0, 0, 81])})
+
+    def test_cloak_follows_only_the_matching_upper_arm(self):
+        for side, x in (("L", 22), ("R", -22)):
+            pair = "Cloak/Sleeve_" + side
+            check_contacts({pair: (1, [x, 1, 69], [x, 2, 76])})
+            for point in ([-x, 1, 70], [x, 1, 63], [x, 8, 70]):
+                with self.assertRaises(ValueError):
+                    check_contacts({pair: (1, point, point)})
