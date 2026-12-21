@@ -4,13 +4,14 @@ import json
 
 import bpy
 import numpy as np
-from characters.king.relief import relax_carving, surface
+from characters.king.relief import surface
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from pipeline.export.authoring import save_model
 from pipeline.geometry.inspect_mesh import inspect_mesh, triangle_indices, values
 from pipeline.interaction.attachments import attach_prop
 from pipeline.sources import ASSETS, master
+from props import king_throne
 
 PROPS = ("sword", "scabbard", "king_throne")
 
@@ -95,10 +96,7 @@ def _scabbard(mesh):
 def _remesh(obj, spec):
     throne = spec["sourceObject"] == "king_throne"
     if throne:
-        # Coincident edge pairs split the original throne at UV seams.
-        weld = obj.modifiers.new("Seams", "WELD")
-        weld.merge_threshold = 1e-10
-        bpy.ops.object.modifier_apply(modifier=weld.name)
+        king_throne.rebuild(obj.data)
     if spec["sourceObject"] == "king_scabbard":
         _scabbard(obj.data)
     else:
@@ -106,9 +104,9 @@ def _remesh(obj, spec):
         sculpt.ratio = spec["retainRatio"]
         sculpt.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier=sculpt.name)
-    if throne:
-        relax_carving(obj.data)
     obj.data.shade_smooth()
+    if throne:
+        king_throne.finish(obj)
     bpy.context.view_layer.update()
 
 
