@@ -54,7 +54,7 @@ def evaluate(scene, parts=PARTS):
 
 
 def verify(scene, sections):
-    from pipeline.validation.queen_rig import check_bind
+    from characters.queen.rig_checks import check_bind
 
     check_bind(scene)
     if geometry(scene) != APPROVED:

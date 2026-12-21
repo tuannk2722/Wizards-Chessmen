@@ -5,6 +5,13 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "queen:check": "npm run build && npm test && npm run smoke && npm run support:smoke && npm run motion:smoke && npm run posture:smoke && npm run runtime:check && npm run grip:smoke && npm run gait:smoke && npm run lift:smoke",
+    "lift": "node scripts/runtime.mjs --lift",
+    "lift:smoke": "node tests/lift.mjs",
+    "gait": "node scripts/runtime.mjs --gait",
+    "gait:smoke": "node tests/gait.mjs",
+    "grip": "node scripts/runtime.mjs --grip",
+    "grip:smoke": "node tests/grip.mjs",
     "runtime": "node scripts/runtime.mjs",
     "runtime:check": "node tests/runtime.mjs --locked",
     "runtime:smoke": "node tests/runtime.mjs",

@@ -94,7 +94,7 @@ def verify(scene):
     return ik
 
 
-def check_bind(scene):
+def skin_digest(scene):
     import hashlib
 
     rig = scene.objects["ARM_Queen"]
@@ -119,8 +119,12 @@ def check_bind(scene):
                 dtype=np.float32,
             ).tobytes()
         )
+    return skin.hexdigest()
+
+
+def check_bind(scene):
     if (
-        skin.hexdigest()
+        skin_digest(scene)
         != "07039a23b80b1a6283038d536d33142d63588e281187c24c70a237140b6910e2"
     ):
         raise ValueError("Changed skin weights")

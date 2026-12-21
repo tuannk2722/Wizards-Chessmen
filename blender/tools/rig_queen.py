@@ -17,9 +17,34 @@ from characters.queen.binding import SIDES
 from motion_queen import APPROVED, evaluate, geometry, open_scene, standing
 from pipeline.geometry.inspect_mesh import positions, values
 from pipeline.sources import ASSETS, REPORTS, digest
-from posture_queen import THRONE, attach_throne, bind, check_contacts
+from posture_queen import bind, check_contacts
+from props.throne import THRONE, attach_throne
 
 DIRECTORY = ASSETS / "characters/queen"
+
+
+def prepare(spec):
+    from pipeline.export.authoring import publish_model, save_model, save_prop
+    from preview_support import catalog
+    from props import throne
+    from props.throne import ensure_approved
+
+    if set(spec["parts"]) != set(standing.PARTS):
+        raise ValueError("Invalid Queen layers")
+    if not THRONE.exists():
+        save_prop(THRONE.parent, spec["referencePoses"]["seat"]["source"], throne.finish)
+        # save_prop reopens the pending file. Library checks need a different scene.
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        ensure_approved(THRONE.parent / "model.pending.blend")
+        publish_model(THRONE.parent)
+    ensure_approved()
+    scene = standing.build()
+    scene.name = "Queen_Model"
+    if geometry(scene) != APPROVED:
+        raise ValueError("Unapproved sculpt")
+    save_model(DIRECTORY / "model.pending.blend")
+    build(publish_model=True)
+    catalog(spec)
 
 
 def verify(scene, seated=False):
@@ -99,7 +124,7 @@ def build(publish_model=False):
         "controls": sum(b.name.startswith("CTRL_") for b in rig.data.bones),
         "deformation": sum(b.use_deform for b in rig.data.bones),
     }
-    from pipeline.validation.queen_rig import verify as check_rig
+    from characters.queen.rig_checks import verify as check_rig
 
     report["ikMm"] = check_rig(scene)
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -134,7 +159,7 @@ def build(publish_model=False):
 
 
 def check_sync():
-    from pipeline.validation.queen_rig import check_bind
+    from characters.queen.rig_checks import check_bind
 
     # Only compare saved outputs. No production step reads these QA files.
     rest, _ = verify(open_scene(DIRECTORY / "model.blend"))
@@ -164,10 +189,37 @@ def check_sync():
         print("Synchronized", path, frames, flush=True)
 
 
+def check_studies():
+    from characters.queen.rig_checks import check_bind, skin_digest
+    from pipeline.sources import verify as verify_file
+
+    lock = json.loads((DIRECTORY / "studies.json").read_text())
+    reference = open_scene(REPORTS / "queen-runtime/20.blend")
+    reduced = geometry(reference), skin_digest(reference)
+    for name, end in (("grip", 1111), ("gait", 300), ("lift", 481)):
+        for level in ("20", "Master"):
+            folder = REPORTS / ("queen-" + name)
+            stem = level + "-" + name
+            payload = stem + ".glb"
+            verify_file(folder / payload, lock[payload])
+            scene = open_scene(folder / (stem + ".blend"))
+            if (scene.frame_start, scene.frame_end, scene.render.fps) != (0, end, 30):
+                raise ValueError(f"Timeline mismatch: {stem}")
+            if level == "Master":
+                check_bind(scene)
+                if geometry(scene) != APPROVED:
+                    raise ValueError(f"Changed Front mesh: {stem}")
+            elif (geometry(scene), skin_digest(scene)) != reduced:
+                raise ValueError(f"Changed 20k mesh or weights: {stem}")
+            print("Synchronized", stem, flush=True)
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if args == ["--check-sync"]:
         check_sync()
+    elif args == ["--check-studies"]:
+        check_studies()
     elif not args:
         build()
         from preview_support import CONFIG, catalog

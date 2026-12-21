@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { checkManifest, checkModel, hash } from '../scripts/contract.mjs'
+import { checkQueenAnimation, samples } from './samples.mjs'
 
 const manifest = JSON.parse(await readFile('.draft/queen/manifest.json'))
 const config = await readFile('../assets/characters/queen/character.json')
@@ -36,4 +37,40 @@ test('rejects the former four-mesh Queen and a stale seated sculpt', () => {
   const stale = structuredClone(manifest)
   stale.poses.find(p => p.id === 'seat').geometry = 'obsolete'
   assert.throws(() => checkManifest(stale, config, 'queen'))
+})
+
+test('rejects a substituted layer even with eight meshes, a detached sleeve and missing 20k normals', () => {
+  const layers = JSON.parse(config).parts
+  const gltf = {
+    nodes: Object.keys(layers).map(name => ({ name, skin: 0 })),
+    skins: [{ joints: Array.from({ length: 62 }, (_, i) => i) }],
+    animations: [{}],
+    materials: [{ name: 'QueenIvory', normalTexture: { index: 0 } }],
+  }
+  checkQueenAnimation(gltf, '20', layers)
+  const sleeve = gltf.nodes.find(node => node.name === 'Sleeve_R')
+  sleeve.name = 'Sleeve_L'
+  assert.throws(() => checkQueenAnimation(gltf, '20', layers), /Wrong Queen layers/)
+  sleeve.name = 'Sleeve_R'
+  sleeve.skin = 1
+  assert.throws(() => checkQueenAnimation(gltf, '20', layers), /Detached Queen layer/)
+  sleeve.skin = 0
+  delete gltf.materials[0].normalTexture
+  assert.throws(() => checkQueenAnimation(gltf, '20', layers), /Missing 20k normals/)
+})
+
+test('does not silently overwrite a duplicate animation target when comparing tracks', () => {
+  const channel = { target: { node: 0, path: 'translation' }, sampler: 0 }
+  const gltf = {
+    nodes: [{ name: 'ThroneRoot' }],
+    animations: [{ channels: [channel], samplers: [{ input: 0, output: 1 }] }],
+    accessors: ['SCALAR', 'VEC3'].map((type, bufferView) => ({ type, bufferView, componentType: 5126, count: 1 })),
+    bufferViews: [{ byteOffset: 0 }, { byteOffset: 4 }],
+  }
+  const bytes = Buffer.alloc(28 + 16)
+  const before = samples(bytes, gltf)
+  bytes.writeFloatLE(1, 32)
+  assert.notDeepEqual(samples(bytes, gltf), before)
+  gltf.animations[0].channels.push(channel)
+  assert.throws(() => samples(bytes, gltf), /Duplicate animation target/)
 })

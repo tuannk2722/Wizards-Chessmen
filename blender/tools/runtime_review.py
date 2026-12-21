@@ -8,6 +8,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_camera import review_camera
 from runtime_queen import OUT, SOURCE, bind, exercise, open_scene
 
 
@@ -18,21 +19,7 @@ def render(tag, clip):
     else:
         scene = open_scene(OUT / f"{tag}.blend")
     exercise(scene, clip)
-    scene.render.engine = "BLENDER_WORKBENCH"
-    scene.display.shading.light = "STUDIO"
-    scene.display.shading.color_type = "SINGLE"
-    scene.display.shading.single_color = (0.86, 0.67, 0.41)
-    scene.display.shading.show_cavity = True
-    scene.display.shading.cavity_type = "WORLD"
-    scene.display.render_aa = "8"
-    scene.render.resolution_x = scene.render.resolution_y = 400
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    cam = bpy.data.objects.new("Review", bpy.data.cameras.new("Review"))
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    cam.data.type = "ORTHO"
-    cam.data.clip_start = 0.001
+    cam = review_camera(scene, 400, (0.86, 0.67, 0.41))
     shots = (
         [
             (0, 0),
@@ -69,6 +56,9 @@ def render(tag, clip):
         bpy.ops.render.render(write_still=True)
 
 
-for tag in ("master", 10, 20, 40):
+args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+if args not in ([], ["--approved"]):
+    raise ValueError("Expected --approved or no arguments")
+for tag in (("master", 20) if args else ("master", 10, 20, 40)):
     for clip in ("arm", "seat"):
         render(tag, clip)

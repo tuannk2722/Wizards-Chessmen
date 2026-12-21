@@ -14,7 +14,8 @@ from motion_queen import APPROVED, geometry, open_scene, standing
 from pipeline.export.preview import export_preview
 from pipeline.geometry.inspect_mesh import positions, values
 from pipeline.sources import ASSETS, REPORTS, ROOT, digest, master
-from posture_queen import THRONE, check_contacts, ensure_approved
+from posture_queen import check_contacts
+from props.throne import THRONE, ensure_approved
 
 QUEEN = ASSETS / "characters/queen"
 CONFIG = QUEEN / "character.json"

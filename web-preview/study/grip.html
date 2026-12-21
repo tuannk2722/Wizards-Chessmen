@@ -1,0 +1,108 @@
+﻿<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>Hậu · Kiểm tra cầm nắm 3C</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #142327;
+      color: #f6e3c1;
+      font: 14px system-ui;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+    }
+    strong {
+      margin-right: auto;
+      letter-spacing: 0.06em;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      touch-action: none;
+    }
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: #24393c;
+      border: 1px solid #496065;
+      padding: 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #ffd284;
+    }
+    input {
+      accent-color: #edc288;
+    }
+    input[type='range'] {
+      flex: 1;
+      min-width: 100px;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      min-width: 79px;
+    }
+    #status {
+      align-self: center;
+      padding: 5px;
+    }
+    #status:empty {
+      display: none;
+    }
+  </style>
+  <header>
+    <strong>HẬU · 3C</strong>
+    <select id="lod" aria-label="Mô hình">
+      <option value="20">20k</option>
+      <option>Master</option>
+    </select>
+    <select id="clip" aria-label="Bài thử"></select>
+    <select id="pose" aria-label="Thế tay" hidden></select>
+    <select id="angle" aria-label="Góc nhìn">
+      <option value="45">Chéo</option>
+      <option value="0">Trước</option>
+      <option value="90">Trái</option>
+      <option value="-90">Phải</option>
+      <option value="180">Sau</option>
+      <option value="270">Dưới</option>
+      <option value="thumb">Ngón cái</option>
+      <option value="axis">Từ trên</option>
+    </select>
+    <select id="zoom" aria-label="Khung nhìn">
+      <option value="all">Toàn thân</option>
+      <option value="arms">Hai tay</option>
+      <option value="left">Tay trái</option>
+      <option value="right">Tay phải</option>
+    </select>
+    <label><input type="checkbox" id="cloth" checked />Trang phục</label>
+  </header>
+  <canvas></canvas>
+  <div id="status">Đang tải…</div>
+  <footer>
+    <button id="play">Phát</button><button id="reverse">Đảo chiều</button>
+    <select id="speed" aria-label="Tốc độ">
+      <option value="1">1×</option>
+      <option value=".25">0,25×</option>
+    </select>
+    <input id="time" aria-label="Khung hình" type="range" min="0" value="0" /><output></output
+    ><button id="reset">Đặt lại góc</button>
+  </footer>
+  <script type="module" src="/grip.js"></script>
+</html>

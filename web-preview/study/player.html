@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi" data-study="{{study}}">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>Hậu · Chuyển động</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #142327;
+      color: #f6e3c1;
+      font: 14px system-ui;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+    }
+    strong {
+      margin-right: auto;
+      letter-spacing: 0.06em;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      touch-action: none;
+    }
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: #24393c;
+      border: 1px solid #496065;
+      padding: 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #ffd284;
+    }
+    input {
+      accent-color: #edc288;
+    }
+    input[type='range'] {
+      flex: 1;
+      min-width: 100px;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      min-width: 72px;
+    }
+    #reverse {
+      min-width: 90px;
+    }
+    label {
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    @media (max-width: 570px) {
+      header,
+      footer {
+        padding: 8px;
+        gap: 6px;
+      }
+      #time {
+        order: -1;
+        flex-basis: 72%;
+      }
+      output {
+        order: -1;
+      }
+    }
+    #status {
+      align-self: center;
+      padding: 5px;
+    }
+    #status:empty {
+      display: none;
+    }
+  </style>
+  <header>
+    <strong></strong>
+    <select id="lod" aria-label="Mô hình">
+      <option value="20">20k</option>
+      <option>Master</option>
+    </select>
+    <select id="clip" aria-label="Bài thử"></select>
+    <select id="phase" aria-label="Đến thời điểm" hidden>
+      <option value="">Đến mốc…</option>
+      <option value="39">Chạm mép</option>
+      <option value="58">Nắm chặt</option>
+      <option value="74">Đang nâng</option>
+      <option value="120">Đang xoay</option>
+      <option value="178">Đặt xuống</option>
+      <option value="200">Nhả tay</option>
+    </select>
+    <select id="angle" aria-label="Góc nhìn">
+      <option value="45">Chéo</option>
+      <option value="0">Trước</option>
+      <option value="90">Trái</option>
+      <option value="-90">Phải</option>
+      <option value="180">Sau</option>
+      <option value="270">Dưới</option>
+      <option value="top">Từ trên</option>
+    </select>
+    <select id="zoom" aria-label="Khung nhìn">
+      <option value="all">Toàn thân</option>
+      <option value="legs">Hông và chân</option>
+      <option value="feet">Bàn chân</option>
+    </select>
+    <label><input type="checkbox" id="cloth" checked />Trang phục</label>
+    <label hidden><input type="checkbox" id="throne" checked />Ngai</label>
+    <label><input type="checkbox" id="grid" checked />Lưới 10 mm</label>
+  </header>
+  <canvas aria-label="Hậu trên lưới cố định"></canvas>
+  <div id="status">Đang tải…</div>
+  <footer>
+    <button id="play">Phát</button
+    ><button id="reverse" title="Đảo chiều phát" aria-pressed="false">Thuận →</button>
+    <select id="speed" aria-label="Tốc độ">
+      <option value="1">1×</option>
+      <option value=".25">0,25×</option>
+    </select>
+    <input id="time" aria-label="Khung hình" type="range" min="0" value="0" /><output></output
+    ><button id="reset">Đặt lại góc</button>
+  </footer>
+  <script type="module" src="/{{study}}.js"></script>
+</html>
