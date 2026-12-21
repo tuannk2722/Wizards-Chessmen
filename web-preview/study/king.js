@@ -1,3 +1,4 @@
+import { player } from './king-motion.js'
 import { attachRig } from './king-rig.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -50,7 +51,7 @@ async function main() {
   let framing = false
   const draw = () => { if (!framing) renderer.render(scene, camera) }
   orbit.addEventListener('change', draw)
-  let model, poses, span, resetRig
+  let model, poses, span, resetRig, playback
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas
     const unit = span * .0005 / Math.min(w, h)
@@ -72,6 +73,7 @@ async function main() {
     framing = true
     orbit.update()
     framing = false
+    playback?.reframe()
     resize()
   }
 
@@ -114,7 +116,7 @@ async function main() {
     asset.disabled = true
     if (!models.has(id)) {
       const bytes = Uint8Array.fromBase64($('glb-' + id).textContent)
-      const { scene: object } = await loader.parseAsync(bytes.buffer, '')
+      const { scene: object, animations } = await loader.parseAsync(bytes.buffer, '')
       if (id === 'king') {
         for (const name of Object.keys(layers)) {
           const mesh = object.getObjectByName(name)
@@ -122,13 +124,17 @@ async function main() {
           colors.set(name, mesh.material.color.clone())
         }
       }
+      if ($('motion-data')) playback = player(object, animations, scene, camera, orbit, draw, frame)
       models.set(id, object)
     }
     if (model) scene.remove(model)
     model = models.get(id)
     scene.add(model)
     if ($('rig-data')) resetRig = attachRig(model, scene, draw)
-    const box = new T.Box3().setFromObject(model, true)
+    const box = new T.Box3()
+    if (playback) {
+      for (const name of Object.keys(layers)) box.expandByObject(model.getObjectByName(name), true)
+    } else box.setFromObject(model, true)
     const size = box.getSize(new T.Vector3()).multiplyScalar(1000)
     const center = box.getCenter(new T.Vector3()).multiplyScalar(1000)
     const dimensions = [size.x, size.z, size.y]
@@ -141,6 +147,10 @@ async function main() {
     poses = Object.fromEntries(angles.map((label, i) => [45*i, [label, 45*i, target, extent]]))
     if (king) {
       Object.assign(poses, details)
+      if (playback) {
+        for (const id of ['handR','handL','palmR','palmL']) poses[id][3] = 24
+        poses.grip = ['Chuôi kiếm', 0, [0, 0, 0], 24]
+      }
       applyLayers(false)
     } else {
       const width = Math.hypot(size.x, size.z) * 1.12
@@ -151,7 +161,8 @@ async function main() {
       if (id === 'king_throne') poses.seat = ['Mặt ghế', 35, [0, 0, 34], 68, .75]
     }
     view.replaceChildren(...Object.entries(poses).map(([key, [label]]) => new Option(label, key)))
-    frame()
+    if (playback) playback.reset()
+    else frame()
     output.textContent = ''
     asset.disabled = false
     document.body.dataset.ready = id
@@ -165,6 +176,7 @@ async function main() {
   view.onchange = frame
   $('reset').onclick = () => {
     resetRig?.()
+    playback?.reset()
     view.value = '0'
     if (asset.value === 'king') {
       for (const name of Object.keys(layers)) $(name).checked = true
