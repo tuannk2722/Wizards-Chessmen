@@ -1,3 +1,4 @@
+import { attachRig } from './king-rig.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -49,7 +50,7 @@ async function main() {
   let framing = false
   const draw = () => { if (!framing) renderer.render(scene, camera) }
   orbit.addEventListener('change', draw)
-  let model, poses, span
+  let model, poses, span, resetRig
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas
     const unit = span * .0005 / Math.min(w, h)
@@ -126,6 +127,7 @@ async function main() {
     if (model) scene.remove(model)
     model = models.get(id)
     scene.add(model)
+    if ($('rig-data')) resetRig = attachRig(model, scene, draw)
     const box = new T.Box3().setFromObject(model, true)
     const size = box.getSize(new T.Vector3()).multiplyScalar(1000)
     const center = box.getCenter(new T.Vector3()).multiplyScalar(1000)
@@ -162,6 +164,7 @@ async function main() {
   asset.onchange = () => open().catch(failed)
   view.onchange = frame
   $('reset').onclick = () => {
+    resetRig?.()
     view.value = '0'
     if (asset.value === 'king') {
       for (const name of Object.keys(layers)) $(name).checked = true
