@@ -10,4 +10,4 @@ Chủ dự án duyệt 4E ở `7e5c847` và mở 4F ngày 22/12/2026 theo *tài 
 4. Với Vua, chạy bước dựng riêng ngai đã sửa ở 4C bằng Blender 5.3.0 với bốn luồng. Dựng cùng quy trình một luồng của 4A làm thay đổi bản xuất ngai. Kiểm tra SHA-256 GLB của từng đạo cụ, thân tĩnh và rig trước khi thử chuyển động. Trong bản sao kiểm tra, đối chiếu dấu BLEND trong biên bản với chính tệp vừa lưu. So GLB chuyển động với bản 4C đã duyệt, sau đó so bản giảm với khóa 4D. Lệnh thường vẫn kiểm tra đúng bốn BLEND đã khóa ở 4C.
 5. Duy trì hai mức sử dụng hiện có là Master để làm việc và 20k để kiểm tra hiển thị. Giữ 12k, 16k của Vua cho đối chiếu. Chưa mở thư viện clip, chiến đấu, mocap, LOD hoặc phát hành game-ready.
 
-[Bằng chứng và giới hạn](../validation/king-closure.md) quyết định phạm vi kết luận. Đây là đề xuất chốt kỹ thuật để chủ dự án duyệt 4F.
+[Bằng chứng và giới hạn](../validation/king-closure.md) quyết định phạm vi kết luận. Chủ dự án đã duyệt 4F và chốt quyết định này ngày 22/12/2026.

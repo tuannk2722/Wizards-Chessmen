@@ -2,7 +2,11 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
-## 4F · Dựng sạch và đối chiếu hai nhân vật
+## 4F · Đã duyệt và đóng giai đoạn 4
+
+Chủ dự án duyệt 4F ngày 22/12/2026. Mốc Git `stage-4-stable` giữ kiến trúc chung, hai Master Rig và quy trình kiểm tra Vua, Hậu 20k. Mốc này chưa phát hành game-ready.
+
+### Dựng sạch và đối chiếu hai nhân vật
 
 Xem [quyết định kỹ thuật](docs/decisions/029-humanoid.md) và [biên bản 4F](docs/validation/king-closure.md). Từ gốc kho, dùng Blender 5.3.0, Python, Git, npm và Chrome như phần 3F. Chọn hai thư mục mới dưới `artifacts`. Các lệnh lấy mã và cấu hình trên đĩa theo danh sách Git quản lý. Khi thêm tệp mã, đưa vào Git trước khi chạy. Dừng nếu có lỗi và giữ thư mục để kiểm tra.
 

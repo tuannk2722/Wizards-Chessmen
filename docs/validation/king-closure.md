@@ -1,6 +1,6 @@
 # 4F · Tổng kiểm tra Vua và Hậu
 
-Ngày 22/12/2026 · nhánh `feat/king-4f` từ `7e5c847`. Chủ dự án duyệt [4E](king-pipeline.md) và mở 4F. Codex thực hiện, thử và tự rà soát. Chưa có đánh giá độc lập hay duyệt 4F. Không dùng dịch vụ trả phí. Tham chiếu *tài liệu 2.md* §IV–VII, hai tài liệu gốc về rig và kiểm tra, [đặc tả](../SPEC.md) và [ADR-029](../decisions/029-humanoid.md).
+Ngày 22/12/2026 · nhánh `feat/king-4f` từ `7e5c847`. Chủ dự án duyệt [4E](king-pipeline.md) và mở 4F. Codex thực hiện, thử và tự rà soát. Chủ dự án đã duyệt 4F tại `5832738` ngày 22/12/2026. Chưa có đánh giá độc lập. Không dùng dịch vụ trả phí. Tham chiếu *tài liệu 2.md* §IV–VII, hai tài liệu gốc về rig và kiểm tra, [đặc tả](../SPEC.md) và [ADR-029](../decisions/029-humanoid.md).
 
 ## Tám câu hỏi của 4F
 
@@ -38,7 +38,7 @@ Ngày 22/12/2026 · nhánh `feat/king-4f` từ `7e5c847`. Chủ dự án duyệt
 
 - **Vua** · `king-final/validation/latest/king-4d/20/motion.blend` trong Blender và `motion.glb` qua Chrome. So với 4D trong `king-b.png`, `king-c.png`. Khung 377 trước, 437 chéo và cận tay vịn, 480 bên phải, 683 phía đối diện, 789 sau, 1000 ngang và cận chuôi. Đường tà, tay tì lên ghế, thời điểm nhả khi nghiêng, gấu ở bước chân và ngón ôm chuôi không thấy đổi. Chrome thử cả hai chiều ở 1× và 0,25×, kiểm tra bước 60 mm và hai góc xoay 90°.
 - **Hậu** · `queen/validation/latest/queen-runtime/`, cảnh 20k và hai GLB tay, ngồi. So với 3B.5 trong `queen-b.png`, `queen-c.png`. Khung tay 0 trước, 32 chéo và 107 cận trước, hai bên, sau. Khung ngồi 52 ngang và 196 chéo. Độ mở ống tay, nếp dưới khuỷu, mép khăn và tay trở về đùi cùng tay vịn giữ dáng cũ.
-- Tổng cộng đã xem trực tiếp 32 cặp trong bốn bảng. Các lượt kiểm tra tự động có nhiều mẫu hơn. Sau phê duyệt 4E đã so SHA-256 rồi dọn 12 bản trùng trong thư mục tạm 4E, gồm hai bản sao model, một GLB rig Vua, ba GLB chuyển động Vua, ba GLB 3B.5 và ba GLB 20k 3C–3E. Giữ nguyên ảnh, log, nguồn và khóa. Giữ các lượt 4F để chủ dự án kiểm tra.
+- Tổng cộng đã xem trực tiếp 32 cặp trong bốn bảng. Các lượt kiểm tra tự động có nhiều mẫu hơn. Sau phê duyệt 4E đã so SHA-256 rồi dọn 12 bản trùng trong thư mục tạm 4E, gồm hai bản sao model, một GLB rig Vua, ba GLB chuyển động Vua, ba GLB 3B.5 và ba GLB 20k 3C–3E. Giữ nguyên ảnh, log, nguồn và khóa. Sau duyệt đã dọn các bản dựng tạm theo mục bàn giao.
 
 ## Đo lại hiệu năng
 
@@ -57,4 +57,6 @@ Mức Vừa giữ gần 60 FPS trên máy đo, không có mẫu trên 50 ms tron
 
 ## Bàn giao
 
-Đề nghị chủ dự án duyệt phạm vi tái sử dụng trong [ADR-029](../decisions/029-humanoid.md). Giữ Vua và Hậu 20k cho kiểm tra hiển thị. Không thay tệp nguồn, khóa đã duyệt hay đưa bản thử vào game-ready. Chưa mở giai đoạn chuyển động tiếp theo.
+Chủ dự án đã chốt phạm vi tái sử dụng trong [ADR-029](../decisions/029-humanoid.md). Giữ Vua và Hậu 20k cho kiểm tra hiển thị. Không thay tệp nguồn, khóa đã duyệt hay đưa bản thử vào game-ready. Chưa mở giai đoạn chuyển động tiếp theo.
+
+Ngày 22/12/2026, đóng giai đoạn 4 với tag cục bộ `stage-4-stable`. Theo yêu cầu của chủ dự án, dùng kết quả 4F đã duyệt, không chạy lại kiểm thử. Đã dọn 1.751.335.238 byte BLEND, bản sao lưu và GLB trong ba thư mục dựng tạm `king`, `king-final`, `queen` thuộc `artifacts/king-4f`. Ảnh, số đo, nhật ký và các bản chính vẫn còn. Hệ thống chặn dọn hàng loạt nên giữ các thư mục phụ thuộc tạm. Dùng lệnh trong README với thư mục mới nếu cần tái tạo các tệp đã dọn.

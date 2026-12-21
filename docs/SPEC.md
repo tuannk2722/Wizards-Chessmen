@@ -101,7 +101,7 @@ Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` c�
 
 ## 4F · Tổng kiểm tra và đóng khung hai nhân vật
 
-Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chờ chủ dự án duyệt trước khi mở mốc sau.
+Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chủ dự án đã duyệt 4F tại `5832738` ngày 22/12/2026. Đóng giai đoạn 4 ở tag `stage-4-stable`. Chưa mở giai đoạn sau.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 
