@@ -60,3 +60,9 @@ Mức Vừa giữ gần 60 FPS trên máy đo, không có mẫu trên 50 ms tron
 Chủ dự án đã chốt phạm vi tái sử dụng trong [ADR-029](../decisions/029-humanoid.md). Giữ Vua và Hậu 20k cho kiểm tra hiển thị. Không thay tệp nguồn, khóa đã duyệt hay đưa bản thử vào game-ready. Chưa mở giai đoạn chuyển động tiếp theo.
 
 Ngày 22/12/2026, đóng giai đoạn 4 với tag cục bộ `stage-4-stable`. Theo yêu cầu của chủ dự án, dùng kết quả 4F đã duyệt, không chạy lại kiểm thử. Đã dọn 1.751.335.238 byte BLEND, bản sao lưu và GLB trong ba thư mục dựng tạm `king`, `king-final`, `queen` thuộc `artifacts/king-4f`. Ảnh, số đo, nhật ký và các bản chính vẫn còn. Hệ thống chặn dọn hàng loạt nên giữ các thư mục phụ thuộc tạm. Dùng lệnh trong README với thư mục mới nếu cần tái tạo các tệp đã dọn.
+
+## Dọn sau khi gộp vào main
+
+Theo yêu cầu chủ dự án, đã dọn thêm các bản dựng sạch và bản xuất thử có thể tạo lại từ 4A–4F, dữ liệu tạm khi chỉnh ngai, cache Python và Ruff. Dung lượng trong `artifacts` giảm từ 5,15 GB xuống 2,04 GB. Đã bỏ hai bản sao lưu kiếm và bao trùng từng byte với tệp chính. Giữ bảy bản sao lưu có nội dung khác, ảnh, log, số đo, trang đối chiếu dùng trong báo cáo và các nguồn chính. Hệ thống chặn xóa hai thư mục phụ thuộc của bản sao 4F và một số bản nháp 4A. Các đường dẫn tới bản dựng tạm ở biên bản cũ ghi nhận lịch sử và có thể đã được dọn.
+
+Đã bỏ 10 nhánh cục bộ có lịch sử nằm trong `main`. Giữ tag `stage-4-stable` tại bản bàn giao, không thay nhánh từ xa và không chạy lại kiểm thử 4F.
