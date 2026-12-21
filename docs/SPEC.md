@@ -93,7 +93,7 @@ Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig v�
 
 ## 4D · Ngân sách Vua và thử tải hai rig
 
-Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chờ chủ dự án chọn mức. Chưa mở 4E.
+Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chủ dự án đã duyệt 4D, chốt [Vua 20k](../assets/characters/king/runtime.json) và mở 4E ngày 22/12/2026. Giữ nguyên Master Rig 4B để làm chuyển động. 12k và 16k chỉ dùng đối chiếu.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

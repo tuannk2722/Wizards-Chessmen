@@ -1,6 +1,8 @@
 # Vua 4D · Hình học và chi phí hai rig
 
-Ngày 22/12/2026 · `feat/king-4d` từ `44a8405`. Chủ dự án duyệt [4C](king-motion.md) và mở bước kế tiếp trong *tài liệu 2.md*. [ADR-027](../decisions/027-king-runtime.md) ghi phạm vi và phương pháp. Codex triển khai, thử và tự rà soát tại máy cục bộ. Chưa có đánh giá độc lập hay duyệt mỹ thuật 4D. Không dùng dịch vụ trả phí. Chưa mở 4E.
+Ngày 22/12/2026 · `feat/king-4d` từ `44a8405`. Chủ dự án duyệt [4C](king-motion.md) và mở bước kế tiếp trong *tài liệu 2.md*. [ADR-027](../decisions/027-king-runtime.md) ghi phạm vi và phương pháp. Codex triển khai, thử và tự rà soát tại máy cục bộ. Chưa có đánh giá độc lập. Không dùng dịch vụ trả phí.
+
+**Ngày 22/12/2026, chủ dự án duyệt 4D tại `0719d57`, chọn Vua 20k và mở 4E.** [Hồ sơ khóa](../../assets/characters/king/runtime.json) giữ chuẩn này. Giữ số đo, ảnh đối chiếu, BLEND và nhật ký. Đã so byte rồi dọn ba GLB cùng ba `triangles.json` trùng bản chính trong `artifacts/king-4d/fresh/`.
 
 **Đề xuất để chủ dự án xem xét là Vua 20k, đồ họa Vừa.** Trên máy đo, hai rig cùng bàn 32 quân cho 59,8 FPS khi nhìn cận và 60,0 FPS khi nhìn toàn bàn. p95 lần lượt 17,1 và 17,0 ms. 20k giữ nếp tà trên gối rõ hơn và chỉ tăng 177.128 byte so với 16k. Bản 4C đã duyệt vẫn là đối chứng hình thể.
 
@@ -112,7 +114,7 @@ Windows, Intel UHD Graphics 0x4628, ANGLE D3D11, WebGL2, Chrome 159.0.8154.108 q
 - Đo 44 cấu hình, tổng cộng 10.560 khung. Cả 44 đều có 48 mẫu GPU hợp lệ. Sai số quaternion khi lặp lại cùng mẫu bằng 0. Mức Vừa không có khung nào trên 50 ms, p95 tối đa 17,1 ms trong lượt này. So trên cảnh toàn bàn, CPU và GPU còn dư thời gian so với chu kỳ 60 Hz, nhưng thời gian khung có dao động. Chênh 0,2 FPS giữa 16k và 20k ở cận cảnh quá nhỏ để xếp hạng tốc độ ổn định.
 - Cảnh 20k chuyển nghỉ và vận động đạt 60,0 FPS ở hai góc, không có khung trên 50 ms. Khi kích hoạt thêm hai rig nghỉ, số lượt vẽ tăng từ 49 lên 79. Nên giữ tư thế tĩnh cho các quân không cần diễn. Với 16k, chuyển từ Vua đơn sang bài có ngai tăng 2 lượt vẽ và 24.000 tam giác qua hai lượt dựng, cầm kiếm trong bao tăng 4 lượt vẽ và 16.000 tam giác. Không suy ra chi phí GPU riêng từng đạo cụ bằng phép trừ giữa hai tư thế khác nhau.
 - Mức Cao ghi nhận 39,5–49,0 FPS, p95 33,4–33,6 ms, sáu khung trên 50 ms, lâu nhất 99,7 ms. Giảm Vua xuống 12k vẫn không đạt 60 FPS ở mức này. Mức Thấp đạt khoảng 60 FPS và p95 không quá 17,0 ms ở cả ba bản trên máy đo. Chưa xác nhận mục tiêu 33,3 ms trên thiết bị yếu thực tế.
-- Đề xuất xem kỹ các góc ngồi, tay vịn và nếp choàng trước khi chọn 20k. 16k có thể dùng để cân nhắc nếu ưu tiên dung lượng. Chi tiết mặt, viền áo và phù điêu vẫn giảm so với 4C. Chưa kết luận đạt mỹ thuật, chưa khóa mức cho Vua.
+- Đề xuất xem kỹ các góc ngồi, tay vịn và nếp choàng trước khi chọn 20k. 16k có thể dùng để cân nhắc nếu ưu tiên dung lượng. Chi tiết mặt, viền áo và phù điêu vẫn giảm so với 4C. Đây là nhận định lúc trình duyệt. Quyết định sau đó ghi ở đầu biên bản.
 
 ## Kiểm thử hệ thống
 
