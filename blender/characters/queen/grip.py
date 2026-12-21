@@ -6,6 +6,8 @@ from characters.queen.binding import SIDES
 from mathutils import Euler, Quaternion, Vector
 from pipeline.animation.phases import ease as smooth
 from pipeline.animation.phases import envelope, finger_angles, mix
+from pipeline.rigging.humanoid import DIGITS as HAND_DIGITS
+from pipeline.rigging.humanoid import hand_channels
 
 # Local XYZ rotations of the three thumb joints. Each joint contributes
 # independently, so opposition does not fold the entire web at its root.
@@ -79,7 +81,7 @@ PROPS = {
     "Rim": ("Edge", (4, 13, 2.2), (-1.648, -2.3, -5.362)),
     "Throne": ("Edge", None, None),
 }
-DIGITS = ("Index", "Middle", "Ring", "Little")
+DIGITS = HAND_DIGITS[1:]
 STEP = 24
 STUDY = STEP * (len(POSES) + 1)
 LENGTH = 120
@@ -236,9 +238,5 @@ def animate(rig, prop, t, f, sockets, *, placement_in_root=None, torso=None):
         cuff = Quaternion(axis, -twist * 0.65) @ turn((1, 0, 0), 3 * amount)
         key(ctrl("Cuff"), "rotation_euler", cuff.to_euler(), f)
         pose = angles if active else fingers("Relaxed")
-        for k in range(3):
-            rotate(f"Thumb_{k + 1:02d}", *pose[k * 3 : k * 3 + 3])
-        for j, digit in enumerate(DIGITS):
-            for k in range(3):
-                i = 9 + 6 * j + 2 * k
-                rotate(f"{digit}_{k + 1:02d}", pose[i], pose[i + 1], 0)
+        for name, x, y, z in hand_channels(pose):
+            rotate(name, x, y, z)

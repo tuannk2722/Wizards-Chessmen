@@ -1,12 +1,11 @@
 """Master Rig for the accepted King. Rest landmarks and clothing controls."""
 
-from itertools import pairwise
-
 import bpy
 import numpy as np
 from mathutils import Vector
 from pipeline.geometry.inspect_mesh import positions
 from pipeline.rigging.controls import Layout, follow
+from pipeline.rigging.humanoid import finger_chains, leg_chain
 from pipeline.rigging.master import extend
 from pipeline.rigging.skin import skin
 from pipeline.sources import master
@@ -45,9 +44,8 @@ def layout_for(guides):
         s = "_" + side
         hip = (4.25 * sign, 2, 59)
         knee, ankle = (guides[f"R2.{side}.{n}"] for n in ("knee", "ankle"))
-        link("Thigh" + s, "Pelvis", hip, knee)
-        link("Shin" + s, "Thigh" + s, knee, ankle)
-        link("Foot" + s, "Shin" + s, ankle, (sign * 6, -5, 1))
+        for args in leg_chain(side, hip, knee, ankle, (sign * 6, -5, 1)):
+            link(*args)
         link("RobeKnee" + s, "SkirtKnee", knee, knee + (0, 0, -9), "Cloth", 2)
         shoulder = (10.9 * sign, 3.2, 83)
         elbow, wrist = (guides[f"R4.{side}.{n}"] for n in ("elbow", "wrist"))
@@ -76,20 +74,9 @@ def layout_for(guides):
             "UpperArm" + s,
         )
         link("Cuff" + s, "Forearm" + s, (sign * 24, 1, 61), wrist, "Cloth", 4)
-        for digit, path in paths.items():
-            parent = "Hand" + s
-            for i, (start, end) in enumerate(pairwise(path), 1):
-                name = f"{digit}_{i:02d}{s}"
-                link(
-                    name,
-                    parent,
-                    start,
-                    end,
-                    "Fingers",
-                    0.55,
-                    parent if i == 1 else None,
-                )
-                parent = name
+        for name, parent, head, tail in finger_chains(side, paths):
+            owner = parent if parent == "Hand" + s else None
+            link(name, parent, head, tail, "Fingers", 0.55, owner)
     return layout
 
 

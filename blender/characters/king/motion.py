@@ -14,6 +14,7 @@ from pipeline.animation.phases import (
 )
 from pipeline.animation.stride import foot, leg, phase, yaw
 from pipeline.geometry.inspect_mesh import positions
+from pipeline.rigging.humanoid import hand_channels
 from props.king_throne import BACK, SEAT
 
 from .binding import DIGITS, SIDES
@@ -94,13 +95,8 @@ class Pose:
 
     def hand(self, side, pose):
         s = SIDES[side]
-        for j in range(3):
-            x, y, z = pose[3 * j : 3 * j + 3]
-            self.angle(f"Thumb_{j + 1:02d}_{side}", x, s * y, s * z)
-        for i, digit in enumerate(DIGITS[1:]):
-            for j in range(3):
-                a = 9 + 6 * i + 2 * j
-                self.angle(f"{digit}_{j + 1:02d}_{side}", pose[a], s * pose[a + 1])
+        for name, x, y, z in hand_channels(pose):
+            self.angle(name + "_" + side, x, s * y, s * z)
 
     def lower(self, rig, root, heading, offset, twist, targets):
         self.move("Root", root)

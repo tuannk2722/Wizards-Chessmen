@@ -3,11 +3,10 @@
 from math import radians
 
 import bpy
-import numpy as np
 from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
 from pipeline.geometry.inspect_mesh import positions, triangle_indices
-from pipeline.validation.limbs import check_ik
+from pipeline.validation.limbs import check_ik, check_master
 
 from .binding import DIGITS, SIDES
 
@@ -49,24 +48,9 @@ def verify(scene, parts):
     rig = scene.objects["ARM_King"]
     pose = rig.pose.bones
     update(rig)
-    if rig.animation_data.action or any(
-        not fc.driver.is_valid for fc in rig.animation_data.drivers
-    ):
-        raise ValueError("Invalid drivers or unexpected action")
-    if any(not c.is_valid for b in pose for c in b.constraints):
-        raise ValueError("Invalid constraints")
-    for obj in parts:
-        (mod,) = obj.modifiers
-        if obj.parent != rig or mod.type != "ARMATURE" or mod.object != rig:
-            raise ValueError(obj.name)
-        if any(
-            not 1 <= len(v.groups) <= 4
-            or abs(sum(g.weight for g in v.groups) - 1) > 1e-5
-            for v in obj.data.vertices
-        ):
-            raise ValueError("Weights " + obj.name)
-        if any(not rig.data.bones[g.name].use_deform for g in obj.vertex_groups):
-            raise ValueError("Non-deforming weight")
+    check_master(rig, parts)
+    if any(len(obj.modifiers) != 1 for obj in parts):
+        raise ValueError("Unexpected King modifier stack")
 
     def neutral():
         update(rig)
@@ -78,25 +62,12 @@ def verify(scene, parts):
 
     rest = neutral()
     probes = {"rest": snapshot(rig, parts)}
-    links = [("Forearm_" + s, "Cuff_" + s) for s in SIDES] + [
-        ("Hand_" + s, d + "_01_" + s) for s in SIDES for d in DIGITS
-    ]
-
-    def relative(a, b):
-        return pose[a].matrix.inverted() @ pose[b].matrix
-
-    refs = [relative(*pair) for pair in links]
 
     def inspect(name, amount):
-        update(rig)
-        for pair, ref in zip(links, refs, strict=True):
-            np.testing.assert_allclose(
-                relative(*pair), ref, atol=2e-6, rtol=0, err_msg=name
-            )
         if amount == 1 and name in ("IK_Hand_L", "IK_Foot_R"):
             probes[name] = snapshot(rig, parts)
 
-    ik = check_ik(rig, SIDES, inspect)
+    ik = check_ik(rig, SIDES, inspect, tolerance=2e-6)
     for s, sign in SIDES.items():
         hand = pose["CTRL_Hand_" + s]
         hand["Grip"] = 0.32

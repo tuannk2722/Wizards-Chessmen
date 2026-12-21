@@ -7,7 +7,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import bpy
-import numpy as np
 
 sys.path[:0] = [
     str(Path(__file__).resolve().parent),
@@ -16,8 +15,11 @@ sys.path[:0] = [
 from characters.queen import master, mobility, posture
 from export_motion import export_motion
 from motion_queen import APPROVED, digest, evaluate, geometry, open_scene, standing
-from pipeline.geometry.inspect_mesh import positions, triangle_indices, values
+from pipeline.geometry.inspect_mesh import positions, triangle_indices
+from pipeline.geometry.reduction import check_closed, collapse
+from pipeline.rigging.skin import check_weights
 from pipeline.sources import ASSETS, REPORTS, verify
+from pipeline.validation.runtime import verify_runtime
 from posture_queen import SIDES, bind, check_contacts
 from props.throne import THRONE, attach_throne
 from runtime_cloth import replace
@@ -37,26 +39,10 @@ SHARES = {
 
 
 def reduce_mesh(obj, budget):
-    mesh = obj.data
-    if obj.name not in ("Body", "Crown", "Veil"):
-        return triangle_indices(mesh)
-    bpy.context.view_layer.objects.active = obj
-    obj.select_set(True)
-    for layer in list(mesh.uv_layers):
-        mesh.uv_layers.remove(layer)
-    mod = obj.modifiers.new("Runtime", "DECIMATE")
-    mod.ratio = budget / (len(mesh.loops) - 2 * len(mesh.polygons))
-    mod.use_collapse_triangulate = True
-    bpy.ops.object.modifier_move_to_index(modifier=mod.name, index=0)
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
-    bpy.ops.object.vertex_group_normalize_all(lock_active=False)
-    obj.select_set(False)
-    for v in obj.data.vertices:
-        if obj.name == "Body" and v.co.z < 0.00045:
-            v.co.z = 0
-        if abs(sum(g.weight for g in v.groups) - 1) > 1e-5 or len(v.groups) > 4:
-            raise ValueError(obj.name)
+    if obj.name in ("Body", "Crown", "Veil"):
+        collapse(obj, budget, sole=0.00045 if obj.name == "Body" else None)
+    check_weights(obj)
+    check_closed(obj)
     return triangle_indices(obj.data)
 
 
@@ -126,11 +112,6 @@ def prepare(level, out):
     counts = {n: len(t) for n, t in faces.items()}
     if abs(sum(counts.values()) - level * 1000) > level * 20:
         raise ValueError(counts)
-    for name in faces:
-        mesh = scene.objects[name].data
-        sides = values(mesh.loops, "edge_index")
-        if not np.all(np.bincount(sides, minlength=len(mesh.edges)) == 2):
-            raise ValueError(f"Non-manifold edges on {name}")
     print(level, counts, flush=True)
     standing.verify_body({n: positions(scene.objects[n]) * 1000 for n in faces}, faces)
     bpy.context.preferences.filepaths.save_version = 0
@@ -245,13 +226,15 @@ def run(level):
     with TemporaryDirectory(dir=OUT) as temp:
         folder = Path(temp)
         report = build(level, folder)
-        if lock["level"] != level or any(
-            report[field] != lock[field] for field in ("geometry", "triangles")
-        ):
-            raise ValueError("Queen 3B.5 geometry differs from approval")
         payloads = ["20-motion.glb", "20-arm.glb", "20-seat.glb", "normal.png"]
-        for name in payloads:
-            verify(folder / name, lock["sha256"][name])
+        verify_runtime(
+            folder,
+            lock,
+            level=level,
+            geometry=report["geometry"],
+            triangles=report["triangles"],
+            payloads=payloads,
+        )
         # Keep the editable QA scenes portable after moving out of staging.
         # Relink only after export to preserve the approved GLB encoding.
         for name in ("20.blend", "20-seat.blend"):

@@ -9,6 +9,7 @@ from mathutils import Matrix, Vector
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.king import drape, motion
+from pipeline.export.motion import bake_selected, detach_skin
 from pipeline.sources import ASSETS, REPORTS, digest
 from rig_king import KING, open_scene
 
@@ -168,25 +169,9 @@ def bake(scene, parts, path):
     for name in ("KingRoot", "ARM_King", "Socket_Palm_R", *parts, *PROPS):
         obj = scene.objects[name]
         if name in parts:
-            obj.parent = None
+            detach_skin(obj, scene.objects["ARM_King"])
         obj.select_set(True)
-    bpy.ops.export_scene.gltf(
-        filepath=str(path),
-        export_format="GLB",
-        use_selection=True,
-        export_yup=True,
-        export_skins=True,
-        export_def_bones=True,
-        export_animations=True,
-        export_animation_mode="SCENE",
-        export_anim_scene_split_object=False,
-        export_force_sampling=True,
-        export_frame_range=True,
-        export_morph=True,
-        export_morph_animation=True,
-        export_armature_object_remove=True,
-        export_optimize_animation_size=True,
-    )
+    bake_selected(path, tangents=False, optimize=True)
 
 
 def check_import(path, parts, rows):

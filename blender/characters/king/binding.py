@@ -1,11 +1,12 @@
 """Continuous weight fields on the approved King, in Blender millimetres."""
 
 import numpy as np
+from pipeline.rigging.humanoid import DIGITS
+from pipeline.rigging.skin import split_finger
 
 from .forms import ramp
 
 SIDES = {"L": 1, "R": -1}
-DIGITS = ("Thumb", "Index", "Middle", "Ring", "Little")
 
 
 def digit_paths(guides, side):
@@ -44,11 +45,7 @@ def fingers(groups, xyz, side, paths):
         c = ramp((local - path[2]) @ (unit[1] + unit[2]) * 0.5, -0.58, 0.58)
         b *= a
         c *= b
-        for k, amount in enumerate((a - b, b - c, c), 1):
-            w = np.zeros_like(hand)
-            w[ids] = amount * hand[ids]
-            groups[f"{digit}_{k:02d}_{side}"] = w
-        hand[ids] *= 1 - a
+        split_finger(groups, side, digit, ids, a, b, c)
 
 
 def weights(name, xyz, guides):

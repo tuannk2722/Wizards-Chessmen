@@ -8,6 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from motion_queen import OUT, digest, evaluate, open_scene, standing
+from pipeline.export.motion import bake_selected, detach_skin
 from pipeline.geometry.inspect_mesh import positions
 from pipeline.sources import master
 
@@ -24,10 +25,7 @@ def export_motion(scene, rows, morphs, directory=None, stem="motion", props=()):
     for name in ("QueenRoot", "ARM_Queen", *parts, *extra, *props):
         obj = scene.objects[name]
         if name in parts:
-            armature, = (m for m in obj.modifiers if m.type == "ARMATURE")
-            if armature.object != scene.objects["ARM_Queen"] or obj.parent != armature.object:
-                raise ValueError(f"Unexpected skin binding: {name}")
-            obj.parent = None
+            detach_skin(obj, scene.objects["ARM_Queen"])
             if morphs and obj.data.shape_keys:
                 # Replace rig-local drivers on this copy with sampled weights.
                 keys = obj.data.shape_keys
@@ -41,13 +39,7 @@ def export_motion(scene, rows, morphs, directory=None, stem="motion", props=()):
                 raise ValueError(f"Unexpected shape keys: {name}")
         obj.select_set(True)
     path = directory / (stem + ".pending.glb")
-    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True,
-                              export_yup=True, export_tangents=True, export_animations=True,
-                              export_morph=True, export_morph_animation=True,
-                              export_animation_mode="SCENE", export_force_sampling=True,
-                              export_anim_scene_split_object=False,
-                              export_frame_range=True, export_armature_object_remove=True,
-                              export_def_bones=True, export_optimize_animation_size=False)
+    bake_selected(path, tangents=True, optimize=False)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 30
