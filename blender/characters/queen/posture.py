@@ -7,6 +7,7 @@ from characters.queen.binding import SIDES
 from characters.queen.standing import CLOTH, profile
 from characters.queen.standing import ease as fade
 from mathutils import Matrix, Quaternion, Vector
+from pipeline.animation.phases import ease, rise_cycle
 from pipeline.animation.planar import planted_leg
 from pipeline.geometry.inspect_mesh import positions
 
@@ -27,23 +28,8 @@ HIP_Y = 6.0
 DROP = 18.4
 
 
-def ease(x, start, end):
-    u = min(1, max(0, (x - start) / (end - start)))
-    return u * u * (3 - 2 * u)
-
-
 def timing(frame):
-    time = frame if frame <= 92 else (LAST - frame) * 92 / (LAST - 92)
-    steps = (ease(time, 48, 61), ease(time, 65, 78))
-    heights = tuple(2.25 * sin(pi * u) for u in steps)
-    steps = tuple(STRIDE * u for u in steps)
-    rise = ease(time, 29, 66)
-    advance = ease(time, 24, 56)
-    bow = 24 * ease(time, 14, 34) * (1 - ease(time, 38, 76))
-    if frame > 92:
-        bow *= 0.89
-    lean = -1.8 * (ease(time, 41, 49) - 2 * ease(time, 56, 66) + ease(time, 72, 81))
-    return time, rise, advance, bow, lean, steps, heights
+    return rise_cycle(frame, LAST, STRIDE)
 
 
 def seat_drape(xyz):
