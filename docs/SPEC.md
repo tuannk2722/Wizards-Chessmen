@@ -99,6 +99,10 @@ Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 
 
 Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` các thao tác có cả hai nhân vật sử dụng. Giữ riêng hình thể, quy tắc mặc đồ, điểm tì và thông số điều khiển. Bảo toàn các khóa Vua 20k và Hậu 3F. Dựng và nhập lại GLB, kiểm tra đồng bộ Hậu, đối chiếu trong Blender và Chrome. Xem [biên bản 4E](validation/king-pipeline.md). Ngày 22/12/2026, chủ dự án đã duyệt 4E và mở 4F.
 
+## 4F · Tổng kiểm tra và đóng khung hai nhân vật
+
+Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chờ chủ dự án duyệt trước khi mở mốc sau.
+
 ## Lộ trình tham khảo sau mốc hiện tại
 
 1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.

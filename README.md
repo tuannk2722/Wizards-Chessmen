@@ -2,6 +2,25 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 4F · Dựng sạch và đối chiếu hai nhân vật
+
+Xem [quyết định kỹ thuật](docs/decisions/029-humanoid.md) và [biên bản 4F](docs/validation/king-closure.md). Từ gốc kho, dùng Blender 5.3.0, Python, Git, npm và Chrome như phần 3F. Chọn hai thư mục mới dưới `artifacts`. Các lệnh lấy mã và cấu hình trên đĩa theo danh sách Git quản lý. Khi thêm tệp mã, đưa vào Git trước khi chạy. Dừng nếu có lỗi và giữ thư mục để kiểm tra.
+
+~~~powershell
+python blender/tools/rebuild_king.py artifacts/king-4f-check
+python blender/tools/rebuild_queen.py artifacts/queen-4f-check
+~~~
+
+Vua chỉ cần hai tệp M3B `centered/king.blend` và `rest-masters/king_cloak.blend`. Sau bước 4A một luồng, trình dựng chạy riêng ngai bằng bốn luồng như bản sửa 4C. Trình dựng đối chiếu GLB với khóa trước khi thử chuyển động và chạy Chrome. Hậu dùng hai tệp retopo04 theo 3F. Mở các kết quả bên trong từng thư mục mới. Không chép ngược lên nguồn hoặc bản đã duyệt.
+
+Để đo riêng thao tác ghi khóa và tính lại một cử động 61 khung trên rig Vua 4B đã duyệt tại kho chính, dùng lệnh dưới đây. Bài thử chỉ chạy trong bộ nhớ.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/probe_gesture.py
+~~~
+
+Đo lại 44 cấu hình theo phần 4D ở kho chính sau khi kết thúc các lượt dựng. Hai bản sao độc lập không cần tài sản của quân còn lại.
+
 ## 4E · Mã dùng chung cho Vua và Hậu
 
 Chủ dự án đã duyệt [Vua 20k](assets/characters/king/runtime.json) cho bản thử. Chín lớp nhân vật có 20.000 tam giác. Kiếm, bao và ngai tính riêng. Giữ Master Rig 4B để tạo dáng và làm chuyển động. Xem [phân chia mã](docs/decisions/028-shared-pipeline.md) và [biên bản hồi quy](docs/validation/king-pipeline.md).
