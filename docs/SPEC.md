@@ -97,7 +97,7 @@ Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 
 
 ## 4E · Kiến trúc dùng chung của Vua và Hậu
 
-Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` các thao tác có cả hai nhân vật sử dụng. Giữ riêng hình thể, quy tắc mặc đồ, điểm tì và thông số điều khiển. Bảo toàn các khóa Vua 20k và Hậu 3F. Dựng và nhập lại GLB, kiểm tra đồng bộ Hậu, đối chiếu trong Blender và Chrome. Xem [biên bản 4E](validation/king-pipeline.md). Chờ chủ dự án duyệt trước khi tổng kiểm tra và chốt kiến trúc ở 4F.
+Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` các thao tác có cả hai nhân vật sử dụng. Giữ riêng hình thể, quy tắc mặc đồ, điểm tì và thông số điều khiển. Bảo toàn các khóa Vua 20k và Hậu 3F. Dựng và nhập lại GLB, kiểm tra đồng bộ Hậu, đối chiếu trong Blender và Chrome. Xem [biên bản 4E](validation/king-pipeline.md). Ngày 22/12/2026, chủ dự án đã duyệt 4E và mở 4F.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

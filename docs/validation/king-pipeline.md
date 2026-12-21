@@ -1,6 +1,6 @@
 # 4E · Kiểm tra mã dùng chung của Vua và Hậu
 
-Ngày 22/12/2026 · `feat/king-4e` từ `0719d57`. Chủ dự án duyệt [4D](king-runtime.md), chốt Vua 20k và yêu cầu làm bước tiếp theo trong *tài liệu 2.md* §IV. Codex triển khai, kiểm thử và tự rà soát. Chưa có đánh giá độc lập hoặc phê duyệt 4E. Chi phí dịch vụ ngoài bằng 0.
+Ngày 22/12/2026 · `feat/king-4e` từ `0719d57`. Chủ dự án duyệt [4D](king-runtime.md), chốt Vua 20k và yêu cầu làm bước tiếp theo trong *tài liệu 2.md* §IV. Codex triển khai, kiểm thử và tự rà soát. Chủ dự án đã duyệt 4E tại `7e5c847` và mở 4F ngày 22/12/2026. Chưa có đánh giá độc lập. Chi phí dịch vụ ngoài bằng 0.
 
 ## Phạm vi và tiêu chí
 
@@ -40,4 +40,4 @@ Vua 20k gồm 20.000 tam giác nhân vật. Thanh kiếm 4.800, bao 3.200, ngai 
 
 Sau khi xuất lại, `rig_queen.py -- --check-sync`, `rig_queen.py -- --check-studies` và `npm.cmd --prefix web-preview run queen:check` đều thành công. Nhật ký từ `reg0.log` đến `reg6.log` trong lượt 4E. Đã kiểm tra sáu cảnh 3C–3E ở cả Master và 20k. Trong ba bài này chỉ dựng lại mức 20k, dùng các bản Master đã duyệt để đối chiếu.
 
-Đã đạt các kiểm tra kỹ thuật của 4E. Chưa chạy lại 44 cấu hình hiệu năng hoặc dựng sạch toàn bộ hai nhân vật trong lượt này. Không thay nguồn, không phát hành game-ready. Chờ chủ dự án duyệt 4E trước khi thực hiện 4F.
+Đã đạt các kiểm tra kỹ thuật của 4E. Chưa chạy lại 44 cấu hình hiệu năng hoặc dựng sạch toàn bộ hai nhân vật trong lượt này. Không thay nguồn, không phát hành game-ready. Xem tiếp [tổng kiểm tra 4F](king-closure.md).
