@@ -2,6 +2,23 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 4E · Mã dùng chung cho Vua và Hậu
+
+Chủ dự án đã duyệt [Vua 20k](assets/characters/king/runtime.json) cho bản thử. Chín lớp nhân vật có 20.000 tam giác. Kiếm, bao và ngai tính riêng. Giữ Master Rig 4B để tạo dáng và làm chuyển động. Xem [phân chia mã](docs/decisions/028-shared-pipeline.md) và [biên bản hồi quy](docs/validation/king-pipeline.md).
+
+Khi đã có các cảnh đã duyệt, chạy kiểm tra nhanh Hậu trong phần 3F và các lệnh sau từ gốc kho. Các lệnh thay bản thử 20k cục bộ. Dừng khi có lỗi. Nếu đổi `standing.py`, trước khi kiểm tra web cần xuất lại danh mục tĩnh bằng lệnh đầu và dựng lại 3A, 3B cùng các bản GLB theo hướng dẫn từng mục. Khi thay hình thể hoặc rig, chạy quy trình 3F trong thư mục mới.
+
+~~~powershell
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_queen.py -- --catalog
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_queen.py -- 20
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_king.py -- 20
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_king_motion.py -- 20
+node web-preview/scripts/king-motion.mjs 20
+node web-preview/tests/king-motion.mjs "check-$([DateTime]::Now.Ticks)" 20
+~~~
+
+Hai lệnh dựng 20k kiểm tra khóa trước khi thay bản thử. Nếu khác, kiểm tra nguồn, phiên bản Blender, tên cảnh, số luồng và nội dung GLB. Không sửa khóa để vượt kiểm tra. Khi có đủ ba mức của 4D, chạy `node web-preview/scripts/king-runtime.mjs` để kiểm tra thêm đầu vào của trang thử tải.
+
 ## 4D · So sánh Vua và thử tải hai rig
 
 [Quyết định](docs/decisions/027-king-runtime.md) · [Kết quả và giới hạn](docs/validation/king-runtime.md). Mở `validation/latest/king-4d/index.html` trong Chrome sau khi dựng. Chọn tư thế để đối chiếu 4C, bấm **Chuyển động** để kiểm tra từng lớp hoặc **Thử tải** để chạy Vua cùng Hậu. Bấm tên cảnh trong bảng để mở đúng cấu hình đã đo. Mỗi thư mục `12`, `16`, `20` có `motion.blend` với cùng khoảng khung như 4C.
