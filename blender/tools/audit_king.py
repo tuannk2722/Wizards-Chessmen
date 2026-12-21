@@ -138,6 +138,18 @@ def review(scene, tag, out):
     cam = review_camera(scene, 640)
     scene.display.render_aa = "5"
     meshes = {o.name: o for o in scene.objects if o.type == "MESH"}
+    # Reuse the source cameras for the rebuilt King, including the views
+    # with the cloak removed and the isolated body and linings.
+    rebuilt = "Body" in meshes
+    layers = {
+        "Body": BODY,
+        "Crown": BODY,
+        "HairBeard": BODY,
+        "Robe": ROBE,
+        "Sleeve_L": "king_body.sleeveL",
+        "Sleeve_R": "king_body.sleeveR",
+        "Cloak": CLOAK,
+    }
     for n, obj in meshes.items():
         obj.color = {
             BODY: (0.85, 0.64, 0.40, 1),
@@ -146,11 +158,17 @@ def review(scene, tag, out):
             "king_throne": (0.52, 0.36, 0.24, 1),
             "king_sword": (0.95, 0.71, 0.25, 1),
             "king_scabbard": (0.50, 0.26, 0.18, 1),
-        }.get(n, (0.36, 0.65, 0.53, 1))
+        }.get(layers.get(n, n), (0.36, 0.65, 0.53, 1))
+        if rebuilt:
+            obj.color = (0.85, 0.64, 0.40, 1)
 
     def shot(label, deg, center, size, elevation=0, only=None):
         for n, obj in meshes.items():
-            obj.hide_render = only is not None and n not in only
+            obj.hide_render = (
+                (only is not None and layers.get(n, n) not in only)
+                or (rebuilt and tag == "body" and n == "Cloak")
+                or (label == "skin" and n != "Body")
+            )
         a = math.radians(deg)
         c = Vector(center) * 0.001
         cam.location = (
@@ -167,6 +185,11 @@ def review(scene, tag, out):
             if tag == "body":
                 shot("bare", angle, (0, 3, 55), 122, only={BODY})
         if tag == "body":
+            if rebuilt:
+                for angle in ANGLES:
+                    shot("skin", angle, (0, 3, 55), 122, only={BODY})
+                for name in ("Tunic", "Belt"):
+                    shot(name, 25, (0, 2, 78), 41, -0.48, {name})
             for angle in (0, 180):
                 shot("torso", angle, (0, 2, 76), 53, 0.08, {BODY})
                 shot("legs", angle, (0, 2, 32), 72, 0, {BODY})
