@@ -2,6 +2,37 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## 5A–5E · So chuyển động, chống má và nối động tác
+
+Chủ dự án đã duyệt 5A–5E ngày 22/12/2026. Mốc Git `stage-5-stable` chốt mã và [dấu kiểm tra bản bàn giao](docs/validation/motion-comparison.md). Chưa mở giai đoạn 6. Xem [ADR-030](docs/decisions/030-motion-comparison.md). Mở `artifacts/stage5/compare/index.html` bằng Chrome. Chọn **Cùng pha** hoặc **Nhịp gốc** để so Rig 05, Master và 20k. Trong **Chống má · 5C**, chọn **Khung 90 · Đỡ má**, rồi đổi giữa **1 · Lòng bàn tay** và **2 · Lewis**, **Trái** và **Phải**. Trái và phải tính theo Hậu. Khung hiện tại được giữ khi đổi. Chọn **Bàn tay đỡ má** hoặc **Tay còn lại** để xem cận. Xem [biên bản 5C](docs/validation/queen-cheek.md). Chọn **5D · Hậu và Vua** ở cuối trang để xem bài đứng, đi và xoay. Giữ các tệp JS cùng thư mục khi xem ngoại tuyến. Xem [biên bản](docs/validation/motion-comparison.md).
+
+Chạy từ gốc khi đã có nguồn, các cảnh đối chiếu 3F, 4D và thư viện web của 4F. Các lệnh thay bản thử trong `artifacts/stage5`. Nếu cần lưu bằng chứng cũ, giữ riêng thư mục của lượt trước. Để chỉ so 5A–5B, chạy bước `compare_queen`, sau đó chạy `node web-preview/scripts/compare.mjs` không kèm `--cheek` và lệnh kiểm tra `compare.mjs`.
+
+~~~powershell
+function Invoke-ChessmenBlenderStudy([string]$Tool, [int]$Threads, [string[]]$Values) {
+    blender -b -t $Threads --factory-startup --disable-autoexec --python-exit-code 1 -P "blender/tools/$Tool.py" -- @Values
+    if ($LASTEXITCODE) { throw $Tool }
+}
+Invoke-ChessmenBlenderStudy compare_queen 2
+Invoke-ChessmenBlenderStudy cheek_queen 3 @('20', 'Master')
+Invoke-ChessmenBlenderStudy cheek_review 3 @('20', 'Master')
+foreach ($piece in 'queen', 'king') {
+    $threads = if ($piece -eq 'queen') { 3 } else { 2 }
+    Invoke-ChessmenBlenderStudy join_motion $threads @($piece)
+    Invoke-ChessmenBlenderStudy join_review 2 @($piece)
+}
+node web-preview/scripts/join.mjs
+if ($LASTEXITCODE) { throw 'join' }
+node web-preview/scripts/compare.mjs --cheek
+if ($LASTEXITCODE) { throw 'compare' }
+node web-preview/tests/join.mjs
+if ($LASTEXITCODE) { throw 'join QA' }
+node web-preview/tests/compare.mjs
+if ($LASTEXITCODE) { throw 'compare QA' }
+~~~
+
+Chạy kiểm tra nhanh ở 3F sau khi có đủ cảnh. Tách các lượt phát đo thời gian khỏi quá trình dựng và kết xuất. Đối chiếu trực quan theo AGENTS.md. Bản dựng và trang xem nằm ngoài Git. Giữ bản đã duyệt trước khi dựng lại.
+
 ## 4F · Đã duyệt và đóng giai đoạn 4
 
 Chủ dự án duyệt 4F ngày 22/12/2026. Mốc Git `stage-4-stable` giữ kiến trúc chung, hai Master Rig và quy trình kiểm tra Vua, Hậu 20k. Mốc này chưa phát hành game-ready.

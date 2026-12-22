@@ -101,7 +101,11 @@ Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` c�
 
 ## 4F · Tổng kiểm tra và đóng khung hai nhân vật
 
-Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chủ dự án đã duyệt 4F tại `5832738` ngày 22/12/2026. Đóng giai đoạn 4 ở tag `stage-4-stable`. Chưa mở giai đoạn sau.
+Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chủ dự án đã duyệt 4F tại `5832738` ngày 22/12/2026. Đóng giai đoạn 4 ở tag `stage-4-stable`.
+
+## 5A–5E · Kiểm chứng quy trình chuyển động
+
+Theo [ADR-030](decisions/030-motion-comparison.md), đối chiếu Rig 05 với Hậu Master và 20k theo pha và nhịp gốc, thử hai kiểu chống má khi ngồi trên cả hai bên và nối đứng, đi, xoay trên Hậu rồi Vua. Dùng bản thử riêng để đo tiếp xúc, dung lượng, công sức và độ ổn định. [Biên bản](validation/motion-comparison.md) ghi kết quả, giới hạn và mã băm. Chủ dự án đã duyệt toàn bộ 5A–5E ngày 22/12/2026. Đóng giai đoạn 5 ở tag `stage-5-stable`. Chưa mở giai đoạn 6.
 
 ## Lộ trình tham khảo sau mốc hiện tại
 
