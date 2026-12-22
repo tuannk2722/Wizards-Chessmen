@@ -104,3 +104,9 @@ node web-preview/tests/trial.mjs
 Ngày 23/12/2026, chạy lại `node web-preview/tests/trial.mjs` trên trang đã trình. Cả bốn tổ hợp bài và mức lưới qua kiểm tra Chrome, xem `artifacts/6a/web-1797961244921/result.json`. Không dựng lại hoặc thay đổi chuyển động sau duyệt.
 
 Đã dọn 26 BLEND và GLB trung gian, 366.602.475 byte, sau khi đối chiếu đường dẫn và SHA-256 với result.json của từng lượt. Xem `artifacts/6a/cleanup.json`. Các bản thử ngắn, A02 trước r5 và B02 trước r3 có thể chỉ còn ảnh, số đo và nhật ký. Giữ bản thô, năm bản đã trình ở cả hai mức, nguồn và trang xem. Sau dọn đã đối chiếu lại 10 cặp BLEND/GLB với manifest và so từng GLB với gói JS tương ứng. Các tệp trong artifacts chỉ có trên máy làm việc, không được lưu trong Git.
+
+### Dọn bổ sung ngày 23/12/2026
+
+Đã chuyển 414 tệp tạm và ba thư mục trống vào Thùng rác Windows theo yêu cầu tinh gọn. Danh sách tệp và SHA-256 nằm ở `artifacts/6a/cleanup-extra.json`. Dung lượng theo kích thước tệp trong thư mục giảm từ 712.764.495 còn 654.963.403 byte, gồm cả nhật ký mới. Bản sao 20.blend trong repeat là liên kết cứng. Không dùng chênh lệch này làm số đo dung lượng ổ đĩa đã giải phóng.
+
+Đã bỏ các ảnh kiểm tra cũ, bản nháp công cụ và cảnh dựng nền có thể tạo lại bằng bước `base`. Giữ sáu cảnh thô, năm phương án ở cả hai mức, 64 ảnh nghiệm thu trong `web-1797960106322`, số đo và nhật ký. Blender đã mở 16 cảnh để kiểm phụ thuộc. Sau dọn, 10 cặp BLEND/GLB khớp manifest, dữ liệu JS khớp từng GLB. Chrome mở lại đủ phương án trong trang ngoại tuyến ở khung 138 của A và 90 của B trên cả 20k và Master.
