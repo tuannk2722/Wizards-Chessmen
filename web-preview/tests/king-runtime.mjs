@@ -33,6 +33,18 @@ try {
   await open(16, 'mode=board')
   await page.click('#play')
   assert.equal(await page.textContent('#play'), 'Phát')
+  const frame = () => page.evaluate(() => lab.renderer.info.render.frame)
+  const paused = await frame()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  assert.equal(await frame(), paused)
+  await page.mouse.move(600, 375)
+  await page.mouse.down()
+  await page.mouse.move(680, 400)
+  await page.mouse.up()
+  await page.waitForFunction(f => lab.renderer.info.render.frame > f, paused)
+  const cachedCalls = await page.evaluate(() => lab.renderer.info.render.calls)
+  await page.click('#play')
+  await page.waitForFunction(n => lab.renderer.info.render.calls > n, cachedCalls)
   await page.selectOption('#mode', 'pair')
   await page.waitForFunction(() => window.lab?.count === 2)
   await page.addInitScript(() => {
@@ -87,6 +99,15 @@ try {
     assert.equal(poses.length, info.rigs)
     for (const pose of poses) {
       assert.ok(pose.motion > 0.0001 && pose.replayError < 1e-6, JSON.stringify({ scenario, pose }))
+    }
+    if (quality !== 'low') {
+      const [changed, repeated, resumed] = await page.evaluate(() =>
+        [1, 1, 2].map(f => {
+          lab.draw(f)
+          return lab.renderer.info.render.calls
+        }),
+      )
+      assert.ok(repeated < changed && resumed === changed, JSON.stringify({ scenario, changed, repeated, resumed }))
     }
     const result = smoke ? {} : await page.evaluate(benchmark, { rounds: 2, frames: 120 })
     if (!smoke) {

@@ -1,9 +1,8 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { boardRenderer } from './runtime-board.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { batch, budgets, freeze } from './runtime-board.js'
+import { batch, boardRenderer, budgets, freeze } from './runtime-board.js'
 
 const $ = (id) => document.getElementById(id)
 const params = new URLSearchParams(location.search)
@@ -40,6 +39,7 @@ async function main() {
   renderer.info.autoReset = false
   renderer.shadowMap.enabled = !low
   renderer.shadowMap.type = T.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene()
   scene.background = new T.Color(0x172b30)
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.001, 4)
@@ -87,7 +87,8 @@ async function main() {
       o.material.roughness = 0.69
       if (o.material.normalMap) o.material.normalScale.setScalar(0.66)
       o.castShadow = o.receiveShadow = true
-      o.frustumCulled = false
+      // A skinned mesh's initial bounds do not cover all animated poses.
+      if (o.isSkinnedMesh) o.frustumCulled = false
     })
     if (skins !== (isKing ? 9 : 8)) throw Error('Thiếu lớp nhân vật')
     const mixer = new T.AnimationMixer(model)
@@ -160,7 +161,10 @@ async function main() {
     false,
   )
   const output = boardRenderer(renderer, scene, camera, $('fx').value === '1')
+  let viewChanged = true
+  orbit.addEventListener('change', () => { viewChanged = true })
   function resize() {
+    viewChanged = true
     const w = Math.round(innerWidth * scale),
       h = Math.round(innerHeight * scale)
     const half = close ? Math.max(0.082, ((pair ? 0.092 : 0.054) * h) / w) : Math.max(0.35, (0.38 * h) / w)
@@ -174,7 +178,8 @@ async function main() {
   camera.position.set(close ? 0.12 : 0.2, close ? (board ? 0.36 : 0.175) : 0.78, 0.62)
   orbit.update()
   const last = idle ? 180 : mode === 'seat' ? 196 : mode === 'grip' ? 120 : mode === 'switch' ? 324 : 150
-  function draw(f) {
+  let drawnFrame
+  function pose(f) {
     for (const { mixer, action, isKing, other } of actors) {
       let frame
       if (mode === 'seat') frame = 437 + f
@@ -191,6 +196,15 @@ async function main() {
       action.paused = false
       mixer.setTime(frame / 30)
     }
+  }
+  function draw(f) {
+    if (f !== drawnFrame) {
+      pose(f)
+      // Light and board are fixed. Camera changes reuse the previous shadow map.
+      renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled
+      drawnFrame = f
+    }
+    viewChanged = false
     renderer.info.reset()
     output.draw()
   }
@@ -224,9 +238,11 @@ async function main() {
   function tick(now) {
     if (playing) f = (f + Math.min(100, now - previous) * 0.03) % last
     previous = now
-    draw(f)
-    $('status').textContent =
-      feet.length + ' quân · ' + actors.length + ' rig · ' + renderer.info.render.calls + ' lượt vẽ'
+    if (playing || viewChanged) {
+      draw(f)
+      const text = feet.length + ' quân · ' + actors.length + ' rig · ' + renderer.info.render.calls + ' lượt vẽ'
+      if ($('status').textContent !== text) $('status').textContent = text
+    }
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)

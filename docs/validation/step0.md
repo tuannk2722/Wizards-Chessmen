@@ -2,6 +2,49 @@
 
 Ngày 22/12/2026. [ADR-031](../decisions/031-technical-qa.md) ghi phạm vi chủ dự án đã chốt. Codex thực hiện và tự kiểm tra, chưa có đánh giá độc lập. Blender 5.3.0 (02f0899d78e3), Three.js 0.187.0, Chrome 159.0.8154.113, Windows. Không dùng dịch vụ trả phí. Tệp thử nằm trong `artifacts/step0` trừ khi ghi khác. Các đường dẫn bằng chứng cục bộ yêu cầu máy có dữ liệu tương ứng.
 
+## Đóng Bước 0 ngày 22/12/2026
+
+Chủ dự án duyệt bản thử Vua 20k normal map 1K hiện có, giữ áo choàng mượt. Chốt Hậu với ngoại lệ tiếp xúc đã ghi cho bản thử, giữ nguyên phép kiểm ngoài vùng, hình thể, trọng số và chuyển động. Không đưa vào game-ready hoặc thay GLB chuẩn 4D. [ADR-031](../decisions/031-technical-qa.md) ghi quyết định. Các ghi chú chờ duyệt phía dưới mô tả trạng thái trước khi chốt.
+
+Checkpoint cục bộ `step0-clean` trỏ đến `e4a55c46db3621b0e546e0f43008bb16558388e8`, đủ 87 tệp (+3.583/−1.862) trước khi dọn và tối ưu bổ sung. Git lưu văn bản theo LF trong index. Không chuyển đổi hàng loạt bản làm việc vì biên bản dựng cục bộ kiểm tra byte mã Front. Tag đánh dấu mã và tài liệu, dữ liệu lớn vẫn nằm ngoài Git. Chưa đẩy thay đổi mới lên remote.
+
+### Bản thử Vua được duyệt
+
+Dưới `artifacts/step0/normal/20`, đối chiếu SHA-256 để phân biệt với 4D. Không ghi đè các tệp này khi thử tiếp.
+
+| Tệp | SHA-256 |
+|---|---|
+| motion.blend | `8a4512d968bf9070949e57a855ce9430abe09af359e2279edce486e38b5b6a0f` |
+| motion.glb | `28fd902a02729158731bb04ef48f0c507cc2af25cc3df3fc3747bb8ae6da5494` |
+| normal.png | `6b319681f13341bccb5022cc51f94a1ef262beb52efee3faf2b142ee24a2cf69` |
+| index.html | `2da37f2c6550e528b57d7b8aafe4ca8110b2822cf2106d8a31d2bfd03d283c72` |
+
+### Dọn sau duyệt
+
+Từ 4.062,02 xuống 1.264,39 MiB trong `artifacts`, giảm ròng 2,73 GiB theo tổng kích thước tệp. Đã xóa 12.601 tệp (2.942.676.169 byte trước khi trừ biên bản và lượt đo mới). Trong đó `step0/clean-king` có 2.079 tệp, 1.044.533.746 byte. Hai nguồn và bảy GLB trùng bản chính theo SHA-256. Giữ riêng `step0/clean-king-browser.json`, `step0/king.log` và số đo. Các danh sách `step0/audit-*.csv` ghi 12.592 tệp còn lại ngoài chín bản trùng. Đã dọn cả 193 bản sao mã đối chiếu theo `cleanup.json`. Không còn thư mục `retired-scripts`.
+
+Giữ đầu vào đang dùng, bản duyệt, ảnh và số đo chính của 4D, 5C–5D, mẫu thử và tệp chưa rõ nguồn. Đã bỏ các lượt ảnh bị thay thế, trang ghép cũ mất đầu vào, bản dựng sạch, mã sao chép có trong lịch sử Git, cache Ruff và 80 tệp pyc của Blender. Các đường dẫn tạm cũ có thể không còn. Duyệt tự động chặn xóa cả cây và dọn gộp với lý do “blocked by policy”. Chỉ dọn các nhóm tệp đã xác minh riêng. Còn 13 thư mục `__pycache__` rỗng vì thao tác xóa thư mục bị chặn.
+
+Sau dọn kiểm tra lại 11 tệp theo khóa runtime và bài tập, 10 SHA của giai đoạn 5 và dữ liệu nhúng của chín gói JS. Chrome mở lại hai trang 5C–5D, normal map Vua, hai lựa chọn quân của trình phát clip và đủ 40 ảnh tại 10 góc của bảng 4D. Dữ liệu gốc 44 trường hợp của bảng 4D vẫn mở được. Ruff đạt 102 tệp, 8 kiểm thử Node đều qua.
+
+### Kiểm tra bổ sung 4D
+
+Trang đã dùng bốn nhóm InstancedMesh cho 28 quân phụ. Trong `king-runtime.js`, chỉ giữ tắt culling cho lưới biến dạng vì vùng bao ban đầu không bao trọn mọi tư thế. Đạo cụ cứng dùng culling mặc định. Với nguồn sáng cố định, chỉ yêu cầu cập nhật bản đồ bóng khi đổi khung chuyển động, kể cả khung đầu và khi tiếp tục. Khi tạm dừng không gửi lệnh vẽ mới trừ khi đổi góc hoặc kích thước. Bóng vẫn cập nhật liên tục khi hai rig chuyển động.
+
+Đo bằng `node artifacts/step0/profile-4d.mjs <tên-lượt>`, cùng bàn 20k, Cao, cận, không hậu xử lý, 240 mẫu. Khi **ép vẽ lại cùng tư thế** 67,5, lượt vẽ giảm 49 → 26 và GPU p95 từ 16,92 xuống 6,07 ms. So bốn ảnh `before4d-*.png` và `after4d-*.png` tại khung này, SHA trùng nhau. Khi **đang chạy**, số lượt vẽ vẫn là 49 với 473.420 tam giác. Cặp đo trước/sau đạt 55,6/60,0 FPS, p95 33,1/17,2 ms. Không quy chênh lệch khi chuyển động cho việc lưu bóng.
+
+Trong `artifacts/king-4d/step0-close-ab/measurements.json`, Cao tắt hậu xử lý đạt 60,0 FPS và p95 17,2 ms ở cả hai góc. Khi bật đạt 39,7 FPS ở góc gần, 38,5 ở góc rộng. Vừa đạt 59,8–60,0 FPS. Giữ mức Vừa là khuyến nghị.
+
+Ở lượt 49 FPS trước đó (`step0-repeat`), làm tròn theo chu kỳ 16,67 ms cho 197 khoảng một chu kỳ, 40 khoảng hai, hai khoảng ba và một khoảng 183,1 ms. Dạng phân bố phù hợp với lỡ nhịp hiển thị. p95 thời gian gọi vẽ phía CPU là 24,5 ms, so với 11,6 ms ở lượt mới. GPU p95 lần lượt là 13,06 và 13,37 ms. Thời gian gọi vẽ có thể gồm chờ trình điều khiển. Không cộng hai phân vị vì các giai đoạn có thể chồng lấp và GPU chỉ lấy 48 mẫu. Chưa có trace compositor để khẳng định nguyên nhân hoặc bảo đảm 60 FPS.
+
+Chrome chạy `node web-preview/tests/king-runtime.mjs step0-close --smoke` qua 16 trường hợp 16k gồm tạm dừng, đổi camera, tiếp tục, lỗi tải, tư thế ngồi và cầm kiếm. Thử lại chế độ `--ab` ở 20k. Tự kiểm tra bằng Codex, không thuê dịch vụ ngoài. Không dựng lại Blender ở lượt đóng vì không đổi rig hoặc bản xuất.
+
+### Giới hạn để mở việc sau
+
+Mẫu thử chỉ có đứng dậy, đi, rẽ trái và bốn kiểu chống má của Hậu. Chưa có ngồi lại, rẽ phải, thao tác ngai hoặc chiến đấu trong trình phát này. Trộn 0,22 giây chưa khóa chân. Định dạng JSON gzip đang dùng cần so tốc độ, dung lượng và sai số với phương án nhị phân trước khi đổi. Chưa xác nhận `toHex`, `fromBase64` và giải nén trên Safari hoặc WebView cũ. Quả cầu rơi tự do 50 mm mất khoảng 0,101 giây theo mô hình liên tục. Chuyển động thực còn phụ thuộc bước thời gian. Giữ quy mô thử nghiệm, chưa có luật cờ và chưa mở giai đoạn 6.
+
+## Biên bản trước khi chốt
+
 ## 0 · Khôi phục và dọn thư mục
 
 Đã đẩy đồng thời ba ref lên origin trước khi sửa và đối chiếu lại bằng `git ls-remote`. Bảng ghi commit đích sau khi giải tham chiếu tag.
@@ -14,7 +57,7 @@ Ngày 22/12/2026. [ADR-031](../decisions/031-technical-qa.md) ghi phạm vi ch�
 
 Phạm vi sao lưu chỉ gồm nội dung Git của các ref này. Nguồn và kết quả bị bỏ qua cùng thay đổi sau đó trên máy không nằm trong lần đẩy.
 
-Ba thư mục `king-clean-02`, `king-drape-clean2`, `king-4b-clean2` chứa bản sao mã Blender cũ. Đối chiếu lần lượt với 7e8641d, ac5430a và e6d39a4. Hệ thống xét duyệt tự động từ chối xóa nhóm bản sao với lý do “blocked by policy”. Đã chuyển riêng nội dung mã sang `retired-scripts/<tên lượt>`, đối chiếu lại 193 SHA-256 với `cleanup.json`. Phục hồi bằng cách đặt lại thư mục tương ứng thành `artifacts/<tên lượt>/blender`. Giữ bằng chứng, dữ liệu chưa rõ nguồn và các khóa. Chưa giải phóng 972.700 byte này.
+Ba thư mục `king-clean-02`, `king-drape-clean2`, `king-4b-clean2` chứa bản sao mã Blender cũ. Đối chiếu lần lượt với 7e8641d, ac5430a và e6d39a4. Hệ thống xét duyệt tự động từ chối xóa nhóm bản sao với lý do “blocked by policy”. Đã chuyển riêng nội dung mã sang `retired-scripts/<tên lượt>`, đối chiếu lại 193 SHA-256 với `cleanup.json`. Sau khi chủ dự án chốt, đã dọn 972.700 byte này. Đối chiếu lịch sử bằng các commit trên.
 
 ## A · Mã nguồn và xuất GLB
 
@@ -72,7 +115,7 @@ Chrome đã phát trên hai quân, thử lỗi 404 rồi tải lại, đổi t�
 
 **Vua.** Thử 1K trong `normal/20`. Bản đầu thiếu tangent sinh cảnh báo. Bản có tangent trên mọi lớp xuất hiện đốm dưới đai và vệt ở lưng áo. Chỉ bake Body, HairBeard, Crown và Tunic ở lần cuối. So bật/tắt trên cùng tư thế khung 0, cùng ánh sáng từng ứng dụng. Blender Cycles xem cận và toàn thân ở 0°, 45°, 90°, 180°, 270° trong `king-final.png`. Chrome xem năm góc toàn thân trong `normal/20/full.png`, mặt, thân trước và lưng trong `normal/20/detail.png`. Hàng trên tắt, hàng dưới bật ở từng cặp. Tóc sau gáy, râu, chân mày và nếp áo trong rõ hơn. Tránh được vệt mới trên áo choàng. Vẫn có một vạch nhỏ dưới đai bên phải ảnh chính diện ở cả hai chế độ. Đường bao vương miện vẫn phụ thuộc lưới.
 
-GLB thử có 3.388.124 byte so với 2.373.180 byte, ảnh nhúng 574.345 byte. Giữ số tam giác theo lớp, một skin và 63 khớp. Validator 0 lỗi, 0 cảnh báo. SHA-256 GLB thử `28fd902a02729158731bb04ef48f0c507cc2af25cc3df3fc3747bb8ae6da5494`. Chưa duyệt mỹ thuật, chưa kiểm hết các khung chuyển động của vật liệu. Không thay bản 4D.
+GLB thử có 3.388.124 byte so với 2.373.180 byte, ảnh nhúng 574.345 byte. Giữ số tam giác theo lớp, một skin và 63 khớp. Validator 0 lỗi, 0 cảnh báo. SHA-256 GLB thử `28fd902a02729158731bb04ef48f0c507cc2af25cc3df3fc3747bb8ae6da5494`. Chủ dự án đã duyệt bản thử sau lượt đo. Chưa kiểm hết các khung chuyển động của vật liệu. Không thay bản 4D.
 
 ## C4 · Đồ họa và quân nghỉ
 

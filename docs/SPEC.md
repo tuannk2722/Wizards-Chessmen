@@ -107,7 +107,9 @@ Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu t�
 
 Theo [ADR-030](decisions/030-motion-comparison.md), đối chiếu Rig 05 với Hậu Master và 20k theo pha và nhịp gốc, thử hai kiểu chống má khi ngồi trên cả hai bên và nối đứng, đi, xoay trên Hậu rồi Vua. Dùng bản thử riêng để đo tiếp xúc, dung lượng, công sức và độ ổn định. [Biên bản](validation/motion-comparison.md) ghi kết quả, giới hạn và mã băm. Chủ dự án đã duyệt toàn bộ 5A–5E ngày 22/12/2026. Đóng giai đoạn 5 ở tag `stage-5-stable`. Chưa mở giai đoạn 6.
 
-## Bước 0 · Công việc kỹ thuật sau 5E
+## Bước 0 · Đã đóng sau 5E
+
+Ngày 22/12/2026, chủ dự án duyệt bản thử Vua 20k 1K với áo choàng mượt, giữ các ngoại lệ tiếp xúc hiện có cho Hậu trong phạm vi thử nghiệm. Khóa 4D và 3F vẫn có hiệu lực. Chưa mở giai đoạn 6.
 
 Chủ dự án chốt riêng việc chuẩn hóa cấu hình và mã Front, so ngữ nghĩa trong bản dựng QA và giữ SHA nghiêm ngặt khi phát hành. Được thử tải clip rời của Vua và Hậu, trộn chuyển động và gắn hoặc nhả vật theo lệnh xác nhận. Được đo A/B hậu xử lý và quân nghỉ, khoanh vùng tiếp xúc và thử riêng normal map Vua. Giữ nguyên bản đã duyệt. Chờ duyệt trước khi sửa hình thể hoặc chuyển động. Chưa triển khai luật cờ. Xem [ADR-031](decisions/031-technical-qa.md) và [biên bản](validation/step0.md).
 

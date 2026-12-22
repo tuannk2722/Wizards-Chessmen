@@ -2,6 +2,10 @@
 
 Ngày 22/12/2026. Chủ dự án đã chốt phạm vi kỹ thuật. [Kết quả và giới hạn](../validation/step0.md).
 
+## Chốt ngày 22/12/2026
+
+Chủ dự án đóng Bước 0. Duyệt bản thử Vua 20k 1K của Body, HairBeard, Crown và Tunic, giữ áo choàng mượt. Hậu giữ các ngoại lệ tiếp xúc đã ghi trong hồ sơ 3B.5 và 5C ở phạm vi thử nghiệm. Bản duyệt riêng được nhận diện theo [SHA-256 trong biên bản](../validation/step0.md). Không thay khóa 4D hoặc biến bản thử thành nguồn sản xuất. Với trang 4D, dùng lại bóng cho cùng tư thế dưới ánh sáng cố định. Giữ cập nhật theo khung khi quân di chuyển và giữ mức Vừa làm khuyến nghị.
+
 ## Bối cảnh
 
 Hai cấu hình cùng khai phiên bản 1 nhưng khác cấu trúc. Việc tách Front làm dấu kiểm tra một tệp mất hiệu lực. Một GLB khác byte có thể do cách đóng gói hoặc do bề mặt thật đã đổi. Các trang 3B.5 và 4D cũng cần cùng một cách bật hậu xử lý để đo chi phí.

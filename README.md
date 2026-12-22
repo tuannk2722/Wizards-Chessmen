@@ -2,7 +2,9 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
-## Bước 0 · Kiểm tra sau 5E
+## Bước 0 · Đã đóng sau 5E
+
+Tag cục bộ `step0-clean` đánh dấu 87 tệp trước khi dọn. Chủ dự án đã duyệt bản thử normal map Vua 1K, giữ áo choàng mượt và giữ ngoại lệ tiếp xúc hiện có của Hậu. Mở `artifacts/step0/normal/20/index.html` để xem. Giữ bản 4D gốc. Các thư mục ảnh thử cũ có thể đã được dọn. Bản xem và dữ liệu lớn không đi kèm tag.
 
 Xem [ADR-031](docs/decisions/031-technical-qa.md) và [biên bản](docs/validation/step0.md). Cả hai quân dùng [character.json v2](assets/characters/character.schema.json). Trên máy còn cảnh v1, chạy lại `rig_queen.py -- --catalog` theo lệnh bên dưới. Nếu mã Front thay đổi, dựng lại 3A và 3B theo thứ tự `motion_queen.py`, `export_motion.py`, `posture_queen.py`, `export_motion.py -- --posture`. Kết thúc bằng `--check-sync`, `--check-studies` và `queen:check` như mục 3F. Nếu thiếu cảnh đầu vào, dùng quy trình dựng sạch.
 
