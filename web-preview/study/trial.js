@@ -1,6 +1,12 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 const $ = id => document.getElementById(id)
+const work = document.documentElement.hasAttribute('data-work')
+if (work) {
+  $('pair').hidden = true
+  $('phase').parentElement.hidden = true
+  $('angle').add(new Option('Góc chơi','play'))
+}
 const canvas = document.querySelector('canvas')
 const renderer = new T.WebGLRenderer({ canvas, antialias: true })
 renderer.setScissorTest(true)
@@ -64,7 +70,7 @@ async function load() {
   for (const a of actors) dispose(a.root)
   actors = []
   const ids = [...$('pair').value]
-  $('labels').innerHTML = ids.map(i => '<div>Bản 0' + i + '</div>').join('')
+  $('labels').innerHTML = ids.map(i => '<div>' + (work ? $('task').value : 'Bản ') + '0' + i + '</div>').join('')
   try {
     for (const i of ids) {
       const actor = await read($('task').value + i + '_' + $('lod').value)
@@ -124,7 +130,8 @@ function draw(t) {
 function setup() {
   const walk = end() === 212
   $('time').max = end()
-  $('pair').replaceChildren(...(walk ? ['12','13','23','123','1','2','3'] : ['12','1','2']).map(s =>
+  const pairs = work ? [walk ? '1' : '2'] : walk ? ['12','13','23','123','1','2','3'] : ['12','1','2']
+  $('pair').replaceChildren(...pairs.map(s =>
     new Option([...s].map(i => '0'+i).join(' / '),s)))
   $('marks').replaceChildren(...Object.entries(walk ? {37:'Rời ngai',92:'Đứng',138:'Bước',212:'Dừng'} : {48:'Nâng',90:'Tì má',120:'Nhả',180:'Về'}).map(([t,label]) => {
     const b = document.createElement('button')
@@ -139,7 +146,12 @@ function setup() {
 }
 $('task').onchange = setup
 $('pair').onchange = $('lod').onchange = load
-$('angle').onchange = () => { yaw = +$('angle').value; slope = .13; draw(f) }
+$('angle').onchange = () => {
+  const angle = $('angle').value
+  yaw = angle === 'play' ? -33 : +angle
+  slope = angle === 'play' ? 1.14 : .13
+  draw(f)
+}
 $('zoom').onchange = $('layer').onchange = $('phase').onchange = window.onresize = () => draw(f)
 canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId)
 canvas.onpointermove = e => {

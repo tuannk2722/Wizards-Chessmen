@@ -268,6 +268,16 @@ def run(tag, case, take):
         shots(sc, rig, task, dst)
         print(case, tag, take, time.perf_counter() - start, flush=True)
         return
+    verify_export(sc, rig, task, mode, dst, start, keyed)
+    if take != "probe":
+        before = time.perf_counter()
+        sc = qa.open_scene(path)
+        shots(sc, sc.objects["ARM_Queen"], task, dst)
+        print("shots", time.perf_counter() - before, flush=True)
+
+
+def verify_export(sc, rig, task, mode, dst, start, keyed):
+    path = dst / "motion.blend"
     tracks = []
     for f in range(sc.frame_end + 1):
         sc.frame_set(f)
@@ -281,7 +291,7 @@ def run(tag, case, take):
         rows, morphs, contacts = qa.measure(sc)
     else:
         rows, morphs, contacts = [], [], {}
-        if case == "A2":
+        if mode == "2":
             # Export copy only. Preserve 30 Hz markers in the editable BLEND.
             anim = rig.animation_data
             curves = (
@@ -323,21 +333,17 @@ def run(tag, case, take):
         "seconds": [keyed - start, checked - keyed, baked - checked],
     }
     (dst / "result.json").write_text(json.dumps(report))
-    print(case, tag, report["seconds"], flush=True)
-    if take != "probe":
-        sc = qa.open_scene(path)
-        shots(sc, sc.objects["ARM_Queen"], task, dst)
-        print("shots", time.perf_counter() - baked, flush=True)
+    print(task + mode, dst.name, report["seconds"], flush=True)
 
 
-def prepare():
-    if any((OUT / name).exists() for name in ("Master.blend", "20.blend", "base")):
+def prepare(out=OUT):
+    if any((out / name).exists() for name in ("Master.blend", "20.blend", "base")):
         raise FileExistsError("Use a fresh trial folder")
     for tag in ("Master", "20"):
         start = time.perf_counter()
-        sc, _ = qa.prepare_rig(tag, OUT / "base")
+        sc, _ = qa.prepare_rig(tag, out / "base")
         qa.attach_throne(sc)
-        path = OUT / (tag + ".blend")
+        path = out / (tag + ".blend")
         bpy.ops.wm.save_as_mainfile(filepath=str(path))
         print(
             tag,
@@ -349,13 +355,13 @@ def prepare():
         )
 
 
-def check(cases):
+def check(cases, out=OUT):
     from cheek_review import intersections
 
     cheek.CLIPS = {"Lewis_R": (0, 180)}
     for case in cases or ["B2", "B1", "A1", "A2", "A3"]:
         for tag in ["20", "Master"]:
-            folder = OUT / case / TAKES[case] / tag
+            folder = out / case / TAKES[case] / tag
             if not (folder / "motion.blend").exists():
                 raise FileNotFoundError(folder)
             sc = qa.open_scene(folder / "motion.blend")

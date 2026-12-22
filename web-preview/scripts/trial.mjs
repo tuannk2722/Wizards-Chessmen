@@ -1,23 +1,24 @@
 import assert from 'node:assert/strict'
-import { readFile, writeFile, copyFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import validator from 'gltf-validator'
 import { build } from 'vite'
 import { hash } from './contract.mjs'
+import { dir, work } from './trial-folder.mjs'
 
 const root = new URL('../', import.meta.url)
-const dir = new URL('../artifacts/6a/',root)
 const bundle = await build({
   root: fileURLToPath(root), configFile: false, publicDir: false,
   build: { write: false, lib: { entry: 'study/trial.js', formats: ['iife'], name: 'Trial' } }
 })
 await writeFile(new URL('viewer.js',dir),bundle[0].output[0].code)
-await copyFile(new URL('study/trial.html',root),new URL('index.html',dir))
+const html = await readFile(new URL('study/trial.html',root),'utf8')
+await writeFile(new URL('index.html',dir),work ? html.replaceAll('6A','6B').replace('<html ', '<html data-work ') : html)
 const lock = JSON.parse(await readFile(new URL('../assets/characters/queen/runtime.json',root)))
-for (const id of ['A1','B2','B1','A2','A3']) {
+for (const id of work ? ['A1','B2'] : ['A1','B2','B1','A2','A3']) {
   for (const level of ['20','Master']) {
     const prefix = id+'_'+level
-    if (process.argv.length > 2 && !process.argv.slice(2).includes(prefix)) continue
+    if (!work && process.argv.length > 2 && !process.argv.slice(2).includes(prefix)) continue
     const path = new URL(id+(id==='B2'?'/r3/':id==='A2'?'/r5/':'/final/')+level+'/',dir)
     const report = JSON.parse(await readFile(new URL('result.json',path)))
     const bytes = await readFile(new URL('motion.glb',path))

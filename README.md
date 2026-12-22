@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**6B · Cảnh làm việc Hậu.** Mở `artifacts/6b/r3/index.html` bằng Chrome để xem A01 hoặc B02 trên 20k và Master. [Cách dựng và chỉnh tư thế](#work6b) · [Biên bản kiểm tra](docs/validation/stage-6b.md).
+
 Mở `artifacts/stage5/compare/index.html` trong Chrome, chọn **Chống má · 5C** rồi **Khung 90 · Đỡ má**. So hai bên và hai kiểu tì. Để xem chuyển động ghép, xem [điều kiện và cách chạy Bước 0](#step0). Nếu thiếu tệp, kiểm tra nguồn trước. Git không mang theo toàn bộ BLEND, GLB, ảnh hay kết quả thử.
 
 ## Tra lệnh PowerShell
@@ -33,6 +35,33 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="work6b"></a>
+
+## 6B · Cảnh làm việc Hậu Front
+
+Dùng Blender 5.3.0, Node 24 và các phụ thuộc [môi trường](#setup). Cần model Hậu, cấu hình 20k và ngai chuẩn trên đĩa. Dựng lại hai phương án [ADR-033](docs/decisions/033-queen-motion-selection.md) từ mã và nguồn sản xuất. Không cần kết quả 6A. Chọn tên lượt mới, ví dụ `work01`. Các bước chạy tuần tự từ gốc kho.
+
+~~~powershell
+$take = 'work01'
+foreach ($op in 'base','build','edit','review','contacts') {
+    blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/work_6b.py -- $take $op
+    if ($LASTEXITCODE) { throw "6B $op" }
+}
+node web-preview/scripts/trial.mjs --6b $take
+if ($LASTEXITCODE) { throw '6B GLB' }
+node web-preview/tests/trial.mjs --6b $take
+if ($LASTEXITCODE) { throw '6B Chrome' }
+~~~
+
+Trong `artifacts/6b/<lượt>/`, mở `index.html` kèm các tệp JS. Chọn bài, lưới, góc và mốc. Tắt **Lặp** để dừng cuối bài A. Bước về ngai khi lặp là đặt lại đầu clip. GLB đã lấy mẫu, BLEND vẫn giữ Action trên controller.
+
+1. Mở bản sao `A1/final/Master/motion.blend` hoặc `B2/r3/Master/motion.blend`. Thay `Master` bằng `20` để kiểm lưới nhẹ. Nhấn Space xem ngay. Chọn camera trong Scene Properties, dùng Numpad 0 trở về góc camera. Bật Overlays để thấy controller.
+2. Để chỉnh, trong Scripting chọn Text **6B.py** đã nhúng từ [queen_pose.py](blender/tools/queen_pose.py), kiểm nội dung rồi Run Script một lần trong phiên. Không cần bật Auto Run. Quay lại Layout, Pose Mode, mở thanh N → **6B**. Chọn Body, FK, IK, Fingers hoặc Cloth. Có thanh chỉnh ngón, góc ống tay và vị trí gấu.
+3. Dừng ở tư thế cần thử. Bật nhóm IK, dùng nút chuyển của từng chi. Khi kéo đích tay, bấm **Đồng bộ vải sau khi chỉnh IK** trước khi về FK để nách, khăn và khuỷu theo góc mới. Nếu thiếu bước này và góc lệch, công cụ hủy chuyển. Đổi lại FK trước khi tua. Các nút thử tại khung hiện tại, không tự ghi khóa. Khi cần giữ thay đổi, ghi khóa các controller FK đã chỉnh trên bản sao.
+4. Trong Asset Browser → Current File, bỏ chọn xương, áp `Seat_R`, `Walk_R` hoặc `Cheek_R` theo cảnh. **Chép ngón sang bên kia** chuyển dáng ngón và tám kênh của bàn tay nguồn sang bên đối diện. Cổ tay, khuỷu và thân giữ nguyên. Kiểm lại chỗ tì trước khi dùng dáng đối xứng.
+
+`edit/pose.blend` chỉ chứng minh sửa, lưu và áp lại ngón. `review/` giữ ảnh và số đo đổi IK/FK. Đừng ghi đè `motion.blend` đã kiểm hoặc dùng các tệp thử làm nguồn. Khi thay tư thế hoặc bản xuất, chạy thêm [đồng bộ](#sync) sau khi đủ cảnh.
 
 <a id="step0"></a>
 

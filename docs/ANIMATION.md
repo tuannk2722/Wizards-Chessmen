@@ -1,6 +1,6 @@
 # Sản xuất chuyển động cho tượng chạm cổ
 
-Áp dụng [ADR-032](decisions/032-animation-workflow.md) trong phạm vi [SPEC](SPEC.md). Đọc [hợp đồng tài sản](ASSETS.md) và ADR riêng của quân trước khi mở cảnh. Ghi kết quả theo [QA](QA.md). Những tiện ích ở [6B](STAGE-6.md) là kế hoạch. Kiểm khả năng thực tế trước khi dùng.
+Áp dụng [ADR-032](decisions/032-animation-workflow.md) trong phạm vi [SPEC](SPEC.md). Đọc [hợp đồng tài sản](ASSETS.md) và ADR riêng của quân trước khi mở cảnh. Ghi kết quả theo [QA](QA.md). Hậu Front có [cảnh làm việc 6B](../README.md#work6b). Xem [giới hạn đã thử](validation/stage-6b.md) trước khi dùng.
 
 ## 1. Chốt ý đồ và giới hạn của clip
 

@@ -3,27 +3,28 @@ import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
-const dir = new URL('../../artifacts/6a/',import.meta.url)
+import { dir, work } from '../scripts/trial-folder.mjs'
 const out = new URL('web-'+Date.now()+'/',dir)
 await mkdir(out)
 console.log(fileURLToPath(out))
 const browser = await chromium.launch({channel:'chrome'})
 const result = { version:browser.version(),errors:[] }
 try {
-  for (const name of process.argv.length > 2 ? process.argv.slice(2) : ['B20','A20','BMaster','AMaster']) {
+  for (const name of !work && process.argv.length > 2 ? process.argv.slice(2) : ['B20','A20','BMaster','AMaster']) {
     const level = name.slice(1), task = name[0], walk = task === 'A'
     const page = await browser.newPage({viewport:{width:1000,height:680}})
     page.on('pageerror',e=>result.errors.push(e.message))
     await page.goto(new URL('index.html?qa&task='+task+'&lod='+level,dir).href)
     const ready = () => page.waitForFunction(()=>document.querySelector('#status').textContent === '',null,{timeout:90000})
     await ready()
-    if (walk) {
+    if (walk && !work) {
       await page.selectOption('#pair','123')
       await ready()
     }
     const frames = walk ? [0,37,69,90,92,94,138,210,212] : [0,48,65,78.5,90,111.5,120,135,180]
     const data = []
-    for (const i of walk ? '123':'12') {
+    const ids = work ? (walk ? '1' : '2') : walk ? '123' : '12'
+    for (const i of ids) {
       const r = JSON.parse(await readFile(new URL(task+i+(i==='2'?(walk?'/r5/':'/r3/'):'/final/')+level+'/result.json',dir)))
       data.push(r.tracks)
     }
@@ -70,7 +71,7 @@ try {
       }))
       console.log(name,'stance',stance)
       result[name].stance = stance
-      assert.ok(stance[1] < .005)
+      assert.ok(stance[work ? 0 : 1] < .005)
     }
     const shot = label => page.screenshot({path:fileURLToPath(new URL(name+'-'+label+'.png',out))})
     for (const [i,f] of frames.entries()) {
@@ -84,10 +85,14 @@ try {
     await shot('a')
     await page.selectOption('#layer',{index:walk?2:1})
     await shot('b')
-    await page.check('#phase')
+    if (work) {
+      await page.selectOption('#angle','play')
+      await page.selectOption('#layer',{index:0})
+      await page.selectOption('#zoom','full')
+    } else await page.check('#phase')
     await page.evaluate(f=>window.trialQA.draw(f),walk?138:48)
     await shot('c')
-    await page.uncheck('#phase')
+    if (!work) await page.uncheck('#phase')
     await page.selectOption('#layer',{index:0})
     await page.selectOption('#zoom','full')
     for (const speed of [1,-1,.25,-.25]) {
