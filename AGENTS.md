@@ -1,19 +1,34 @@
-# Làm việc trong Wizard's Chessmen
+# Quy tắc làm việc trong Wizard’s Chessmen
 
-Khi bàn giao kết quả và bằng chứng trong chat, kiểm tra từng tệp và mở thử đúng đích bằng ứng dụng phù hợp.
+## Trước khi sửa
 
-Dùng `artifacts/` cho dữ liệu tạm theo từng lượt kiểm tra. Sau khi chủ dự án duyệt mốc, ghi kết quả và giới hạn vào biên bản rồi dọn đúng dữ liệu tạm của lượt đó. Trước khi dọn, kiểm tra đường dẫn, nguồn gốc và phụ thuộc. Giữ tệp chưa rõ chủ sở hữu, nguồn, khóa đối chứng, bản đang dùng và bằng chứng được yêu cầu lưu. Không xóa hàng loạt theo danh sách Git bỏ qua.
+1. Đọc [SPEC](docs/SPEC.md), [ADR-011](docs/decisions/011-foundation.md), [báo cáo nền](docs/validation/foundation.md), [ADR-032](docs/decisions/032-animation-workflow.md) và yêu cầu mới nhất của chủ dự án. Dùng [chess-task](.agents/skills/chess-task/SKILL.md) và [skill theo chuyên môn](.agents/README.md). Kiểm tra `git status -sb`, `git log -1 --oneline`, thay đổi chưa lưu, tệp thật, phiên bản và phụ thuộc. Không dựa riêng vào trí nhớ hội thoại.
+2. Xác định mốc được mở, mã yêu cầu, đầu ra, phần phải giữ nguyên, phép thử và người duyệt. Phân biệt kế hoạch được duyệt với giao việc thực hiện. Chỉ triển khai phần chủ dự án đã mở. Khi chủ dự án giao rõ, thực hiện trong phạm vi đó, không yêu cầu duyệt lại việc đã cho phép.
+3. Đọc lại các mục liên quan trong hai [tài liệu gốc](docs/decisions/README.md) cho từng bước. Đối chiếu ADR, biên bản và mã hiện hành. Nếu máy thiếu tài liệu gốc, ghi giới hạn, dùng phần đã xác nhận trong kho và chỉ hỏi phần thiếu có ảnh hưởng quyết định. Không dùng đề xuất cũ thay quyết định mới.
+4. Yêu cầu trực tiếp mới của chủ dự án điều chỉnh phạm vi trong giới hạn được phép. ADR thay thế áp dụng đúng phần đã đổi. SPEC quản lý trạng thái, [yêu cầu](docs/REQUIREMENTS.md) quy định đích, biên bản chứng minh kết quả ở thời điểm ghi. Khi chúng mâu thuẫn, kiểm chứng trước. Hỏi trước quyết định chưa rõ về kiến trúc, API, schema, lưu trữ, dữ liệu đã duyệt hoặc phạm vi. Tự xử lý chi tiết nhỏ có thể suy ra an toàn.
 
-Khi tạo dáng và chuyển động, xác định vùng nào phải tì, ép, khép kín hoặc chồng lớp theo ảnh và lực tác động. Cho phép các chi tiết áp sát, đè lên nhau và lún cục bộ có chủ đích, ví dụ nách khép, nếp tay áo ép vào nhau, tay tì lên đùi hoặc tay vịn. Không tự tạo khe hở để đưa số giao mặt về 0. Xem cận cảnh từ nhiều phía trước, trong và sau tiếp xúc. Phân biệt tiếp xúc tự nhiên với xuyên lộ ra mặt kia, nhấp nháy, mất thể tích, trượt hoặc dính khi đã nhả. Ghi rõ vùng, tư thế và lý do cho ngoại lệ. Giữ kiểm tra ngoài vùng được phép và báo riêng các lỗi chưa xử lý.
+## Chọn tài liệu theo việc
 
-Khi sửa mô hình hoặc chuyển động, AI phải tự mở và xem kết quả thật trong Blender và bản xuất trong Chrome. Trước khi sửa, đối chiếu từng vùng lỗi với ảnh tham chiếu nếu có. Sau mỗi lượt chỉnh, so trực tiếp ảnh trước và sau cùng góc, cùng tư thế, cả cận cảnh và toàn thân. Xem chính diện, hai bên, góc chéo và phía sau. Với chuyển động, xem cả lúc chuyển tiếp và hai chiều ở tốc độ thường và chậm. Kiểm tra đường bao, nếp gấp, khe hở, tiếp xúc và lỗi mới. Ghi rõ tệp, góc, khung đã xem, nhận xét cụ thể và phần còn lỗi trong báo cáo hiện có. Số đo và kiểm thử chỉ bổ trợ. Nếu chưa xem được hoặc còn lỗi nhìn thấy, phải nêu rõ và không kết luận đạt mỹ thuật.
+| Việc | Đọc và áp dụng |
+|---|---|
+| Nguồn, model, trang phục, rig, xuất | [ASSETS](docs/ASSETS.md), ADR và biên bản đúng quân |
+| Diễn xuất, chuyển rig, tiếp xúc | [ANIMATION](docs/ANIMATION.md), [giai đoạn 6](docs/STAGE-6.md), tham chiếu và lỗi cũ |
+| Trình duyệt, ghép clip, luật, camera, hiệu ứng | [GAME](docs/GAME.md), [Bước 0](docs/validation/step0.md), script và bài kiểm thực có |
+| Mọi bàn giao | [QA](docs/QA.md), [lệnh README](README.md), [mẫu bàn giao](.github/pull_request_template.md) |
 
-Khi sửa cơ thể hoặc trang phục nhân vật, ẩn từng lớp để kiểm tra phần bị che và các chỗ nối từ vai đến ngón tay, từ thân qua hông đến bàn chân. Bật lại trang phục và nhìn từ dưới đáy, dưới gấu và vào lòng ống tay trong Blender và bản xuất. Kiểm tra cả độ dày mép, khoảng trống bên trong và vị trí tiếp xúc khi mặc.
+## Giữ nguyên dữ liệu và giới hạn kỹ thuật
 
-Đọc [đặc tả](docs/SPEC.md), [ADR-011](docs/decisions/011-foundation.md) và [báo cáo](docs/validation/foundation.md) trước khi sửa. Đọc lại các mục liên quan trong hai tài liệu gốc cho từng bước. Xác minh Git và đầu vào thực. Dùng [chess-task](.agents/skills/chess-task/SKILL.md) và [skill theo chuyên môn](.agents/README.md).
+- Làm thay đổi nhỏ nhất đủ giải quyết yêu cầu. Theo cấu trúc sẵn có. Không thay công nghệ, mở rộng mốc, cài dịch vụ hay sửa phần không liên quan. Không ghi đè nguồn, chỉnh dấu khóa để vượt kiểm tra, lấy kết quả QA làm nguồn sản xuất hoặc đưa bản thử vào game-ready.
+- Hậu dùng Front và xương biến dạng theo ADR-013 cập nhật, 015, 017. T/A chỉ đối chiếu lịch sử. Giữ khóa Hậu 3F và Vua 4D. Không vá chỉ số đỉnh hay biến dạng riêng từng clip. Khi đổi model, rig, tư thế hoặc bản xuất Hậu, chạy kiểm tra tương ứng trong README và `rig_queen.py -- --check-sync` sau khi đủ cảnh. Kiểm hồi quy phần dùng chung ở cả hai quân.
+- Blender CLI phải có `--factory-startup --disable-autoexec --python-exit-code 1`. MCP phục vụ thao tác trên bản làm việc đã xác minh. Không làm mất cảnh chưa lưu. Dùng quyền tối thiểu, không lộ bí mật trong Git, log hoặc ảnh. Kiểm quyền sử dụng và chia sẻ dữ liệu, ghi chi phí theo ADR-004.
+- Dùng `artifacts/` cho dữ liệu tạm riêng từng lượt. Kiểm trước khi chạy lệnh có đích cố định. Sau khi chủ dự án duyệt mốc, ghi biên bản rồi dọn đúng dữ liệu tạm của lượt đó. Xác minh đường dẫn tuyệt đối, nguồn gốc và phụ thuộc. Giữ tệp chưa rõ chủ, nguồn, khóa đối chứng, bản đang dùng và chứng cứ được yêu cầu lưu. Không xóa hàng loạt theo danh sách Git bỏ qua.
 
-Với Hậu, dùng hình thể Front và bộ xương biến dạng đã chốt theo ADR-013, 015 và 017. Mẫu T/A chỉ dùng để đối chiếu lịch sử. Khi đổi model, rig, tư thế hoặc bản xuất, chạy các kiểm tra tương ứng trong README và `rig_queen.py -- --check-sync` sau khi có đủ các cảnh. Không cập nhật dấu khóa chỉ để vượt kiểm tra.
+## Trách nhiệm thị giác
 
-Chỉ triển khai mốc chủ dự án đã mở. Hỏi khi thiếu thông tin ảnh hưởng kiến trúc, dữ liệu được duyệt hoặc phạm vi. Ghi thay đổi quyết định bằng ADR. Viết tài liệu hệ thống bằng tiếng Việt. Giữ tên kỹ thuật và mã yêu cầu.
+Agent tự tìm và sửa lỗi trước khi trình duyệt. Đối chiếu từng vùng với tham chiếu trước sửa. Xác định chỗ tì, ép, khép hoặc chồng lớp theo lực. Cho phép lún cục bộ có lý do ở nách, vải và điểm tựa. Không tạo khe để giảm chỉ số giao. Kiểm xuyên lộ, rung, mất thể tích, trượt, dính sau nhả và vùng ngoài ngoại lệ. Ghi vùng, tư thế và lý do.
 
-Dùng Blender CLI với `--factory-startup --disable-autoexec --python-exit-code 1`. Chạy lệnh trong [README](README.md). Không ghi đè nguồn, không lấy tệp từ validation để sản xuất, không đưa bản thử vào game-ready. Không vá chỉ số đỉnh hoặc tạo biến dạng riêng cho từng clip. Kiểm tra diff, kết quả thực và giới hạn trước khi bàn giao. Chủ dự án duyệt mỹ thuật và mở mốc tiếp theo.
+Sau mỗi lượt chỉnh so ảnh trước và sau cùng góc, tư thế, cận và toàn thân. Khi sửa model hoặc chuyển động, tự mở và xem kết quả thật trong Blender và bản xuất trong Chrome, chính diện, hai bên, chéo và sau. Kiểm trước, trong, sau tiếp xúc và chuyển tiếp hai chiều ở tốc độ thường và chậm. Khi sửa cơ thể hoặc trang phục, ẩn từng lớp xem các chỗ nối vai đến ngón, thân qua hông đến chân. Mặc lại, soi đáy, dưới gấu, lòng ống tay, độ dày mép và khoảng rỗng ở cả hai môi trường. Ghi tệp, góc, khung, nhận xét và lỗi còn lại. Chưa xem được hoặc còn lỗi nhìn thấy thì nêu rõ và không kết luận đạt mỹ thuật.
+
+## Kết thúc
+
+Chạy kiểm tra theo phạm vi, đọc diff kể cả tệp mới và thay đổi đã stage. Mở từng đích bàn giao bằng ứng dụng phù hợp. Báo phần đạt, lỗi, chưa chạy và giới hạn. Cập nhật biên bản khi có kết quả, ADR khi thay quyết định, SPEC khi đổi trạng thái. Viết tài liệu hệ thống bằng tiếng Việt, giữ tên kỹ thuật và mã yêu cầu. Không tự đẩy GitHub. Chủ dự án duyệt mỹ thuật và mở mốc sau.

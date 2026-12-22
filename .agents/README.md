@@ -1,6 +1,17 @@
 # Skill cục bộ
 
-Dùng `chess-task` cho quy trình và hồ sơ nghiệm thu. Các gói bên thứ ba cài tại đây, ngoài Git, giữ giấy phép MIT của tác giả. Để phục hồi trên máy mới, chạy từ gốc trong PowerShell.
+Bắt đầu với [chess-task](skills/chess-task/SKILL.md) và [quy tắc gốc](../AGENTS.md). Chọn theo phần việc thật, chỉ đọc sâu chuyên môn cần dùng. Skill hỗ trợ thực hiện. Hợp đồng, mã yêu cầu và phạm vi trong [SPEC](../docs/SPEC.md) ưu tiên hơn ví dụ về tên clip, rig, NLA, tốc độ khung hay công nghệ.
+
+| Việc | Skill nên tra khi có |
+|---|---|
+| Blender | `blender-director` rồi `character-artist`, `prop-artist`, `rigging`, `materials` hoặc `cloth-sim` theo nội dung |
+| Chuyển động và chuyển rig | `animation`, `rigging`, `camera-cinematography`, `physics-sim` khi phù hợp |
+| Kiểm và xuất | `qa-review`, `export-pipeline`, `asset-optimization` |
+| Web và game | `threejs-game-director` rồi `threejs-gameplay-systems`, `threejs-game-ui-designer`, `threejs-debug-profiler`, `threejs-qa-release` hoặc skill âm thanh, đồ họa, hiệu ứng |
+
+## Khôi phục trên máy mới
+
+Git giữ `chess-task`. Các gói bên thứ ba nằm ngoài Git, giữ giấy phép MIT của tác giả. Chỉ phục hồi phần thiếu, kiểm nguồn, quyền và thư mục đích trước. Dùng PowerShell từ gốc với máy có kho cũ và trình cài skill tương ứng.
 
 ~~~powershell
 $archive = "D:\Wizard's Chess"

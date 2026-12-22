@@ -1,15 +1,20 @@
 ## Phạm vi
 
-<!-- Liên kết issue hoặc ghi yêu cầu trực tiếp. Nêu milestone, mục SPEC, kết quả bàn giao. -->
+<!-- Yêu cầu, mã, mốc, ADR, phiên bản gốc, đầu ra và phần giữ nguyên. -->
 
-## Bàn giao giữa các vai trò
+## Thay đổi và quyết định
 
-<!-- Ai chốt yêu cầu, ai thiết kế/thực hiện, ai kiểm thử, ai review? Phân biệt tự rà soát, AI review độc lập và chủ dự án phê duyệt. -->
+<!-- Tệp, lý do, tác động, cách phục hồi. Nguồn, quyền, SHA và chi phí nếu liên quan. -->
 
-## Bằng chứng kiểm thử
+## Kiểm chứng
 
-<!-- Ghi lệnh, môi trường, kết quả thực tế và phần chưa chạy. Gắn link đến run, ảnh, video hoặc log phù hợp với thay đổi. -->
+<!-- Máy, phiên bản, lệnh, số ca đạt/lỗi/bỏ qua, phần chưa chạy và lý do. Liên kết biên bản, log và đích đã mở. -->
 
-## Điểm cần người duyệt quyết định
+| Ca thử hoặc vùng | Kỳ vọng | Kết quả thực và bằng chứng | Giới hạn |
+|---|---|---|---|
 
-<!-- Nêu lỗi còn mở, quyết định ảnh hưởng tới gate, ADR, nguồn gốc và chi phí nếu có. -->
+<!-- Với hình và clip, ghi Blender và Chrome, Master và bản xuất, góc, khung, lớp, tốc độ, trước/sau, vùng tì và ngoại lệ. Với 6A dẫn phiếu đo thời gian, công sức duyệt và lỗi lọt. -->
+
+## Lỗi còn mở và bàn giao
+
+<!-- Mức độ, cách tái hiện, ảnh hưởng, phần cần quyết định. Phân biệt người làm, tự kiểm, kiểm độc lập và chủ dự án phê duyệt. Ghi mốc được mở tiếp chỉ khi có chỉ định. -->

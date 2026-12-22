@@ -1,0 +1,51 @@
+# Thiết kế game và hệ thống trình diễn
+
+Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). Chưa có game hoàn chỉnh trong kho. Tên thành phần dưới đây mô tả trách nhiệm, chưa chốt API, schema lưu trữ hay thêm phụ thuộc. [Bước 0](validation/step0.md) đã thử 10 clip, tải riêng, trộn 0,22 giây, rẽ trái 90° và gắn, nhả quả cầu. Chưa chứng minh khóa chân trụ, cầm kiếm, mọi hướng rẽ hay xử lý luật.
+
+## Cảnh mẫu M2
+
+Hậu Crimson ăn Mã Ivory. Dùng thế cờ riêng có hai Vua trong logic. Khi tích hợp, xác thực bằng bộ máy luật trước khi công bố đã đạt.
+
+| Dữ liệu | Giá trị |
+|---|---|
+| FEN đầu | `6k1/8/3q4/4N3/8/8/8/6K1 b - - 0 1` |
+| Nước | `d6e5`, SAN dự kiến `Qxe5` |
+| FEN sau | `6k1/8/8/4q3/8/8/8/6K1 w - - 0 2` |
+
+Phân biệt các phiên bản theo [ADR-005 và 010](decisions/README.md).
+
+- Proxy M1 0.2.1 có clip chiến đấu 4 giây ở 30 fps, Impact tại 70. Mốc này chỉ để so lịch sử.
+- Đoạn lab M2 dài 3,2 giây. Trượt khi ngồi 0–0,8 giây, đứng và nắm 0,8–1,5, nhấc lấy đà 1,5–2,1, quét trong 7–9 khung rồi ghìm đến hết. Hai tay nắm mép trên tựa lưng, quét thuận chiều kim đồng hồ nhìn từ trên. Kết thúc đứng giữ ngai. Đặt Impact theo va chạm thực của bản mới.
+- DEMO-05 mô tả toàn chuỗi đến đặt ngai, ngồi và ổn định tại e5. Tách đoạn hồi phục nếu dùng kết thúc lab. Nghiệm thu đoạn đứng giữ ngai không đủ xác nhận toàn chuỗi. Bản trình diễn có điều khiển phát, dừng, tiếp tục, bỏ qua, đặt lại, phát lại và tốc độ 0,5×, 1×, 2×.
+
+## M3 · Một nước hợp lệ
+
+1. Hiển thị bàn 8×8 chuẩn, a1 tối, h1 sáng, Hậu d1/d8, 32 quân, Ivory đi trước. Cho chọn quân đúng lượt, hiện đích hợp lệ, hủy chọn, hiện nước cuối, chiếu, lượt, lịch sử SAN và kết quả bằng cả dấu hiệu ngoài màu sắc.
+2. Bộ máy luật độc lập với hiển thị. Kiểm phiên ván, phiên bản trạng thái, lượt và tính hợp lệ. Chọn phong cấp Q/R/B/N trước khi ghi. Nước sai hoặc hủy không thay đổi ván. Không ăn Vua.
+3. Lưu trạng thái trước, ghi nước và lịch sử **đúng một lần**, giữ trạng thái sau và thông tin giao dịch bất biến. Khóa nhập nước mới. Cảnh bắt đầu từ trạng thái trước. Lập kế hoạch theo định danh quân, hướng, đường đi, quân bị ăn, đạo cụ, điểm chạm và camera.
+4. Phát diện mạo đến đúng thời điểm, ẩn quân bị ăn tại Impact. Nhập thành di chuyển cả Vua và Xe. Bắt tốt qua đường loại quân ở ô bị bắt thực. Phong cấp đổi đúng mẫu và phe, kể cả khi ăn. Đối chiếu toàn cảnh với trạng thái sau trước khi mở khóa.
+5. Xét chiếu hết, pat, thiếu vật chất, lặp thế ba lần và 50 nước mỗi bên liên tiếp không đi Tốt hay ăn quân. MVP tự kết thúc hòa theo ADR-006. Kiểm ưu tiên chiếu hết. Cho chơi lại có xác nhận khi đang chơi. Không có đồng hồ thi đấu trong MVP.
+
+### Hủy và phục hồi
+
+| Tình huống | Kết quả cần có |
+|---|---|
+| Bỏ qua, lỗi tài sản, hết thời gian | Vô hiệu lượt phát cũ, dừng action, âm thanh, camera và mô phỏng, dọn mảnh, đưa cảnh về trạng thái đã ghi gần nhất. Không hồi tác nước vì lỗi hình ảnh |
+| Tạm dừng, ẩn tab, khung dài | Giữ đồng bộ thời gian. Tạm dừng ngoại tuyến hoặc tiến có kiểm soát. Không phát bù hàng loạt hiệu ứng khi bỏ qua |
+| Khởi động lại, tải ván | Đổi định danh phiên trước khi thay dữ liệu. Loại callback, lệnh và kết quả cũ |
+| Thiếu clip hoặc không đủ khoảng diễn | Dùng chuyển động rút gọn hay cách hiển thị nhanh xác định trước, ghi lý do. Không nhận đây là mẫu đạt mỹ thuật |
+| Lỗi bộ máy luật | Không cho ghi nước chưa xác thực. Báo lỗi và cho phục hồi an toàn |
+
+## Điều phối 3D
+
+- **Không gian.** Ô `s = 0,06 m`. Blender Z lên, trước −Y. glTF Y lên, trước +Z. Không xoay bù hai lần. Đề xuất ánh xạ chỉ số cột và hàng 0–7 sang tâm ô `((fileIndex−3,5)×s, 0, (3,5−rankIndex)×s)`. Kiểm a1, h8 và hai hướng phe. Quãng đi thẳng hoặc chéo là `s × √(Δfile² + Δrank²)`. Không nhân quãng đường hai lần.
+- **Bố trí.** Mỗi quân giữ gốc, bộ xương nếu có, trạng thái phát và đạo cụ độc lập. Chia sẻ hình học, ảnh, clip khi an toàn. Kiểm 1–7 ô, biên, góc, ô chật, hai phe và mục tiêu lớn nhỏ. Mã vượt quân hợp lệ, kiểm cả thể tích quét của người, ngựa và vũ khí. Trước Impact, chọn điểm đứng theo tầm với và vùng va, tránh đặt chồng hai tâm. Không kéo giãn quân để đánh tới.
+- **Nối.** Chọn pha và chân trụ tương thích. Căn Root và hướng, kiểm cả vận tốc hai phía. Giữ grip trong hệ của đạo cụ và điểm trụ trong thế giới. Chỉ trộn khi không phá tiếp xúc. Kiểm dừng, đổi lệnh và lặp. Trọng số trộn tự nó không khóa chân.
+- **Đồng hồ.** Một thời gian trình diễn cho clip, camera, âm thanh và hiệu ứng. Mô phỏng bước cố định, giới hạn bước bù và đo tải. Dừng, đổi tốc độ và nhấn nhịp va chạm phải đồng bộ. Không dùng bộ hẹn giờ thực để kích Impact.
+- **Sự kiện.** Phân biệt phiên, giao dịch, lần phát, clip, marker và vòng lặp nếu được phép. Khi phát thuận xử lý `t_trước < t_marker ≤ t_sau`, mốc 0 xử lý lúc vào. Sắp theo thời gian và ưu tiên, va chạm trước hoàn tất. Lấy biến đổi tại đúng thời điểm sự kiện kể cả khi rớt khung. Impact một lần. Kéo thanh thời gian chỉ lấy mẫu, không tạo vật lý hay âm thanh lặp. Phát lại dùng lần phát mới.
+- **Vỡ và âm thanh.** Theo ADR-010, mẫu Mã lab dùng 15–25 mảnh Voronoi và Rapier. Kiểm ghép ngược đúng tư thế rồi chuyển sang mảnh tại Impact. Có vật liệu mặt gãy, xung theo hướng đòn, trọng lực và ma sát phù hợp tỉ lệ. Giới hạn số mảnh và thu hồi khi ngủ, hết hạn hoặc reset. Mảnh không làm đổi thế cờ. Bụi, mảnh vụn, tiếng nhấc, quét, va, vỡ và lắng đúng nhịp. Mở âm bằng thao tác người dùng, hỗ trợ tắt âm và lỗi âm thanh.
+- **Camera.** Góc chơi, từ trên, xoay, thu phóng, đặt lại và bật tắt điện ảnh. Lấy khung theo cả hai quân. Nếu che điểm chạm hoặc cắt gần, đổi góc cao. Giữ quyền bỏ qua, giảm chuyển động, chỉnh camera và tạm dừng ngoại tuyến trong lúc khóa nước đi. Kết thúc trả đúng góc.
+
+## Sau MVP
+
+Khi được mở, đối thủ máy chạy trong Worker, kiểm lại nước đề xuất theo phiên và trạng thái mới nhất. Lưu ván theo phiên bản, FEN đầu, lịch sử nước và cài đặt để phục hồi lặp thế. Không lưu tư thế vật lý làm nguồn luật. Kiểm bản lưu hỏng, phiên bản lạ và phản hồi đến muộn. Chọn công nghệ, giấy phép và hợp đồng dữ liệu trước khi triển khai. Chơi mạng cần thiết kế riêng về máy chủ giữ luật, kết nối lại và đồng bộ đồng hồ.

@@ -1,122 +1,61 @@
-# Đặc tả làm việc · Wizard's Chessmen
+# Wizard’s Chessmen · Đặc tả sản phẩm và phạm vi công việc
 
-Phạm vi lần dựng đầu do chủ dự án chốt trong [ADR-011](decisions/011-foundation.md). Dự án giữ định hướng quân cờ chạm cổ có sức nặng của Wizard Chess Lab. Mọi quyết định sản phẩm chưa thay đổi tra theo `docs/SPEC.md` v0.1.1 và `docs/decisions/baseline.md` tại commit cũ `ab5e07a`. Đây là bản áp dụng cho phần nền nhân vật. Các đường dẫn thử nghiệm và lệnh lab cũ không còn áp dụng.
+## Trạng thái điều hành
 
-## Ranh giới sản xuất
+Cập nhật ngày 23/12/2026 sau Bước 0. Đối chiếu mã tại `c22c1e8` và quyết định [ADR-032](decisions/032-animation-workflow.md). Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
-| Nơi lưu | Trách nhiệm | Được đọc khi dựng model |
-|---|---|---|
-| `assets/originals` | Đầu vào Tốt trước hàn và mẫu đối chiếu Rig 05 | Không |
-| `assets/sources` | SHA-256 đã chốt và phân loại 39 mesh | Có |
-| `assets/masters/m3b` | 16 mẫu nghỉ, 7 đích, 6 cụm trên bàn, bảng số đo | Có |
-| `assets/masters/retopo04` | Ba bản Hậu tĩnh có UV và ảnh đóng gói | Có |
-| `assets/characters/<id>` | Cấu hình riêng, model và texture chuẩn hóa | Đọc cấu hình, ghi model và kiểm tra texture |
-| `assets/props/<id>` | Vật rắn, gốc riêng và điểm gắn cục bộ | Đọc cấu hình, ghi model |
-| `blender/characters/<id>` | Chọn mốc và kiểm tra riêng theo quân | Có |
-| `blender/pipeline` | Hình học, vật liệu, tương tác, xuất và kiểm tra dùng chung | Có |
-| `blender/tools` | Lệnh nhập một lần, kiểm toán, dựng và kết xuất | Mỗi lệnh có đầu vào riêng |
-| `web-preview/.draft` | GLB tĩnh và manifest của lần dựng | Chỉ ghi |
-| `web-preview/public/preview` | Bản thử qua kiểm tra để xem cục bộ | Không |
-| `validation/latest` | Báo cáo, ảnh, kết quả chạy lại được | Chỉ ghi |
-| `assets/game-ready` | Dành cho bản đã được duyệt và chuyển bằng script | Chưa có bản phát hành |
+| Trạng thái | Nội dung và bằng chứng |
+|---|---|
+| Đã đóng | Nền [ADR-011](decisions/011-foundation.md), [Hậu 3F](validation/queen-sync.md), [Vua 4F](validation/king-closure.md) ở `stage-4-stable`, [5A–5E](validation/motion-comparison.md) ở `stage-5-stable` và [Bước 0 sau 5E](validation/step0.md). Bước 0 này khác bước bảo toàn nguồn ban đầu. |
+| Đã duyệt phương hướng | Sản xuất chuyển động kết hợp, agent tự tìm và sửa lỗi, so phương pháp trước khi nhân rộng. [6A–6E](STAGE-6.md) là kế hoạch đã duyệt. |
+| Đã duyệt và đóng tài liệu | Ngày 23/12/2026, chủ dự án duyệt toàn bộ hệ thống tài liệu mới. Xem [biên bản](validation/system-docs.md). Chưa mở 6A. Chờ chủ dự án giao bắt đầu trước khi thực hiện thử nghiệm. |
+| Chưa mở qua yêu cầu này | Dựng clip mới, đổi rig, hình thể, trọng số hay khóa, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
-Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiện khi có dữ liệu hoặc mã thực. Registry `PREPARERS` trỏ tới bước chuẩn bị riêng của Hậu và Vua. Trình xem nền đọc danh mục từ manifest. Bản kiểm tra 4A của Vua có trang ngoại tuyến riêng.
+Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 
-## Hợp đồng hình học và kiểm tra
+## Đích sản phẩm
 
-- Kế thừa SPEC cũ §6.1–6.6, §7, §10–12. Blender dùng mét, Z hướng lên, nhìn về −Y. Ô 60 mm theo quyết định ngày 17/12. glTF dùng mét, Y hướng lên, +Z hướng trước. Trình xem không xoay bù. Giữ nguyên tâm của tư thế trên bàn qua các tư thế. Dáng dang tay không phải tư thế chiếm ô.
-- Mỗi nhân vật có một gốc chuyển động dạng `QueenRoot`. Cơ thể, trang phục và đạo cụ theo [danh mục](../assets/sources/parts.json). Giữ ngón liền với tay. Vương miện là lưới riêng theo xương đầu. Hai ống tay riêng, váy giữ nếp. `COL_Anatomy` chỉ chứa mốc định vị. Lớp proxy va chạm sẽ bổ sung khi kiểm tra biến dạng.
-- `ThroneRoot` mang `ThroneMesh`, `Grip_L`, `Grip_R`. Hai mốc cục bộ lấy từ Rig 05 đã kiểm tra SHA-256 rồi ghi bằng mm vào [prop.json](../assets/props/throne/prop.json). Hệ thống kiểm tra khoảng cách tới bề mặt trong 0,01 mm. Tương lai ngai dẫn hai tay qua IK. Chỉ xác định `ImpactSocket` khi có mặt va chạm đã kiểm chứng.
-- [character.json](../assets/characters/queen/character.json) phiên bản 2 dùng [schema chung](../assets/characters/character.schema.json) cho Vua và Hậu. Hậu khai báo tám lớp hiện hành, đặt số tam giác và ánh xạ riêng cho nghiên cứu 04 trong `extensions`. Pipeline kiểm tra từng mã băm đầu vào, khóa hình học tĩnh, kiểm tra giao tam giác, nhập lại GLB và kiểm tra UV trên bộ phận có texture. Validator kiểm tra GLB, node, cấu trúc cha con, ảnh nhúng, số tam giác và mã băm. Trình xem đo lại kích thước và mặt đất sau đổi trục.
-- Vite + Three.js + JavaScript phục vụ lab theo ADR-001. React, R3F và TypeScript vẫn dành cho sản phẩm sau lab. Khi tích hợp game, luật cờ quyết định trạng thái. Diễn xuất chỉ đọc giao dịch hợp lệ, không thay kết quả.
-- Chưa nghiệm thu mỹ thuật, phát hành, hiệu năng toàn bàn hay quyền phân phối. Hình, clip nghiên cứu, dữ liệu lớn và bí mật nằm ngoài Git. Tài sản mới cần hồ sơ nguồn, phiên bản, chi phí thực tế, người duyệt và mã băm theo SPEC cũ §6.6.
+Game cờ vua 3D thời gian thực trên web máy tính, ưu tiên Windows, Chrome, chuột và bàn phím. Giao diện tiếng Việt. MVP ngoại tuyến cho hai người chơi chung thiết bị, không yêu cầu tài khoản, dịch vụ tạo sinh trong ván hoặc máy chủ trò chơi. Cấu hình tối thiểu và độ phân giải hỗ trợ chờ đo.
 
-## Thử tư thế gắn xương
+1. **Đọc được thế cờ.** Người chơi nhận ra quân, phe, ô, lượt, nước hợp lệ và kết quả ngay cả khi tắt cảnh điện ảnh. Luật quyết định duy nhất nước đi và kết quả.
+2. **Tượng cổ có sự sống.** Giữ đường bao, dấu chạm và sắc ngà hoặc đá cũ theo tinh thần Lewis Chessmen. Chuyển động có chủ ý, trọng lượng, điểm tựa và nhịp. Tránh biến dạng cao su và chi tiết làm mất nhận diện từ xa.
+3. **Tương tác trong không gian thật.** Rig, đạo cụ, camera, va chạm và hiệu ứng cùng tồn tại trong cảnh 3D. Video dùng cho tham chiếu và xem trước. Khi ăn quân, động tác và phản ứng phải đọc được tại điểm chạm.
+4. **AI chịu trách nhiệm sản xuất và tự kiểm.** Chủ dự án quyết định ý đồ, lựa chọn nghệ thuật và nghiệm thu. Ghi được nguồn, cách dựng, thời gian, lỗi, chi phí và giới hạn.
 
-Theo [ADR-012](decisions/012-queen-bind-study.md), thử hai nền T và A cho Hậu. Cấu hình khớp và trọng số dùng chung thuộc `blender/characters/queen/binding.py`, bài thử thuộc `bind_study.py`. Đo hình học dùng chung ở `blender/pipeline/validation/bind.py`. Lệnh `study_queen.py` dựng lại mẫu lịch sử riêng từ nguồn 04 và mốc giải phẫu. Trang so sánh trong `web-preview/study` chỉ dùng cho QA. Các bước kiểm tra có thể đọc lại đầu ra cùng lần thử trong `validation/latest/queen-bind`. Không đưa chúng vào danh mục sản xuất.
+## Hai hệ mốc
 
-## Master Rig Hậu
+M0–M5 là các kết quả sản phẩm. 0–6 là các đợt làm kỹ thuật trong xưởng nhân vật. M3B là tên bộ dữ liệu. Hoàn tất 3F, 4F, 5E hoặc 6E không chứng minh đã có MVP. [Sổ quyết định](decisions/README.md) ghi phần kế thừa từ kho trước.
 
-Theo [ADR-013 cập nhật](decisions/013-queen-master.md), model, rig và bản ngồi dùng dáng gốc Front. `build.py -- queen` dựng lại bộ ba, kiểm tra trước khi thay và xuất ba tư thế tĩnh. `rig_queen.py` có thể dựng riêng rig và bản ngồi từ model chuẩn. Dùng `master.py` cho điều khiển IK và ngón tay, `posture.py` cho nếp ngồi và điểm tì. `preview_support.py` xuất ảnh hình học tĩnh của cùng cảnh ngồi. Các lưới Hậu dùng vật liệu ngà, ngai giữ normal map. Xem [kiểm tra đồng bộ](validation/queen-master.md).
+| Mốc sản phẩm | Đầu ra và điều kiện kết thúc |
+|---|---|
+| M0 · Nền | Môi trường, rủi ro, nguồn và công cụ đã được kiểm ở lab cũ. Kiểm tra lại phiên bản thực ở mỗi máy. |
+| M1 · Khả thi | Proxy 0.2.1 đã duyệt ở kho trước. Hậu, ngai, Mã và trình duyệt chứng minh hai tay nắm, tiếp xúc, marker. Giữ làm đối chiếu T-01–03. |
+| M2 · Một cảnh hoàn chỉnh | Hậu ăn Mã, mô hình ứng viên, vỡ, camera, âm thanh, điều khiển và phục hồi. Đạt mọi MUST M2, T-03–06 và T-19, đủ bằng chứng, chủ dự án duyệt mỹ thuật. Chưa nghiệm thu. |
+| M3 · Chơi đủ ván | 6 loại, 2 phe, 32 quân, luật và giao diện hoàn chỉnh, nước đặc biệt, ăn quân, kết thúc, chơi lại. Đạt MUST M3 và T-07–16 trên bản tích hợp. |
+| M4 · Ứng viên phát hành | Theo phạm vi chốt riêng, hoàn thiện bối cảnh, đối thủ máy, lưu cục bộ, khả năng tiếp cận, mức chất lượng. Kiểm T-17–19 khi áp dụng, hiệu năng, giấy phép và gói phát hành. Chủ dự án quyết định phát hành riêng. |
+| M5 · Mở rộng | Mỗi chế độ trực tuyến, giọng nói, phát lại ván, đồng hồ, di động cần bản mô tả và quyết định riêng. |
 
-## Kiểm tra vận động Hậu · 3A
+## Trình tự từ nguồn đến sản phẩm
 
-Theo [ADR-015](decisions/015-queen-motion.md), `characters/queen/mobility.py` giữ lịch bảy bài 3A. `motion_queen.py` dựng lại Hậu từ nguồn 04 và gọi `full_exercise` trên rig toàn thân của mẫu mới. `export_motion.py` kiểm tra bản bake. Tệp trong `validation/latest/queen-motion` chỉ phục vụ đối chiếu cùng lần chạy. Xem [phạm vi và giới hạn](validation/queen-motion.md).
+- **Nền đã có.** Bảo toàn → kiểm toán sáu quân → chuẩn hóa model và đạo cụ → kiểm chứng Master Hậu → tái sử dụng trên Vua → đối chiếu Rig 05 → thử clip rời. [ASSETS](ASSETS.md) giữ các hợp đồng, đường dẫn và giới hạn theo mốc.
+- **Chuyển động.** So phương pháp trên Hậu → hoàn thiện cảnh làm việc → thư viện cơ sở → ghép khi chạy → một đòn hoàn chỉnh theo [giai đoạn 6](STAGE-6.md). Dùng [ANIMATION](ANIMATION.md) cho từng clip. Khi chưa có Mã sản xuất, đối tượng thử chỉ chứng minh cơ chế.
+- **Hoàn thành M2.** Khi được mở, chuẩn bị Mã, hoàn thiện Hậu và ngai, tích hợp cảnh mẫu [d6e5](GAME.md), kiểm chất lượng và đo cặp thật. Chỉ tái dùng kết quả 6E phù hợp yêu cầu. Đòn thử khác không thay thế DEMO-04–08.
+- **Mở rộng M3.** Hoàn thiện các quân còn thiếu theo từng họ, xác nhận chuyển động từng quân, hai phe và các tương tác. Tích hợp luật, giao diện, trình diễn, phục hồi và tối ưu toàn bàn. Thứ tự quân ngoài phụ thuộc trên chờ quyết định.
+- **Ứng viên và vận hành.** Kiểm bản dựng sạch, danh mục phiên bản, quyền phân phối, khả năng quay về bản trước, lỗi còn mở và hướng dẫn chạy. Chỉ công bố phạm vi đã thử. Tái hiện lỗi, bổ sung ca hồi quy và kiểm lại trước mỗi bản sửa.
 
-`characters/queen/standing.py` dựng dáng theo Front. Bài 3A và bài tay ngắn dùng chung tám lưới, khung xương và trọng số. Lệnh xuất 3A cập nhật cả hai bài. Tùy chọn `--standing` giữ 3A khi mã băm còn khớp. Trang xem mở 3A theo mặc định. Chủ dự án đã chốt hình thể 3A này làm chuẩn cho 3B. Giữ nguyên tọa độ gốc và thứ tự đỉnh theo mặt của tám lưới.
+## Sáu quân và các điểm phải giữ
 
-Trong bản duyệt, `Body` phải liền từ đầu qua cổ, thân và hông tới hai chân, từ vai tới từng bàn tay. Khi ẩn `COL_Clothing`, cơ thể và vương miện vẫn hiển thị. Khi mặc áo phải nhìn thấy hai đế giày từ đáy và khoảng trống quanh cổ tay từ dưới ống. Kiểm tra ở cả Blender và Chrome. Bài tay phải trở về dáng Front khi hạ và khi duỗi. Kiểm tra chuyển động sau khi nhập lại GLB trên các khung `armSamples` trong `export.json`.
+[Kiểm toán nguồn](validation/audit.md) ghi 39 mesh. Kích thước khi nghỉ trên bàn khác chiều cao đứng và hộp bao chuyển động. Ô **60 mm**. Mỗi quân có định danh, trạng thái, gốc và bộ điều khiển phát riêng. Hai phe Ivory và Crimson tương ứng trắng và đen. Giữ hình thể rõ ở góc chơi, tư thế nghỉ đúng tâm. Kiểu đánh ngoài bài đã duyệt còn cần mẫu.
 
-## Chuyển tư thế Hậu · 3B
+| Quân | Cấu tạo và kiểm tra riêng |
+|---|---|
+| Hậu | Front, 8 lớp, 62 xương biến dạng, [20.148 tam giác](../assets/characters/queen/runtime.json), ngai riêng. Kiểm tay, cằm, khăn, ống, váy, trọng tâm khi đứng, hai tay nắm tựa lưng. |
+| Vua | 9 lưới, 63 xương biến dạng, [20.000 tam giác](../assets/characters/king/runtime.json). Kiểm râu, tóc, choàng, tay vịn, kiếm, bao và ngai. Bản thử 1K chỉ áp dụng phạm vi ADR-031. |
+| Tượng | Áo lễ, trượng, sách. Kiểm mốc từ cảnh áo choàng, hai vạt, tay ôm sách, hướng cầm trượng. |
+| Xe | Chiến binh mang kiếm và khiên. Kiểm quai khiên, cổ tay, khoảng xoay hẹp và quân kề. |
+| Mã | Ngựa dài theo chiều sâu khoảng 55 mm, kỵ sĩ, yên, bàn đạp, giáo, khiên. Cùng gốc chuyển động, kiểm tì yên, chân, tay và khoảng vượt chướng ngại. |
+| Tốt | Khối cứng có UV. Giữ mẫu trước hàn. Kiểm đường bao, điểm chạm bàn, giảm lưới và phong cấp. |
 
-Ngai dùng mặt chân đế mới theo [ADR-016](decisions/016-throne.md). Mã hoàn thiện đạo cụ ở `blender/props/throne.py`. Ngai tĩnh, bản ngồi có rig và bản thử chuyển động phải dùng cùng hình học. Kiểm tra lại điểm cầm mỗi lần dựng.
+## Tra cứu và nghiệm thu
 
-Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` giải khớp chân trên mặt phẳng. `characters/queen/posture.py` đặt nhịp, bước và điều khiển trang phục của Hậu. `posture_queen.py` dựng lại hình thể và rig từ nguồn 04 theo 3A, kiểm tra hình học đã chốt và ghép ngai cố định. Khung 92 phải trùng dáng đứng sau tịnh tiến. Hai đầu 0 và 196 phải trùng dáng ngồi và có đủ tiếp xúc của ngón phải với đùi, ống tay trái với tay vịn và váy với mặt ghế. Bản bake 3B giữ cả chuyển động xương và hiệu chỉnh hình dạng. [Bài kiểm tra](validation/queen-posture.md) nằm riêng ở `validation/latest/queen-posture`.
-
-## Hậu 20k · Đã đóng 3B.5
-
-Theo [ADR-018](decisions/018-queen-runtime.md), chủ dự án chốt bản 20.148 tam giác, tám lớp, 62 xương biến dạng và atlas pháp tuyến 1K làm chuẩn hiển thị Hậu cho bước kế tiếp. Ngai 6.900 tam giác tính riêng. [Bảng khóa](../assets/characters/queen/runtime.json) giữ dấu hình thể Front, số tam giác mỗi lớp và SHA-256 của ba GLB cùng normal map. Không tự cập nhật bảng khóa để vượt kiểm tra.
-
-Master Rig tiếp tục là nơi làm diễn xuất. Kiểm tra chuyển động mới trên bản 20k được dựng từ nguồn, đối chiếu cả Master và chạy lại 3A, bài tay và 3B. Bản 10k và 40k là đối chứng. [Báo cáo](validation/queen-runtime.md) ghi các giới hạn còn mở.
-
-## 3C · Bàn tay và tương tác
-
-Chủ dự án đã duyệt [3C](validation/queen-grip.md) theo [ADR-019](decisions/019-queen-grip.md). Mười thế tay, sáu đạo cụ hình học và hai tay nắm lưng ngai cố định là đối chứng cho các bài sau.
-
-## 3D · Đi và xoay tại chỗ
-
-Chủ dự án duyệt [3D](validation/queen-gait.md) theo [ADR-020](decisions/020-queen-gait.md), gồm đi 60 mm và hai lần xoay tại chỗ ±90° độc lập.
-
-## 3E · Nâng, xoay và đặt ngai
-
-Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài thử dùng lại thế nắm mép 3C và bước xoay 3D trên cùng Master Rig. Ngai dẫn hai cổ tay khi nâng và đổi hướng. Đặt đế xuống sàn trước khi thả tay. Kiểm tra cả hai chiều xoay trên 20k và Master trong [báo cáo](validation/queen-lift.md). Chưa mở đòn tấn công hoặc phát hành game-ready.
-
-## 3F · Đóng khung Hậu
-
-[Bộ điều phối](../blender/tools/build.py) kiểm tra mã nhân vật và phiên bản cấu hình. [Lưu và mở lại cảnh](../blender/pipeline/export/authoring.py) và thao tác đọc tam giác thuộc phần dùng chung. [Ngai](../blender/props/throne.py) tự kiểm tra hình học, quan hệ cha con và vị trí điểm cầm sau khi Blender cập nhật cảnh. [Chuẩn bị Hậu](../blender/tools/rig_queen.py) và [kiểm tra rig](../blender/characters/queen/rig_checks.py) phụ thuộc hình thể đã duyệt. Phía web [dùng chung kiểm tra lớp, xương và kênh chuyển động](../web-preview/tests/samples.mjs) giữa các bài Hậu. Mỗi bài giữ kiểm tra tiếp xúc và góc xem riêng.
-
-Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
-
-## 4A · Kiểm toán và hình thể Vua
-
-Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation/king-form.md) và [cấu hình Vua](../assets/characters/king/character.json). `KingRoot` chứa chín lưới. Khi ẩn trang phục, giữ cơ thể liên tục đến tay, các ngón và hai đế giày, cùng tóc, râu và vương miện có thể ẩn riêng. Kiểm tra khoang áo, hai ống tay và gấu dưới trong Blender và Chrome. Kiếm, bao và ngai có gốc cục bộ riêng. Kiểm tra lắp kiếm trong bao bằng phép đặt lại về cụm ngồi. Đã duyệt hình thể lượt 6.
-
-## 4B · Master Rig Vua
-
-Theo [ADR-024](decisions/024-king-master.md), `ARM_King` thuộc `KingRoot`. Bản nghỉ giữ nguyên chín lưới 4A. Hệ điều khiển IK và ngón tay dùng chung với Hậu. Khớp, trọng số, phụ trợ vải và điểm gắn theo từng quân. [Kiểm tra 4B](validation/king-master.md) chỉ dùng tư thế tĩnh. Chủ dự án đã duyệt 4B.
-
-## 4C · Kiểm chứng chuyển động Vua
-
-Theo [ADR-026](decisions/026-king-seat.md), hình học ngai Vua được thay đồng bộ ở đạo cụ 4A và chuyển động 4C. Kiểm tra tiếp xúc hai tay, lưng và vạt choàng với ngai ở hai đầu bài `Posture`, kiểm tra nhả khi đứng lên và xem độ rủ dưới khuỷu khi tay khép vào.
-
-Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig với tư thế nghỉ, vai, khuỷu, cổ tay, các ngón, đứng lên và ngồi xuống, đi một ô 60 mm, xoay tại chỗ ±90° và cầm chuôi kiếm trong bao. Dùng lại cách phối kênh, chuyển trọng tâm và giải bước của Hậu. Đầu ra [4C](validation/king-motion.md) là bản kiểm tra trong Blender và Chrome. Chủ dự án đã duyệt bản sửa 4C và mở 4D ngày 22/12/2026. Chưa phát hành game-ready.
-
-## 4D · Ngân sách Vua và thử tải hai rig
-
-Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chủ dự án đã duyệt 4D, chốt [Vua 20k](../assets/characters/king/runtime.json) và mở 4E ngày 22/12/2026. Giữ nguyên Master Rig 4B để làm chuyển động. 12k và 16k chỉ dùng đối chiếu.
-
-## 4E · Kiến trúc dùng chung của Vua và Hậu
-
-Theo [ADR-028](decisions/028-shared-pipeline.md), chỉ đưa vào `pipeline` các thao tác có cả hai nhân vật sử dụng. Giữ riêng hình thể, quy tắc mặc đồ, điểm tì và thông số điều khiển. Bảo toàn các khóa Vua 20k và Hậu 3F. Dựng và nhập lại GLB, kiểm tra đồng bộ Hậu, đối chiếu trong Blender và Chrome. Xem [biên bản 4E](validation/king-pipeline.md). Ngày 22/12/2026, chủ dự án đã duyệt 4E và mở 4F.
-
-## 4F · Tổng kiểm tra và đóng khung hai nhân vật
-
-Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu từ nguồn đã khóa. Đối chiếu GLB, các điểm tì, ổn định qua nhiều tư thế và ngân sách hai rig. Tách thời gian máy khỏi thời gian làm thủ công. Ghi số thành phần dùng chung, phần riêng, các lần sửa có bằng chứng và giới hạn trong [biên bản 4F](validation/king-closure.md). Chủ dự án đã duyệt 4F tại `5832738` ngày 22/12/2026. Đóng giai đoạn 4 ở tag `stage-4-stable`.
-
-## 5A–5E · Kiểm chứng quy trình chuyển động
-
-Theo [ADR-030](decisions/030-motion-comparison.md), đối chiếu Rig 05 với Hậu Master và 20k theo pha và nhịp gốc, thử hai kiểu chống má khi ngồi trên cả hai bên và nối đứng, đi, xoay trên Hậu rồi Vua. Dùng bản thử riêng để đo tiếp xúc, dung lượng, công sức và độ ổn định. [Biên bản](validation/motion-comparison.md) ghi kết quả, giới hạn và mã băm. Chủ dự án đã duyệt toàn bộ 5A–5E ngày 22/12/2026. Đóng giai đoạn 5 ở tag `stage-5-stable`. Chưa mở giai đoạn 6.
-
-## Bước 0 · Đã đóng sau 5E
-
-Ngày 22/12/2026, chủ dự án duyệt bản thử Vua 20k 1K với áo choàng mượt, giữ các ngoại lệ tiếp xúc hiện có cho Hậu trong phạm vi thử nghiệm. Khóa 4D và 3F vẫn có hiệu lực. Chưa mở giai đoạn 6.
-
-Chủ dự án chốt riêng việc chuẩn hóa cấu hình và mã Front, so ngữ nghĩa trong bản dựng QA và giữ SHA nghiêm ngặt khi phát hành. Được thử tải clip rời của Vua và Hậu, trộn chuyển động và gắn hoặc nhả vật theo lệnh xác nhận. Được đo A/B hậu xử lý và quân nghỉ, khoanh vùng tiếp xúc và thử riêng normal map Vua. Giữ nguyên bản đã duyệt. Chờ duyệt trước khi sửa hình thể hoặc chuyển động. Chưa triển khai luật cờ. Xem [ADR-031](decisions/031-technical-qa.md) và [biên bản](validation/step0.md).
-
-## Lộ trình tham khảo sau mốc hiện tại
-
-1. Giữ quy ước `Root/Pelvis/Spine/Chest/Neck/Head`, hậu tố `_L`, `_R`, từng đốt `Thumb_01_L`… Khi xuất bản chuyển động, tách xương điều khiển và xương xuất, kiểm tra bản bake.
-2. Trên đúng Master Rig, kiểm tra đứng, ngồi, chuyển hai chiều, cúi, xoay thân, nâng tay, gập khuỷu, xoay cổ tay, thả tay, mở và nắm, cầm vật nhỏ và lớn, nắm mép ngai, bước và quay tại chỗ. Kiểm tra riêng đầu, vai, hông, gối, gót, chân trụ, nâng và đặt ngai. Thử có và không có áo ở tốc độ thường và chậm, năm góc. Lưu lỗi thành ca hồi quy.
-3. Thử tái sử dụng trên Vua ngay khi Hậu vận hành ổn. Đo dáng đứng, bước, tay áo, bàn tay, dung lượng, thời gian và số lần sửa so với Rig 05. Không lấy dữ liệu bản tĩnh thay cho so sánh chuyển động.
-4. So sánh cùng bài đi bộ và đứng lên bằng thư viện, mocap video, hỗ trợ vật lý và keyframe. Chấm tự nhiên, phù hợp, thời gian làm, thời gian sửa, khả năng tái sử dụng và dung lượng. Chưa chốt dịch vụ hay Rigify.
-5. Chỉ khi có clip mới mở `assets/animations/{humanoid,quadruped,rigid}`, `pipeline/animation` và `animation.blend`. Tổ chức thư viện theo Locomotion, Posture, Hands, Interaction, Combat. Ghép đòn đặc trưng sau kiểm tra, bake trước khi xuất, kiểm tra cả Blender và Three.js. Không tạo chuỗi Rig 02 → 05, không lấy kết quả QA làm nguồn.
+[Danh mục yêu cầu](REQUIREMENTS.md) giữ mã, mức bắt buộc và ca thử theo mốc. [GAME](GAME.md) quy định hành vi đích của game. [QA](QA.md) quy định cách chứng minh. [README](../README.md) chỉ dẫn các lệnh đã có. Thiếu bằng chứng thì ghi chưa xác minh. Quyết định mới ghi ADR, kết quả ghi trong `docs/validation`, dữ liệu thử ở ngoài Git.

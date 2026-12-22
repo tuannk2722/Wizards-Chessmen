@@ -1,8 +1,12 @@
 ---
 name: chess-task
-description: Chuẩn bị, thực hiện và bàn giao công việc nhân vật trong Wizard's Chessmen.
+description: Dùng cho công việc Wizard’s Chessmen từ tài liệu, tài sản, chuyển động đến game, kiểm tra và bàn giao.
 ---
 
-Đọc AGENTS.md và docs/SPEC.md ở gốc. Ghi yêu cầu, phạm vi, quyết định, người thực hiện, người kiểm tra và điều kiện nghiệm thu. Kiểm tra nhánh và trạng thái Git.
+# Thực hiện một yêu cầu
 
-Chọn phép thử theo README.md. Với thay đổi asset, so mã băm, đo lại hình học, dựng từ nguồn sạch, kiểm tra bản nhập lại và xem ảnh nhiều góc trong Blender và Chrome. Với web, thử thao tác, lỗi tải và khôi phục. Ghi phiên bản, lệnh, số đo, đường dẫn, lỗi, phần chưa kiểm tra và chi phí. Rà soát diff và dùng .github/pull_request_template.md để bàn giao. Tách tự rà soát, phản hồi độc lập và phê duyệt của chủ dự án. Không tự đẩy lên GitHub.
+1. Đọc [quy tắc gốc](../../../AGENTS.md), [phạm vi hiện tại](../../../docs/SPEC.md) và các mục bắt buộc được dẫn ở đó. Kiểm nhánh, Git, phiên bản và đầu vào trên đĩa.
+2. Ghi việc được giao, mã yêu cầu, mốc, quyết định liên quan, dữ liệu phải giữ, người làm, người kiểm và tiêu chí kết thúc. Tra [sổ ADR](../../../docs/decisions/README.md) và [skill chuyên môn](../../README.md). Không suy ra lệnh thực hiện từ lộ trình.
+3. Đọc mã và biên bản thật. Chọn [nhóm kiểm tra](../../../docs/QA.md) và [lệnh](../../../README.md) trước khi sửa. Với animation, áp dụng [quy trình trực quan](../../../docs/ANIMATION.md). Với 6A, ghi cả công sức chủ dự án theo [phiếu đo](../../../docs/STAGE-6.md).
+4. Thực hiện và tự kiểm đến khi hoàn thành phạm vi. Khi thiếu điều kiện, làm tiếp phần độc lập, nêu đúng chỗ bị chặn. Không thay nguồn, khóa hay tiêu chí để báo đạt.
+5. Kiểm diff, mở bằng chứng, ghi lệnh và kết quả thật theo [mẫu bàn giao](../../../.github/pull_request_template.md). Tách tự rà soát, phản hồi độc lập và phê duyệt của chủ dự án. Không tự đẩy lên GitHub.

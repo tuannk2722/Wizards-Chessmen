@@ -1,6 +1,40 @@
 # Wizard’s Chessmen
 
-Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
+Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nước đi hợp lệ. Tượng chạm cổ tự di chuyển, sử dụng đạo cụ và làm vỡ quân bị ăn. Kho này đang xây dựng nhân vật và thử chuyển động trong Blender và Three.js. Các trang thử chưa phải game hoàn chỉnh.
+
+**Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
+
+## Tìm đúng tài liệu
+
+| Câu hỏi | Tài liệu |
+|---|---|
+| Làm gì, cho ai, đến mốc nào? | [SPEC](docs/SPEC.md) · [Yêu cầu theo mã](docs/REQUIREMENTS.md) |
+| Quyết định nào đã chốt? | [Sổ quyết định](docs/decisions/README.md) · [Phương pháp mới](docs/decisions/032-animation-workflow.md) |
+| Dùng nguồn nào, rig và khóa nào? | [Hợp đồng tài sản và hồ sơ từng mốc](docs/ASSETS.md) |
+| Làm sao tạo dáng, chuyển động và xử lý tiếp xúc? | [Sản xuất animation](docs/ANIMATION.md) · [Kế hoạch 6](docs/STAGE-6.md) |
+| Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
+| Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
+
+## Xem nhanh trên máy có dữ liệu
+
+Mở `artifacts/stage5/compare/index.html` trong Chrome, chọn **Chống má · 5C** rồi **Khung 90 · Đỡ má**. So hai bên và hai kiểu tì. Để xem chuyển động ghép, xem [điều kiện và cách chạy Bước 0](#step0). Nếu thiếu tệp, kiểm tra nguồn trước. Git không mang theo toàn bộ BLEND, GLB, ảnh hay kết quả thử.
+
+## Tra lệnh PowerShell
+
+Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bên dưới xếp theo mốc gần nhất trước, không chạy cả tài liệu từ trên xuống. Đọc điều kiện từng nhóm. Dừng khi lệnh lỗi. Nhiều lệnh thay bản dựng cục bộ. Kiểm tra đường dẫn, dấu khóa, bản đang dùng và sao lưu phần chỉnh tay trước khi chạy. Không ghi đè nguồn hay bằng chứng cần giữ.
+
+| Mục đích | Thứ tự tra cứu |
+|---|---|
+| Máy mới | [Môi trường, nhập và kiểm toán](#setup) → [Mở bản có sẵn](#view) · [Khôi phục skill](.agents/README.md) |
+| Dựng độc lập | [4F hai quân](#4f) hoặc [3F Hậu](#3f), dùng thư mục mới |
+| Hậu từ nguồn | [Master](#master) → [3A](#3a) → [3B](#3b) → [Đồng bộ](#sync) → [3B.5](#runtime) → [3C](#3c) → [3D](#3d) → [3E](#3e) → [3F](#3f) |
+| Vua | [4A](#4a) → [4B](#4b) → [4C](#4c) → [4D](#4d) → [4E](#4e) → [4F](#4f) |
+| Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) |
+| Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
+
+Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="step0"></a>
 
 ## Bước 0 · Đã đóng sau 5E
 
@@ -34,9 +68,11 @@ node web-preview/tests/normal.mjs
 
 Mặc định các lệnh dựng sạch 4F kiểm tra SHA nghiêm ngặt. Để chẩn đoán sai khác, có thể dùng `python blender/tools/rebuild_king.py artifacts/qa-king-02 --qa-threads 2` hoặc `python blender/tools/rebuild_queen.py artifacts/qa-queen-02 --qa-threads 2`. Chọn thư mục mới và giữ bản chuẩn có SHA đúng dưới `validation/latest`. Hai bước giảm lưới Vua và ngai vẫn giữ số luồng riêng. Kết quả chế độ QA không dùng phát hành.
 
+<a id="stage5"></a>
+
 ## 5A–5E · So chuyển động, chống má và nối động tác
 
-Chủ dự án đã duyệt 5A–5E ngày 22/12/2026. Mốc Git `stage-5-stable` chốt mã và [dấu kiểm tra bản bàn giao](docs/validation/motion-comparison.md). Chưa mở giai đoạn 6. Xem [ADR-030](docs/decisions/030-motion-comparison.md). Mở `artifacts/stage5/compare/index.html` bằng Chrome. Chọn **Cùng pha** hoặc **Nhịp gốc** để so Rig 05, Master và 20k. Trong **Chống má · 5C**, chọn **Khung 90 · Đỡ má**, rồi đổi giữa **1 · Lòng bàn tay** và **2 · Lewis**, **Trái** và **Phải**. Trái và phải tính theo Hậu. Khung hiện tại được giữ khi đổi. Chọn **Bàn tay đỡ má** hoặc **Tay còn lại** để xem cận. Xem [biên bản 5C](docs/validation/queen-cheek.md). Chọn **5D · Hậu và Vua** ở cuối trang để xem bài đứng, đi và xoay. Giữ các tệp JS cùng thư mục khi xem ngoại tuyến. Xem [biên bản](docs/validation/motion-comparison.md).
+Chủ dự án đã duyệt 5A–5E ngày 22/12/2026. Mốc Git `stage-5-stable` chốt mã và [dấu kiểm tra bản bàn giao](docs/validation/motion-comparison.md). Xem [ADR-030](docs/decisions/030-motion-comparison.md). Mở `artifacts/stage5/compare/index.html` bằng Chrome. Chọn **Cùng pha** hoặc **Nhịp gốc** để so Rig 05, Master và 20k. Trong **Chống má · 5C**, chọn **Khung 90 · Đỡ má**, rồi đổi giữa **1 · Lòng bàn tay** và **2 · Lewis**, **Trái** và **Phải**. Trái và phải tính theo Hậu. Khung hiện tại được giữ khi đổi. Chọn **Bàn tay đỡ má** hoặc **Tay còn lại** để xem cận. Xem [biên bản 5C](docs/validation/queen-cheek.md). Chọn **5D · Hậu và Vua** ở cuối trang để xem bài đứng, đi và xoay. Giữ các tệp JS cùng thư mục khi xem ngoại tuyến. Xem [biên bản](docs/validation/motion-comparison.md).
 
 Chạy từ gốc khi đã có nguồn, các cảnh đối chiếu 3F, 4D và thư viện web của 4F. Các lệnh thay bản thử trong `artifacts/stage5`. Nếu cần lưu bằng chứng cũ, giữ riêng thư mục của lượt trước. Để chỉ so 5A–5B, chạy bước `compare_queen`, sau đó chạy `node web-preview/scripts/compare.mjs` không kèm `--cheek` và lệnh kiểm tra `compare.mjs`.
 
@@ -65,6 +101,8 @@ if ($LASTEXITCODE) { throw 'compare QA' }
 
 Chạy kiểm tra nhanh ở 3F sau khi có đủ cảnh. Tách các lượt phát đo thời gian khỏi quá trình dựng và kết xuất. Đối chiếu trực quan theo AGENTS.md. Bản dựng và trang xem nằm ngoài Git. Giữ bản đã duyệt trước khi dựng lại.
 
+<a id="4f"></a>
+
 ## 4F · Đã duyệt và đóng giai đoạn 4
 
 Chủ dự án duyệt 4F ngày 22/12/2026. Mốc Git `stage-4-stable` giữ kiến trúc chung, hai Master Rig và quy trình kiểm tra Vua, Hậu 20k. Mốc này chưa phát hành game-ready.
@@ -88,6 +126,8 @@ blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P ble
 
 Đo lại 44 cấu hình theo phần 4D ở kho chính sau khi kết thúc các lượt dựng. Hai bản sao độc lập không cần tài sản của quân còn lại.
 
+<a id="4e"></a>
+
 ## 4E · Mã dùng chung cho Vua và Hậu
 
 Chủ dự án đã duyệt [Vua 20k](assets/characters/king/runtime.json) cho bản thử. Chín lớp nhân vật có 20.000 tam giác. Kiếm, bao và ngai tính riêng. Giữ Master Rig 4B để tạo dáng và làm chuyển động. Xem [phân chia mã](docs/decisions/028-shared-pipeline.md) và [biên bản hồi quy](docs/validation/king-pipeline.md).
@@ -104,6 +144,8 @@ node web-preview/tests/king-motion.mjs "check-$([DateTime]::Now.Ticks)" 20
 ~~~
 
 Hai lệnh dựng 20k kiểm tra khóa trước khi thay bản thử. Nếu khác, kiểm tra nguồn, phiên bản Blender, tên cảnh, số luồng và nội dung GLB. Không sửa khóa để vượt kiểm tra. Khi có đủ ba mức của 4D, chạy `node web-preview/scripts/king-runtime.mjs` để kiểm tra thêm đầu vào của trang thử tải.
+
+<a id="4d"></a>
 
 ## 4D · So sánh Vua và thử tải hai rig
 
@@ -133,6 +175,8 @@ node web-preview/tests/king-results.mjs
 
 Lệnh tạo trang kết quả lấy tên lượt đo, tiền tố ảnh Chrome 4D và tên lượt ảnh Chrome 4C. Giữ các thư mục tương ứng dưới `artifacts/` khi xem trang so sánh. Thêm `--smoke` sau tên lượt đo riêng để thử nhanh giao diện 16k. Lượt nhanh không có số đo để lập bảng.
 
+<a id="4c"></a>
+
 ## 4C · Chuyển động Vua
 
 [Quyết định](docs/decisions/025-king-motion.md) · [Khung từng bài, bằng chứng và giới hạn](docs/validation/king-motion.md). Dùng đúng `assets/characters/king/rig.blend` đã duyệt 4B, kiếm và bao 4A cùng [ngai dựng lại](docs/decisions/026-king-seat.md) trong `assets/props/king_throne/model.blend`. Dừng nếu tệp không khớp mã băm. Dựng lại BLEND có thể đổi mã tệp. Giữ riêng các bản đã duyệt và thay đổi thủ công trước khi chạy. Chạy từ gốc kho, dừng khi có lỗi. Chọn tên thư mục mới cho hai lượt chụp ảnh.
@@ -147,6 +191,8 @@ node web-preview/tests/king-motion.mjs web-01
 
 Mở `validation/latest/king-4c/index.html` trong Chrome. Chọn bài rồi bấm **Phát**. Có thể kéo thanh khung, bật **Ngược**, chọn 0,25× hoặc 0,5×, đổi góc và ẩn lớp. Thêm `#Posture`, `#Walk` hoặc `#Handle` vào địa chỉ để mở thẳng một bài. Mở `motion.blend` cùng thư mục trong Blender. Khoảng xem trước mặc định là 0–90. Trong Timeline, dùng P để khoanh đúng khoảng bài khác theo biên bản. Bật Overlays và vào Pose Mode để chỉnh điều khiển. Ảnh nằm dưới `artifacts/king-4c/`. Các bản dựng kiểm tra sẽ được thay khi chạy lại.
 
+<a id="4b"></a>
+
 ## 4B · Master Rig Vua
 
 [Quyết định](docs/decisions/024-king-master.md) · [Kiểm tra và giới hạn](docs/validation/king-master.md). Dùng bản 4A lượt 6. Nếu chưa có model và GLB 4A, chạy phần 4A bên dưới trước. Lưu riêng các thay đổi thủ công trước khi dựng lại. Dùng tên lượt mới để lưu ảnh kiểm tra.
@@ -160,6 +206,8 @@ node web-preview/tests/king-rig.mjs check-01
 Mở `assets/characters/king/rig.blend` ở Pose Mode. FK mặc định. Bật nhóm Fingers hoặc Cloth trong Bone Collections để xem các vòng nhỏ. Chỉnh Grip, Spread, Oppose và từng ngón trên `CTRL_Hand_L/R`. Đặt đích và cực trước khi chuyển thuộc tính IK của `CTRL_IK_Hand_L/R` hoặc `CTRL_IK_Foot_L/R` từ 0 sang 1. Dùng Heel và Ball khi IK chân đang bật. Bật Extras để nhìn các điểm `Socket_*`.
 
 Mở trực tiếp `validation/latest/king-4b/index.html` trong Chrome. Đổi **Kiểm tra khớp**, bật **Hiện xương**, tắt trang phục hoặc chọn góc nhìn. Các mẫu tĩnh dùng chung skin. Xem `rig.json`, `validator.json` cùng thư mục và ảnh trong `artifacts/king-4b-web/check-01`.
+
+<a id="4a"></a>
 
 ## 4A · Vua đứng theo M3B
 
@@ -176,6 +224,8 @@ node web-preview/tests/king.mjs check-01
 ~~~
 
 Lệnh dựng đọc hai BLEND M3B và các cấu hình trong Git, độc lập với kiểm toán. Sau khi xuất và nhập lại, kiểm tra `export.json` và `validator.json` trong thư mục chứa trang xem. Ảnh Chrome ở `artifacts/king-4a-web/check-01`. Đối chiếu cùng góc với ảnh nguồn và chạy kiểm tra nhanh Hậu bên dưới khi sửa phần dùng chung.
+
+<a id="3f"></a>
 
 ## 3F · Đã duyệt và đóng khung Hậu
 
@@ -205,6 +255,8 @@ git diff --cached --check
 
 `--check-sync` đối chiếu các tư thế đến 3B. `--check-studies` đối chiếu sáu cảnh 3C–3E với Front, rig và lưới 20k. `queen:check` chạy build, kiểm thử Node và Chrome, gồm cả kiểm tra khóa 3B.5. Đối chiếu trực tiếp ảnh trước và sau theo AGENTS.md. Các lệnh này không duyệt mỹ thuật hoặc phát hành.
 
+<a id="3e"></a>
+
 ## 3E · Nâng, xoay và đặt ngai
 
 Chạy `npm.cmd --prefix web-preview run lift` từ gốc dự án. Mở [xoay trái](http://127.0.0.1:8773/?clip=LiftLeft) hoặc [xoay phải](http://127.0.0.1:8773/?clip=LiftRight) và nhấn **Phát**. Chọn mốc để dừng ở một tư thế. Xem [hai tay khi xoay](http://127.0.0.1:8773/?clip=LiftLeft&time=120&zoom=hands&angle=45&grid=0) và [đế vừa chạm sàn](http://127.0.0.1:8773/?clip=LiftRight&time=178&angle=0). Có thể ẩn riêng ngai và trang phục. Hai bài độc lập dài 8 giây ở 30 fps.
@@ -220,6 +272,8 @@ npm.cmd --prefix web-preview run lift:smoke
 ~~~
 
 Kiểm tra lại `--check-sync`, `runtime:check`, `motion:smoke`, `posture:smoke`, `grip:smoke` và `gait:smoke` theo các mục dưới.
+
+<a id="3d"></a>
 
 ## 3D · Đi và xoay
 
@@ -237,6 +291,8 @@ npm.cmd --prefix web-preview run gait:smoke
 
 Kiểm tra lại `--check-sync`, `runtime:check`, `motion:smoke`, `posture:smoke` và `grip:smoke`. Đối chiếu hai mức lưới theo [ADR-020](docs/decisions/020-queen-gait.md).
 
+<a id="3c"></a>
+
 ## 3C · Cầm nắm
 
 Chạy `npm.cmd --prefix web-preview run grip` rồi mở [ngai cố định](http://127.0.0.1:8771/). Chọn bài, góc nhìn, tay cần theo và 20k hoặc Master. Nút Phát chạy bài đang chọn. Kéo thanh thời gian để dừng ở khung cục bộ. Bỏ chọn Trang phục để xem cơ thể. Các bài chỉ dùng để duyệt chuyển động.
@@ -253,11 +309,15 @@ npm.cmd --prefix web-preview run grip:smoke
 
 Chạy lại `--check-sync`, `motion:smoke`, `posture:smoke` và `runtime:check` theo các mục dưới. Đối chiếu trực tiếp các cảnh, ảnh và bản xuất theo [ADR-019](docs/decisions/019-queen-grip.md).
 
-## Mốc tiếp quản
+<a id="baseline"></a>
+
+## Đối chứng Hậu 3B.5
 
 - Dựng hình và làm chuyển động trên Front và Master Rig hiện hành. Dùng [bản 20k đã chốt](assets/characters/queen/runtime.json) để kiểm tra hiển thị. 10k và 40k chỉ dùng để so sánh.
 - Nếu đã có các bản xuất cục bộ, chạy `npm.cmd --prefix web-preview run runtime:check` để đối chiếu 20k với mốc đã duyệt. Dùng `npm.cmd --prefix web-preview run runtime` để xem tại http://127.0.0.1:8770/ với mặc định 20k và mức Vừa.
-- Khi bắt đầu mốc mới, đọc [quyết định 3B.5](docs/decisions/018-queen-runtime.md) và [cảnh báo còn mở](docs/validation/queen-runtime.md). Giữ các bài cũ làm đối chứng. Không lấy tệp QA làm nguồn.
+- Khi dùng đối chứng này, đọc [quyết định 3B.5](docs/decisions/018-queen-runtime.md) và [cảnh báo còn mở](docs/validation/queen-runtime.md). Giữ các bài cũ làm đối chứng. Không lấy tệp QA làm nguồn.
+
+<a id="view"></a>
 
 ## Mở bản có sẵn
 
@@ -267,9 +327,11 @@ Chạy lại `--check-sync`, `motion:smoke`, `posture:smoke` và `runtime:check`
 - Mở `assets/characters/queen/seated.blend` để chỉnh dáng ngồi cùng ngai. Tay phải của Hậu tựa trên đùi và tay trái buông qua tay vịn. Mở `validation/latest/queen-rig/seated.html` trong Chrome để xoay bản tĩnh và bật tắt tay áo.
 - Mở `assets/characters/queen/rig.blend` để điều khiển Hậu trong Pose Mode. Xem [cách sử dụng và giới hạn](docs/validation/queen-master.md).
 - Mở `assets/characters/queen/model.blend` để xem tám lưới ở dáng đứng Front. Các mốc giải phẫu cũ chỉ dùng trong nghiên cứu T/A. Mở `assets/props/throne/model.blend` để xem ngai và hai điểm cầm.
-- Từ thư mục gốc chạy `npm.cmd --prefix web-preview run preview` rồi mở địa chỉ cục bộ Vite in ra. Dùng `run dev` khi sửa mã. Máy này đã có bản build.
+- Từ thư mục gốc chạy `npm.cmd --prefix web-preview run preview` rồi mở địa chỉ cục bộ Vite in ra. Dùng `run dev` khi sửa mã. Kiểm tra bản build trên máy trước khi dùng preview.
 - Chọn Ngồi, Đứng hoặc Gập tay. Kéo chuột trái để xoay, cuộn để thu phóng, kéo chuột phải để dịch. Tắt từng lớp và Làm mịn và nét chạm để so bề mặt. Đế, ánh sáng và màu ngà ấm chỉ dùng cho phòng xem.
 - Mở trực tiếp `validation/latest/queen-bind/index.html` trong Chrome để so hai tư thế gắn xương của mẫu lịch sử 04 và từng bài biến dạng. Chọn **Đứng hạ tay** hoặc **Ngồi thử**, bấm **Cận vai** để xem đường ráp. Hai tệp Blender thử nằm cùng thư mục.
+
+<a id="setup"></a>
 
 ## Dựng lại trên Windows
 
@@ -298,7 +360,9 @@ npm.cmd --prefix web-preview run preview
 
 Dùng `-t 1` khi xuất để ổn định dữ liệu tiếp tuyến. Lệnh build dựng model, Master Rig, bản ngồi và ba GLB tĩnh. Nếu thiếu ngai, lệnh dựng từ nguồn đã chốt. Giữ bản trước của từng cảnh với đuôi `.blend1`. Lưu chỉnh sửa thủ công sang tệp khác trước khi dựng lại. Khi đổi nguồn chủ động, cập nhật bảng kê sau duyệt và quản lý texture mới riêng. Không chỉnh tệp trong `web-preview/public` hoặc `dist`.
 
-Có thể dọn `validation` rồi chạy lại mà không cần kho cũ. Kiểm tra `validation/latest/audit.json`, `queen.json`, `validator.json`, ảnh Cycles và `browser/`. Nếu thiếu model, chạy lại lệnh Blender. Nếu SHA-256 sai, khôi phục đúng tệp từ bản lưu. [Cài lại các skill](.agents/README.md).
+Có thể dựng lại phần nền từ đầu vào đã nhập mà không cần kho cũ. Giữ đối chứng và bằng chứng đang dùng. Kiểm tra `validation/latest/audit.json`, `queen.json`, `validator.json`, ảnh Cycles và `browser/`. Nếu thiếu model, chạy lại lệnh Blender. Nếu SHA-256 sai, khôi phục đúng tệp từ bản lưu. [Cài lại các skill](.agents/README.md).
+
+<a id="bind"></a>
 
 ## Thử tư thế gắn xương Hậu
 
@@ -312,6 +376,8 @@ npm.cmd --prefix web-preview run study
 npm.cmd --prefix web-preview run study:smoke
 ~~~
 
+<a id="master"></a>
+
 ## Dựng lại Master Rig Hậu
 
 Lệnh đầu là tùy chọn khi chỉ cần dựng lại từ model đã có. Nếu vừa chạy build, bắt đầu từ lệnh render. Nếu dựng riêng rig, chạy lại build của web để cập nhật danh mục tĩnh. Lệnh đầu kiểm tra lại cả `rig.blend` và `seated.blend` trước khi thay, giữ bản trước cùng tên với đuôi `.blend1`. Các lệnh tiếp theo ghi ảnh, GLB tĩnh và trang xem ngoại tuyến vào `validation/latest/queen-rig`.
@@ -323,6 +389,8 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/
 blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/preview_support.py
 npm.cmd --prefix web-preview run support:smoke
 ~~~
+
+<a id="3a"></a>
 
 ## Kiểm tra vận động 3A
 
@@ -342,6 +410,8 @@ blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P ble
 npm.cmd --prefix web-preview run motion:smoke
 ~~~
 
+<a id="3b"></a>
+
 ## Đứng lên và ngồi xuống · 3B
 
 Dùng nguồn `assets/masters/retopo04/rest.blend` và ngai `assets/props/throne/model.blend` theo ADR-016. Lệnh 3B tự dựng hình thể và rig theo 3A, kiểm tra hình thể đã chốt trước khi tạo tư thế. Dùng thư viện web đã cài. Chạy từ gốc, dừng khi có lỗi. Các lệnh dưới đây ghi lại bài thử trong `validation/latest/queen-posture`. Giữ bản chỉnh tay ở nơi khác.
@@ -353,6 +423,8 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/
 npm.cmd --prefix web-preview run posture:smoke
 ~~~
 
+
+<a id="sync"></a>
 
 ## Kiểm tra đồng bộ trước khi đóng mốc
 
@@ -372,6 +444,8 @@ git diff --check
 ~~~
 
 Giữ nguồn 04 để dựng lại và đối chiếu. Không thay model bằng bản T/A, bản tĩnh xuất lại hoặc dữ liệu từ validation. Khi sửa hình thể, xương biến dạng hay trọng số, thực hiện quy trình duyệt lại theo ADR-013 và ADR-015.
+
+<a id="runtime"></a>
 
 ## Dựng lại và kiểm tra mốc 3B.5
 
