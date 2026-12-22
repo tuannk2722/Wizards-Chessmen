@@ -45,3 +45,9 @@ Windows, Blender 5.3.0 build 02f0899d78e3, Python ngoài Blender 3.14.2, Node 24
 **Giới hạn quan sát.** Đã mở cảnh trong phiên Blender riêng và GLB trong Chrome, so chính diện, hai bên, chéo, sau và góc chơi. Thử phát thuận/ngược 1× và 0,25× quanh 92 của A và 105 của B, xem ảnh lấy mẫu và nhật ký phát (`ui/`, `ui-*.log`, thư mục web). Không quan sát liên tục trọn hai clip ở mọi góc. Không xác nhận mỹ thuật từ ảnh tĩnh. Các thao tác bảng được thử qua operator và API, chưa kiểm từng nút bằng chuột. Không đổi thân hoặc quần áo nên không làm lại kiểm từng lớp như khi dựng hình.
 
 **Công sức.** Khoảng 00:51–01:08 giờ máy gồm đọc, thử, sửa và kiểm. Lượt r3 chuẩn bị Master và 20k khoảng 16 giây. Bốn cảnh mất tổng khoảng 95 giây cho dựng, đo và xuất kèm nhập lại, riêng phần kiểm giao và xem ảnh tính ngoài. Các tiến trình có chồng nhau. Chủ dự án không cần thao tác rig khi triển khai. Chưa đo thời gian duyệt, chưa kết luận tiết kiệm.
+
+## Dọn sau nghiệm thu
+
+Ngày 23/12/2026, sau commit `2fc0255`, đã chuyển 233 tệp tạm, tổng 366.236.784 byte, vào Thùng rác Windows. Danh sách đường dẫn, kích thước và SHA-256 nằm tại `artifacts/6b/cleanup.json`. Phạm vi gồm probe, r1, r2, phiên UI thử, các bản nền và phục hồi tạm của r3 cùng ảnh, mã và log trung gian. Giữ bốn bộ bàn giao r3, bản thử chỉnh tư thế, trang ngoại tuyến, ảnh kiểm tra, mẫu lỗi và nhật ký đối chiếu. Dung lượng trên là tổng kích thước tệp đã chuyển. Chưa làm trống Thùng rác.
+
+Trước và sau khi dọn, Blender 5.3.0 mở được cả bốn `motion.blend` và bốn `edit/pose.blend`. Ảnh đã đóng gói, đường dẫn nguồn ngai còn tồn tại trong `assets`. Bốn cặp BLEND/GLB khớp mã băm nghiệm thu, các gói JS chứa đúng dữ liệu GLB. Sau dọn, Chrome tải lại trang ngoại tuyến, đổi được bài và mức lưới, xem A01 ở 138 và B02 ở 90 trên cả hai mức, không ghi nhận lỗi tải hoặc lỗi trang.
