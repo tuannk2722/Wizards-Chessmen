@@ -1,4 +1,5 @@
 """Pinned inputs. The production path never consults old working directories."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -8,7 +9,10 @@ ASSETS = ROOT / "assets"
 MASTERS = ASSETS / "masters"
 REPORTS = ROOT / "validation" / "latest"
 INDEX = ASSETS / "sources"
-M3B = dict(line.split("  ", 1)[::-1] for line in (INDEX / "m3b.sha256").read_text().splitlines())
+M3B = dict(
+    line.split("  ", 1)[::-1]
+    for line in (INDEX / "m3b.sha256").read_text().splitlines()
+)
 QUEEN = json.loads((INDEX / "queen.json").read_text())
 
 

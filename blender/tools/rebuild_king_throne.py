@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from build_king import ASSETS, OUT, export, master, publish_model
+from pipeline.validation.runtime import verify_trial
 from props.king import _build
 from rebuild_king import REFERENCE
 
@@ -16,8 +17,8 @@ def rebuild():
     entries = json.loads(report.read_text(encoding="utf8"))
     _build(folder, master("m3b/centered/king.blend"))
     entries["king_throne"] = export("king_throne", folder / "model.pending.blend")
-    if entries["king_throne"]["sha256"] != REFERENCE["king-4a/king_throne.glb"]:
-        raise ValueError("Unexpected throne export. Use Blender 5.3.0 with -t 4")
+    name = "king-4a/king_throne.glb"
+    verify_trial(OUT / "king_throne.glb", REFERENCE[name], name)
     publish_model(folder)
     report.write_text(json.dumps(entries, indent=2), encoding="utf8")
 

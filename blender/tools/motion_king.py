@@ -9,7 +9,8 @@ from mathutils import Matrix, Vector
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.king import drape, motion
-from pipeline.export.motion import bake_selected, detach_skin
+from pipeline.export.motion import bake_selected
+from pipeline.rigging.skin import check_binding
 from pipeline.sources import ASSETS, REPORTS, digest
 from rig_king import KING, open_scene
 
@@ -158,7 +159,7 @@ def measurements(scene, parts, frame):
     return row
 
 
-def bake(scene, parts, path):
+def bake(scene, parts, path, *, tangents=False):
     scene.use_preview_range = False
     scene.frame_set(0)
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -171,9 +172,9 @@ def bake(scene, parts, path):
     for name in ("KingRoot", "ARM_King", "Socket_Palm_R", *parts, *PROPS):
         obj = scene.objects[name]
         if name in parts:
-            detach_skin(obj, scene.objects["ARM_King"])
+            check_binding(obj, scene.objects["ARM_King"])
         obj.select_set(True)
-    bake_selected(path, tangents=False, optimize=True)
+    bake_selected(path, tangents=tangents, optimize=True)
 
 
 def check_import(path, parts, rows):
@@ -205,7 +206,7 @@ def check_import(path, parts, rows):
     return maximum
 
 
-def build(out=OUT, simplify=None, props=None, *, inputs=LOCKS):
+def build(out=OUT, simplify=None, props=None, *, inputs=LOCKS, tangents=False):
     out.mkdir(parents=True, exist_ok=True)
     scene, rig = prepare(simplify, inputs=inputs)
     if props:
@@ -250,7 +251,7 @@ def build(out=OUT, simplify=None, props=None, *, inputs=LOCKS):
     }
     draft = out / "motion.pending.json"
     draft.write_text(json.dumps(report), encoding="utf8")
-    bake(scene, parts, path)
+    bake(scene, parts, path, tangents=tangents)
     report.update(
         importMm=check_import(path, parts, rows),
         sha256=digest(path),

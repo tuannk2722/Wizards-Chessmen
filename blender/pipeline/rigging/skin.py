@@ -1,4 +1,5 @@
 """Bind a validated weight partition to a Blender armature."""
+
 import numpy as np
 
 
@@ -21,7 +22,10 @@ def check_binding(obj, rig):
 def check_weights(obj):
     for vertex in obj.data.vertices:
         groups = vertex.groups
-        if not 1 <= len(groups) <= 4 or not abs(sum(g.weight for g in groups) - 1) <= 1e-5:
+        if (
+            not 1 <= len(groups) <= 4
+            or not abs(sum(g.weight for g in groups) - 1) <= 1e-5
+        ):
             raise ValueError(f"Invalid weights in {obj.name} at vertex {vertex.index}")
 
 

@@ -14,6 +14,9 @@ class KingRebuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "clean"
             rebuild_king.stage(target)
+            self.assertTrue(
+                (target / "assets/characters/character.schema.json").is_file()
+            )
             self.assertEqual(
                 {
                     p.relative_to(target / "assets/masters").as_posix()

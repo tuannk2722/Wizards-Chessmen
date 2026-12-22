@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { hash, verifyApproval } from './glb.mjs'
+import { readdir, readFile } from 'node:fs/promises'
 import validator from 'gltf-validator'
 
-export const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+export { hash, verifyApproval }
+
+const schema = JSON.parse(await readFile(new URL('../../assets/characters/character.schema.json', import.meta.url)))
 
 export function checkKingMotion(bytes, report, tier, counts, lock) {
   const sha = hash(bytes)
@@ -10,7 +13,7 @@ export function checkKingMotion(bytes, report, tier, counts, lock) {
   const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
   if (Number(tier) === 20) {
     assert.equal(lock?.level, 20, 'Missing King 20k approval')
-    assert.equal(sha, lock.sha256['motion.glb'], 'King 20k differs from approval')
+    verifyApproval(bytes, lock.sha256['motion.glb'], 'king-4d/20/motion.glb')
     assert.deepEqual(counts, { ...lock.triangles, ...lock.props })
     assert.equal(doc.meshes.length, Object.keys(counts).length)
     const actual = Object.fromEntries(doc.meshes.map(mesh => [
@@ -21,6 +24,39 @@ export function checkKingMotion(bytes, report, tier, counts, lock) {
   return doc
 }
 
+export function character(config, name) {
+  const data = JSON.parse(config)
+  assert.equal(data.schemaVersion, schema.properties.schemaVersion.const)
+  assert.match(name, new RegExp(schema.properties.id.pattern))
+  assert.equal(data.id, name)
+  assert.deepEqual(Object.keys(data).sort(), [...schema.required].sort())
+  for (const key of ['family', 'label', 'root', 'source']) assert.ok(typeof data[key] === 'string' && data[key].trim())
+  assert.match(data.source, new RegExp(schema.properties.source.pattern))
+  assert.equal(Object.getPrototypeOf(data.extensions), Object.prototype)
+  for (const key of Object.keys(data.extensions)) assert.ok(!Object.hasOwn(data, key))
+  const layers = Object.entries(data.collections)
+  assert.ok(layers.length && layers.every(([k, v]) => /^COL_\w+$/.test(k) && Array.isArray(v) && v.length && v.every(n => typeof n === 'string' && n.trim())))
+  const names = Object.values(data.collections).flat()
+  assert.equal(new Set(names).size, names.length)
+  if (name === 'queen') {
+    const queen = schema.then.properties
+    const ext = data.extensions
+    assert.equal(data.source, queen.source.const)
+    assert.deepEqual(Object.keys(ext).sort(), [...queen.extensions.required].sort())
+    const rules = queen.extensions.properties
+    assert.equal(ext.anatomy, rules.anatomy.const)
+    assert.ok(typeof ext.version === 'string' && ext.version.trim())
+    assert.ok(rules.defaultPose.enum.includes(ext.defaultPose))
+    assert.deepEqual(Object.keys(ext.poses).sort(), [...rules.poses.required].sort())
+    for (const key of ['referencePoses', 'referenceParts']) {
+      for (const part of rules[key].required) assert.ok(Object.hasOwn(ext[key], part))
+    }
+    assert.deepEqual(Object.keys(ext.parts).sort(), names.sort())
+    assert.ok(Object.values(ext.parts).every(label => typeof label === 'string' && label.trim()))
+  }
+  return { ...data, ...data.extensions }
+}
+
 export function checkManifest(manifest, config, name) {
   assert.match(name, /^[a-z][a-z0-9-]*$/)
   assert.equal(manifest.assetId, name)
@@ -28,8 +64,7 @@ export function checkManifest(manifest, config, name) {
   assert.equal(manifest.status, 'draft')
   assert.deepEqual([manifest.unit, manifest.upAxis, manifest.forwardAxis], ['m', 'Y', '+Z'])
   assert.equal(hash(config), manifest.configSha256, 'Rebuild after editing character.json')
-  const spec = JSON.parse(config)
-  assert.equal(spec.id, name)
+  const spec = character(config, name)
   assert.equal(manifest.defaultPose, spec.defaultPose)
   assert.ok(Object.hasOwn(spec.poses, manifest.defaultPose))
   const props = Object.values(spec.poses).map(p => p.prop).filter(Boolean)
@@ -91,4 +126,12 @@ export async function checkModel(bytes, pose) {
   assert.deepEqual(meshes.sort(), Object.keys(pose.layers).sort())
   assert.equal(count, pose.triangles)
   return { validator: result.validatorVersion, ...result.issues, triangles: count, bytes: bytes.length }
+}
+
+export async function checkSculpt(expected) {
+  const root = new URL('../../blender/characters/queen/', import.meta.url)
+  const names = (await readdir(root)).filter(n => n === 'standing.py' || /^front_.*\.py$/.test(n))
+  const actual = {}
+  for (const name of names) actual[name] = hash(await readFile(new URL(name, root)))
+  assert.deepEqual(actual, expected, 'Rebuild after changes to Front')
 }

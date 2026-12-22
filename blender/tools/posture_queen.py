@@ -195,7 +195,7 @@ def run():
         raise ValueError(failures[:3])
     report = {
         "source": digest(master("retopo04/rest.blend")),
-        "sculpt": digest(Path(standing.__file__)),
+        "sculpt": standing.source_hashes(),
         "geometry": APPROVED,
         "throne": digest(THRONE),
         "blend": digest(path),

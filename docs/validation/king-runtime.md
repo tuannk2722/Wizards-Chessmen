@@ -1,5 +1,7 @@
 # Vua 4D · Hình học và chi phí hai rig
 
+> Sau 5E · [Thử normal map 20k và đo lại chi phí hậu xử lý, quân nghỉ](step0.md). Giữ nguyên kết quả lịch sử bên dưới.
+
 Ngày 22/12/2026 · `feat/king-4d` từ `44a8405`. Chủ dự án duyệt [4C](king-motion.md) và mở bước kế tiếp trong *tài liệu 2.md*. [ADR-027](../decisions/027-king-runtime.md) ghi phạm vi và phương pháp. Codex triển khai, thử và tự rà soát tại máy cục bộ. Chưa có đánh giá độc lập. Không dùng dịch vụ trả phí.
 
 **Ngày 22/12/2026, chủ dự án duyệt 4D tại `0719d57`, chọn Vua 20k và mở 4E.** [Hồ sơ khóa](../../assets/characters/king/runtime.json) giữ chuẩn này. Giữ số đo, ảnh đối chiếu, BLEND và nhật ký. Đã so byte rồi dọn ba GLB cùng ba `triangles.json` trùng bản chính trong `artifacts/king-4d/fresh/`.

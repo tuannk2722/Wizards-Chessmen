@@ -124,6 +124,17 @@ async function main() {
           colors.set(name, mesh.material.color.clone())
         }
       }
+      if ($('normal')) {
+        const layersWithNormals = Object.keys(layers).map(name => object.getObjectByName(name).material).filter(m => m.normalMap)
+        const maps = layersWithNormals.map(material => material.normalMap)
+        $('normal').onchange = () => {
+          layersWithNormals.forEach((material, i) => {
+            material.normalMap = $('normal').checked ? maps[i] : null
+            material.needsUpdate = true
+          })
+          draw()
+        }
+      }
       if ($('motion-data')) playback = player(object, animations, scene, camera, orbit, draw, frame)
       models.set(id, object)
     }

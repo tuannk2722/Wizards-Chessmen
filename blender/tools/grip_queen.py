@@ -37,8 +37,58 @@ def order_ball(mesh, tag):
     # (north to south, 1..12). The two approved exports used different starts.
     rings = (4, 11, 1, 8, 5, 12, 2, 9, 6, 3, 10, 7)
     starts = {
-        "20": (4, 2, 11, 3, 12, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 1, 10, 2, 11, 3, 12, 4, 3),
-        "Master": (5, 10, 2, 11, 3, 12, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 1, 10, 2, 11, 3, 12, 4),
+        "20": (
+            4,
+            2,
+            11,
+            3,
+            12,
+            4,
+            3,
+            5,
+            4,
+            6,
+            5,
+            7,
+            6,
+            8,
+            7,
+            9,
+            1,
+            10,
+            2,
+            11,
+            3,
+            12,
+            4,
+            3,
+        ),
+        "Master": (
+            5,
+            10,
+            2,
+            11,
+            3,
+            12,
+            4,
+            3,
+            5,
+            4,
+            6,
+            5,
+            7,
+            6,
+            8,
+            7,
+            9,
+            1,
+            10,
+            2,
+            11,
+            3,
+            12,
+            4,
+        ),
     }[tag]
     bm = bmesh.new()
     try:
@@ -52,7 +102,9 @@ def order_ball(mesh, tag):
             band = faces[offset : offset + len(rings)]
             by_height = sorted(band, key=lambda f: -f.calc_center_median().z)
             for latitude, face in enumerate(by_height, 1):
-                rank[face] = offset + (rings.index(latitude) - rings.index(first)) % len(rings)
+                rank[face] = offset + (
+                    rings.index(latitude) - rings.index(first)
+                ) % len(rings)
         bm.faces.sort(key=rank.__getitem__)
         bm.to_mesh(mesh)
     finally:
@@ -212,7 +264,11 @@ def export(scene, tag, clips, out):
     meshes = {n: triangle_indices(scene.objects[n].data) for n in standing.PARTS}
     for name, (start, end) in clips.items():
         print(tag, name, flush=True)
-        prop = None if name == "Hands" else scene.objects["ThroneMesh" if name == "Throne" else name]
+        prop = (
+            None
+            if name == "Hands"
+            else scene.objects["ThroneMesh" if name == "Throne" else name]
+        )
         if prop is not None:
             meshes["Probe"] = triangle_indices(prop.data)
         previous = {}

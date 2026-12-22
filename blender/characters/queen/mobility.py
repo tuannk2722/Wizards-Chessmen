@@ -1,39 +1,88 @@
 """Control-space range-of-motion exercises on the approved Queen. Degrees and mm."""
+
 from math import radians
 
 from characters.queen.binding import SIDES
 from pipeline.animation.phases import interpolate
 
-REST = {"drop": 62, "elbow": 8, "roll": 10, "cuff": 39, "wrist": 6, "grip": .15}
+REST = {"drop": 62, "elbow": 8, "roll": 10, "cuff": 39, "wrist": 6, "grip": 0.15}
 # Each section starts and ends at the same relaxed stance. Frames are local.
 SECTIONS = [
-    ("Đầu và cổ", [
-        (18, {"look": 22}), (48, {"look": -22}), (66, {"nod": 10}),
-        (88, {"nod": -10}), (106, {"tilt": -21}), (132, {"tilt": 21}), (150, {})]),
-    ("Vai và cánh tay", [
-        (15, {"shrug": 8}), (30, {"shrug": -4, "drop": 56}),
-        (47, {"swing": 15}), (69, {"swing": -13}),
-        (91, {"drop": 39, "roll": 4, "cuff": -10}), (116, {"drop": -48, "roll": 0, "elbow": 9, "cuff": 0}),
-        (139, {"drop": 8, "roll": 0, "cuff": 0, "elbow": 2}), (169, {})]),
-    ("Khuỷu, cổ tay và ngón", [
-        (24, {"drop": 60, "elbow": 86, "cuff": 0}),
-        (41, {"drop": 60, "elbow": 86, "cuff": 0, "wrist": 30, "grip": 0}),
-        (65, {"drop": 60, "elbow": 86, "cuff": 0, "wrist": -26, "grip": .3}),
-        (84, {"drop": 60, "elbow": 86, "cuff": 0, "twist": 40, "grip": 1}),
-        (112, {"drop": 60, "elbow": 86, "cuff": 0, "twist": -35, "grip": 0}), (140, {})]),
-    ("Cúi, nghiêng và xoay", [
-        (24, {"bow": 20, "nod": 4}), (46, {"bow": -6}),
-        (65, {"lean": 9, "drop": 53}), (95, {"lean": -9, "drop": 53}),
-        (115, {"turn": 12}), (141, {"turn": -12}), (160, {})]),
-    ("Hạ trọng tâm", [(24, {"sink": 4.5, "clear": 4, "bow": 7, "elbow": 28}),
-                       (32, {"sink": 4.5, "clear": 4, "bow": 7, "elbow": 28}), (58, {})]),
+    (
+        "Đầu và cổ",
+        [
+            (18, {"look": 22}),
+            (48, {"look": -22}),
+            (66, {"nod": 10}),
+            (88, {"nod": -10}),
+            (106, {"tilt": -21}),
+            (132, {"tilt": 21}),
+            (150, {}),
+        ],
+    ),
+    (
+        "Vai và cánh tay",
+        [
+            (15, {"shrug": 8}),
+            (30, {"shrug": -4, "drop": 56}),
+            (47, {"swing": 15}),
+            (69, {"swing": -13}),
+            (91, {"drop": 39, "roll": 4, "cuff": -10}),
+            (116, {"drop": -48, "roll": 0, "elbow": 9, "cuff": 0}),
+            (139, {"drop": 8, "roll": 0, "cuff": 0, "elbow": 2}),
+            (169, {}),
+        ],
+    ),
+    (
+        "Khuỷu, cổ tay và ngón",
+        [
+            (24, {"drop": 60, "elbow": 86, "cuff": 0}),
+            (41, {"drop": 60, "elbow": 86, "cuff": 0, "wrist": 30, "grip": 0}),
+            (65, {"drop": 60, "elbow": 86, "cuff": 0, "wrist": -26, "grip": 0.3}),
+            (84, {"drop": 60, "elbow": 86, "cuff": 0, "twist": 40, "grip": 1}),
+            (112, {"drop": 60, "elbow": 86, "cuff": 0, "twist": -35, "grip": 0}),
+            (140, {}),
+        ],
+    ),
+    (
+        "Cúi, nghiêng và xoay",
+        [
+            (24, {"bow": 20, "nod": 4}),
+            (46, {"bow": -6}),
+            (65, {"lean": 9, "drop": 53}),
+            (95, {"lean": -9, "drop": 53}),
+            (115, {"turn": 12}),
+            (141, {"turn": -12}),
+            (160, {}),
+        ],
+    ),
+    (
+        "Hạ trọng tâm",
+        [
+            (24, {"sink": 4.5, "clear": 4, "bow": 7, "elbow": 28}),
+            (32, {"sink": 4.5, "clear": 4, "bow": 7, "elbow": 28}),
+            (58, {}),
+        ],
+    ),
 ]
 for side, sign in SIDES.items():
-    weight = {"shift": -sign * 4.4, "sink": .7, "clear": 1.6}
+    weight = {"shift": -sign * 4.4, "sink": 0.7, "clear": 1.6}
     toe = dict(weight, **{"heel" + side: 17})
-    step = dict(weight, **{"lift" + side: 6}, drop=58, clear=.5)
-    SECTIONS.append(("Chân " + ("trái" if side == "L" else "phải"), [
-        (19, weight), (34, toe), (53, step), (61, step), (81, toe), (95, weight), (115, {})]))
+    step = dict(weight, **{"lift" + side: 6}, drop=58, clear=0.5)
+    SECTIONS.append(
+        (
+            "Chân " + ("trái" if side == "L" else "phải"),
+            [
+                (19, weight),
+                (34, toe),
+                (53, step),
+                (61, step),
+                (81, toe),
+                (95, weight),
+                (115, {}),
+            ],
+        )
+    )
 
 
 def samples():

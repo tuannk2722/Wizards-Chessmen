@@ -1,10 +1,24 @@
 {
+  "schemaVersion": 2,
   "id": "king",
-  "schemaVersion": 1,
+  "label": "Vua",
+  "family": "humanoid",
   "root": "KingRoot",
   "source": "m3b/rest-masters/king_cloak.blend",
   "collections": {
-    "COL_Body": ["Body", "Crown", "HairBeard"],
-    "COL_Clothing": ["Tunic", "Belt", "Sleeve_L", "Sleeve_R", "Robe", "Cloak"]
-  }
+    "COL_Body": [
+      "Body",
+      "Crown",
+      "HairBeard"
+    ],
+    "COL_Clothing": [
+      "Tunic",
+      "Belt",
+      "Sleeve_L",
+      "Sleeve_R",
+      "Robe",
+      "Cloak"
+    ]
+  },
+  "extensions": {}
 }

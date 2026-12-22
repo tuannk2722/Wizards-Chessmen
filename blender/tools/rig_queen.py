@@ -15,6 +15,7 @@ sys.path[:0] = [
 from characters.queen import master, posture
 from characters.queen.binding import SIDES
 from motion_queen import APPROVED, evaluate, geometry, open_scene, standing
+from pipeline.character import load_character
 from pipeline.geometry.inspect_mesh import positions, values
 from pipeline.sources import ASSETS, REPORTS, digest
 from posture_queen import bind, check_contacts
@@ -32,13 +33,18 @@ def prepare(spec):
     if set(spec["parts"]) != set(standing.PARTS):
         raise ValueError("Invalid Queen layers")
     if not THRONE.exists():
-        save_prop(THRONE.parent, spec["referencePoses"]["seat"]["source"], throne.finish)
+        save_prop(
+            THRONE.parent, spec["referencePoses"]["seat"]["source"], throne.finish
+        )
         # save_prop reopens the pending file. Library checks need a different scene.
         bpy.ops.wm.read_factory_settings(use_empty=True)
         ensure_approved(THRONE.parent / "model.pending.blend")
         publish_model(THRONE.parent)
     ensure_approved()
-    scene = standing.build()
+    scene = standing.build(spec["source"])
+    for layer, names in spec["collections"].items():
+        if set(scene.collection.children[layer].objects.keys()) != set(names):
+            raise ValueError("Wrong Queen hierarchy: " + layer)
     scene.name = "Queen_Model"
     if geometry(scene) != APPROVED:
         raise ValueError("Unapproved sculpt")
@@ -191,7 +197,7 @@ def check_sync():
 
 def check_studies():
     from characters.queen.rig_checks import check_bind, skin_digest
-    from pipeline.sources import verify as verify_file
+    from pipeline.validation.runtime import verify_trial
 
     lock = json.loads((DIRECTORY / "studies.json").read_text())
     reference = open_scene(REPORTS / "queen-runtime/20.blend")
@@ -201,7 +207,7 @@ def check_studies():
             folder = REPORTS / ("queen-" + name)
             stem = level + "-" + name
             payload = stem + ".glb"
-            verify_file(folder / payload, lock[payload])
+            verify_trial(folder / payload, lock[payload], f"queen-{name}/{payload}")
             scene = open_scene(folder / (stem + ".blend"))
             if (scene.frame_start, scene.frame_end, scene.render.fps) != (0, end, 30):
                 raise ValueError(f"Timeline mismatch: {stem}")
@@ -225,6 +231,6 @@ if __name__ == "__main__":
             build()
         from preview_support import CONFIG, catalog
 
-        catalog(json.loads(CONFIG.read_text(encoding="utf8")))
+        catalog(load_character(CONFIG, "queen"))
     else:
         raise ValueError(args)

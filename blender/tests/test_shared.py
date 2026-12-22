@@ -1,14 +1,45 @@
+import argparse
 import ast
+import io
+import json
+import os
+import shutil
 import sys
 import tempfile
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline.rigging.humanoid import DIGITS, finger_chains, hand_channels, leg_chain
-from pipeline.sources import digest
-from pipeline.validation.runtime import verify_runtime
+from pipeline.sources import ROOT, digest
+from pipeline.validation.rebuild import trial_options
+from pipeline.validation.runtime import verify_runtime, verify_trial
+
+
+class RebuildOptionsTests(unittest.TestCase):
+    def test_qa_requires_isolation_and_default_clears_inherited_override(self):
+        def parse(*args):
+            parser = argparse.ArgumentParser()
+            parser.add_argument("destination", type=Path)
+            with patch.object(sys, "argv", ["rebuild", *args]):
+                return trial_options(parser)
+
+        key = "CHESSMEN_QA_REFERENCE"
+        with patch.dict(os.environ, {key: "untrusted"}):
+            self.assertIsNone(parse("clean")[1])
+            self.assertNotIn(key, os.environ)
+            for destination, count in (("validation", "2"), ("artifacts/test", "0")):
+                with (
+                    patch.object(sys, "stderr", io.StringIO()),
+                    self.assertRaises(SystemExit),
+                ):
+                    parse(str(ROOT / destination), "--qa-threads", count)
+                self.assertNotIn(key, os.environ)
+            dest = ROOT / "artifacts/test"
+            self.assertEqual(parse(str(dest), "--qa-threads", "2"), (dest, 2))
+            self.assertEqual(Path(os.environ[key]), ROOT / "validation/latest")
 
 
 class DependencyTests(unittest.TestCase):
@@ -74,6 +105,52 @@ class HumanoidTests(unittest.TestCase):
 
 
 class RuntimeTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Requires Node")
+    def test_semantic_comparison_is_only_for_disposable_qa(self):
+        import struct
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            script = Path("web-preview/scripts/glb.mjs")
+            (root / script).parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / script, root / script)
+            ref = root / "reference"
+            ref.mkdir()
+            clip = root / "validation/latest/clip.glb"
+            clip.parent.mkdir(parents=True)
+
+            def model(generator):
+                data = {
+                    "asset": {"version": "2.0", "generator": generator},
+                    "buffers": [{"byteLength": 4}],
+                    "bufferViews": [{"buffer": 0, "byteLength": 4}],
+                    "meshes": [],
+                }
+                raw = json.dumps(data).encode()
+                raw += b" " * (-len(raw) % 4)
+                return (
+                    struct.pack(
+                        "<4sIII4s", b"glTF", 2, 32 + len(raw), len(raw), b"JSON"
+                    )
+                    + raw
+                    + struct.pack("<I4sI", 4, b"BIN\0", 0)
+                )
+
+            original = ref / clip.name
+            original.write_bytes(model("A"))
+            sha = digest(original)
+            clip.write_bytes(model("B"))
+            with (
+                patch.dict(os.environ, {"CHESSMEN_QA_REFERENCE": ""}),
+                self.assertRaises(ValueError),
+            ):
+                verify_trial(clip, sha, clip.name, workspace=root)
+            with patch.dict(os.environ, {"CHESSMEN_QA_REFERENCE": str(ref)}):
+                verify_trial(clip, sha, clip.name, workspace=root)
+                (root / ".git").mkdir()
+                with self.assertRaises(ValueError):
+                    verify_trial(clip, sha, clip.name, workspace=root)
+
     def test_drift_before_replacement(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

@@ -1,4 +1,5 @@
 """Read-only measurements on evaluated Blender meshes. All lengths in mm."""
+
 from itertools import combinations
 
 import numpy as np
@@ -10,10 +11,15 @@ def contacts(points, faces):
     hits = {}
     for name, xyz in points.items():
         triangles = faces[name]
-        tree = BVHTree.FromPolygons(xyz.tolist(), triangles.tolist(), all_triangles=True)
+        tree = BVHTree.FromPolygons(
+            xyz.tolist(), triangles.tolist(), all_triangles=True
+        )
         trees[name] = tree
-        pairs = [(a, b) for a, b in tree.overlap(tree)
-                 if a < b and set(triangles[a]).isdisjoint(triangles[b])]
+        pairs = [
+            (a, b)
+            for a, b in tree.overlap(tree)
+            if a < b and set(triangles[a]).isdisjoint(triangles[b])
+        ]
         if pairs:
             hits[name] = pairs
     for a, b in combinations(trees, 2):
@@ -37,8 +43,12 @@ def strain(reference, xyz, edges, regions):
         selected = delta[mask[edges].all(axis=1)]
         if not len(selected):
             raise ValueError(f"Empty region: {name}")
-        result[name] = {"vertices": int(mask.sum()), "edges": len(selected),
-                            "p95": float(np.percentile(selected, 95)), "worst": float(selected.max())}
+        result[name] = {
+            "vertices": int(mask.sum()),
+            "edges": len(selected),
+            "p95": float(np.percentile(selected, 95)),
+            "worst": float(selected.max()),
+        }
     return result
 
 
@@ -54,9 +64,19 @@ def measure(points, reference, faces, edges, regions, target=None):
     if target:
         for name, xyz in points.items():
             # Shoulder cuts append vertices after the verified original prefix.
-            comparable = xyz[:len(target[name])]
-            errors[name] = float(np.sqrt(((comparable - target[name]) ** 2).sum(axis=1).mean()))
-    return {"intersections": {k: len(v) for k, v in collisions.items()}, "markersMm": markers,
-                "strainPct": {n: strain(reference[n], xyz, edges[n], regions[n]) for n, xyz in points.items()},
-                "boundsMm": {n: [xyz.min(0).tolist(), xyz.max(0).tolist()] for n, xyz in points.items()},
-                "referenceRmsMm": errors}
+            comparable = xyz[: len(target[name])]
+            errors[name] = float(
+                np.sqrt(((comparable - target[name]) ** 2).sum(axis=1).mean())
+            )
+    return {
+        "intersections": {k: len(v) for k, v in collisions.items()},
+        "markersMm": markers,
+        "strainPct": {
+            n: strain(reference[n], xyz, edges[n], regions[n])
+            for n, xyz in points.items()
+        },
+        "boundsMm": {
+            n: [xyz.min(0).tolist(), xyz.max(0).tolist()] for n, xyz in points.items()
+        },
+        "referenceRmsMm": errors,
+    }

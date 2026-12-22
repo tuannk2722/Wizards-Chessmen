@@ -80,6 +80,8 @@ def check_export(file, original, *, skinned=False):
         verts, faces, imported_uv = corners(obj)
         if uv is not None:
             np.testing.assert_allclose(imported_uv, uv, rtol=0, atol=1e-6)
-        np.testing.assert_allclose(verts[faces], xyz, rtol=0, atol=0.001 if skinned else 1e-4)
+        np.testing.assert_allclose(
+            verts[faces], xyz, rtol=0, atol=0.001 if skinned else 1e-4
+        )
         delta = max(delta, float(abs(verts[faces] - xyz).max()))
     return delta

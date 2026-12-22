@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import { checkModel } from './contract.mjs'
+import { character, checkModel } from './contract.mjs'
 
 const root = new URL('../', import.meta.url)
 const dir = new URL('../validation/latest/king-4a/', root)
 const report = JSON.parse(await readFile(new URL('export.json', dir)))
-const king = JSON.parse(await readFile(new URL('../assets/characters/king/character.json', root)))
+const king = character(await readFile(new URL('../assets/characters/king/character.json', root)), 'king')
 const results = {}
 const embeds = []
 for (const key of ['king', 'sword', 'scabbard', 'king_throne']) {

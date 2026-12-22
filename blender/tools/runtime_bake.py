@@ -1,11 +1,10 @@
 """Disposable tangent-space trial, separate rays per garment."""
 
 import bpy
-from characters.queen.standing import PARTS
 
 
-def bake(scene, source, out):
-    targets = [scene.objects[n] for n in PARTS]
+def bake(scene, source, out, parts, character):
+    targets = [scene.objects[n] for n in parts]
 
     def activate(obj):
         bpy.context.view_layer.objects.active = obj
@@ -21,10 +20,12 @@ def bake(scene, source, out):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.002, margin_method="ADD")
     bpy.ops.object.mode_set(mode="OBJECT")
-    image = bpy.data.images.new("QueenTrial", width=1024, height=1024, alpha=False)
+    image = bpy.data.images.new(
+        character + "Trial", width=1024, height=1024, alpha=False
+    )
     image.colorspace_settings.name = "Non-Color"
     image.generated_color = (0.5, 0.5, 1, 1)
-    mat = bpy.data.materials.new("QueenIvory")
+    mat = bpy.data.materials.new(character + "Ivory")
     mat.use_nodes = True
     tree = mat.node_tree
     tex = tree.nodes.new("ShaderNodeTexImage")
@@ -33,7 +34,7 @@ def bake(scene, source, out):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 1
     with bpy.data.libraries.load(str(source)) as (_, data):
-        data.objects = list(PARTS)
+        data.objects = list(parts)
     for obj, high in zip(targets, data.objects, strict=True):
         scene.collection.objects.link(high)
         high.parent = None

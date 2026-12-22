@@ -1,4 +1,5 @@
 """One-time, read-only migration from the frozen archive. Never invoked by builds."""
+
 import argparse
 import shutil
 import sys
@@ -17,7 +18,10 @@ def migrate(archive):
     jobs = []
     for name, checksum in M3B.items():
         path = verify(source / name, checksum)
-        if name.startswith(("centered/", "rest-masters/", "posed-targets/")) or name == "lineup/manifest.json":
+        if (
+            name.startswith(("centered/", "rest-masters/", "posed-targets/"))
+            or name == "lineup/manifest.json"
+        ):
             jobs.append((path, MASTERS / "m3b" / name, checksum))
         elif name.startswith("originals/"):
             jobs.append((path, ASSETS / name, checksum))

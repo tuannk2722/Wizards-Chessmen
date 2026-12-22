@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import validator from 'gltf-validator'
-import { hash } from '../scripts/contract.mjs'
+import { hash, verifyApproval } from '../scripts/contract.mjs'
 
 export function checkQueenAnimation(gltf, lod, layers) {
   const skinned = gltf.nodes.filter((node) => node.skin != null)
@@ -27,8 +27,8 @@ export async function* studyLevels(study, expectedChannels) {
     const stem = lod + '-' + study
     const bytes = await readFile(dir + stem + '.glb')
     const info = JSON.parse(await readFile(dir + stem + '.json'))
-    assert.equal(hash(bytes), lock[stem + '.glb'], stem + ' differs from approval')
-    assert.equal(info.sha, lock[stem + '.glb'], stem + ' stale report')
+    verifyApproval(bytes, lock[stem + '.glb'], 'queen-' + study + '/' + stem + '.glb')
+    assert.equal(info.sha, hash(bytes), stem + ' stale report')
     assert.equal(info.source, source)
     const { issues } = await validator.validateBytes(bytes)
     assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages.slice(0, 3)))

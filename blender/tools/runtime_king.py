@@ -46,7 +46,7 @@ def garment(obj, rig, dims):
     skin(obj, rig, xyz, groups, dict.fromkeys(groups, np.eye(4)))
 
 
-def build_level(level, out, *, inputs=LOCKS):
+def build_level(level, out, *, inputs=LOCKS, normal_trial=False):
     counts = {}
 
     def measure(obj):
@@ -75,6 +75,19 @@ def build_level(level, out, *, inputs=LOCKS):
             raise ValueError(counts)
         bpy.context.view_layer.objects.active = scene.objects["ARM_King"]
 
+        if normal_trial:
+            from pipeline.sources import verify
+            from runtime_bake import bake
+
+            source = verify(
+                KING / "model.blend", scene.objects["ARM_King"]["source_sha256"]
+            )
+            # The reduced robe catches rays from the lining below the belt.
+            # Reserve atlas space for the rigid carving and face instead.
+            bake(scene, source, out, ("Body", "HairBeard", "Crown", "Tunic"), "King")
+            bpy.ops.object.select_all(action="DESELECT")
+            bpy.context.view_layer.objects.active = scene.objects["ARM_King"]
+
     def props(scene):
         for name, budget in PROPS.items():
             obj = scene.objects[name]
@@ -82,7 +95,7 @@ def build_level(level, out, *, inputs=LOCKS):
             measure(obj)
         bpy.context.view_layer.objects.active = scene.objects["ARM_King"]
 
-    build(out, character, props, inputs=inputs)
+    build(out, character, props, inputs=inputs, tangents=normal_trial)
     (out / "triangles.json").write_text(json.dumps(counts, indent=2))
     return counts
 
@@ -115,5 +128,16 @@ def run(level, *, inputs=LOCKS):
 
 
 if __name__ == "__main__":
-    for level in sys.argv[sys.argv.index("--") + 1 :]:
-        run(int(level))
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    if args == ["--normal-trial"]:
+        from pipeline.sources import ROOT
+
+        folder = ROOT / "artifacts/step0/normal/20"
+        folder.mkdir(parents=True, exist_ok=False)
+        counts = build_level(20, folder, normal_trial=True)
+        lock = json.loads((KING / "runtime.json").read_text())
+        if counts != lock["triangles"] | lock["props"]:
+            raise ValueError("Changed geometry budget")
+    else:
+        for level in args:
+            run(int(level))

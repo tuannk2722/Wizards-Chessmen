@@ -1,5 +1,7 @@
 # 5A–5E · Đối chiếu Rig 05 và quy trình hiện hành
 
+> Sau 5E · [Thử tải clip 5C–5D riêng, trộn lúc đang đi và điều khiển vật gắn tay](step0.md). Giữ nguyên kết quả lịch sử bên dưới.
+
 Ngày 22/12/2026, nhánh `feat/stage-5-motion` từ `9b84d42`. Chủ dự án yêu cầu thực hiện liền các phần có thể gộp. Theo [ADR-030](../decisions/030-motion-comparison.md), Codex phân tích, dựng và tự kiểm tra. Hai phần 5C và 5D có người thực hiện riêng trong nhóm Codex, có kiểm tra chéo các đầu ra. Chủ dự án đã duyệt toàn bộ 5A–5E, gồm lần sửa cằm ở 5C và bài nối trên hai nhân vật ở 5D. Chưa có đánh giá mỹ thuật độc lập. Không sử dụng dịch vụ tính phí.
 
 ## Đóng giai đoạn 5

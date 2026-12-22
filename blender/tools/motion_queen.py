@@ -158,7 +158,7 @@ def run():
         "frames": rows,
         "failures": failures,
         "contactFrames": checked,
-        "sculpt": digest(Path(standing.__file__)),
+        "sculpt": standing.source_hashes(),
     }
     path.replace(OUT / "motion.blend")
     (OUT / "motion.json").write_text(

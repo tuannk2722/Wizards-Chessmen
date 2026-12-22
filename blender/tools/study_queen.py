@@ -1,4 +1,5 @@
 """Compare two temporary binds, using the same FK targets. Never publish a rig."""
+
 import json
 import sys
 from pathlib import Path
@@ -10,6 +11,7 @@ from mathutils import Matrix
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from characters.queen import bind_study as study
 from characters.queen import binding, prepare, shoulder
+from pipeline.character import load_character
 from pipeline.geometry.inspect_mesh import positions, values
 from pipeline.rigging.skin import skin
 from pipeline.sources import ASSETS, REPORTS, digest, master
@@ -29,7 +31,7 @@ def open_scene(path):
 
 def reference_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    spec = json.loads((DIRECTORY / "character.json").read_text(encoding="utf-8"))
+    spec = load_character(DIRECTORY / "character.json", "queen")
     guides = prepare.anatomy(spec)
     scene = open_scene(MODEL)
     for key, part in spec["referenceParts"].items():
@@ -68,7 +70,12 @@ def inputs(spec):
     edges = {}
     for name, source in refs["rest"].items():
         obj = scene.objects[name]
-        if obj.modifiers or obj.data.shape_keys or obj.vertex_groups or obj.matrix_world != Matrix.Identity(4):
+        if (
+            obj.modifiers
+            or obj.data.shape_keys
+            or obj.vertex_groups
+            or obj.matrix_world != Matrix.Identity(4)
+        ):
             raise ValueError(f"Rebuild the static model before testing {name}")
         xyz, triangles, tex = corners(obj)
         np.testing.assert_array_equal(xyz, source)
@@ -122,10 +129,18 @@ def export_probe(path, parts, records):
     for name in ["Study", *parts]:
         scene.objects[name].select_set(True)
     glb = path.with_suffix(".glb")
-    bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
-                              export_yup=True, export_tangents=True, export_animations=True,
-                              export_animation_mode="SCENE", export_force_sampling=True,
-                              export_frame_range=True, export_armature_object_remove=True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(glb),
+        export_format="GLB",
+        use_selection=True,
+        export_yup=True,
+        export_tangents=True,
+        export_animations=True,
+        export_animation_mode="SCENE",
+        export_force_sampling=True,
+        export_frame_range=True,
+        export_armature_object_remove=True,
+    )
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 30
@@ -134,8 +149,12 @@ def export_probe(path, parts, records):
         scene.frame_set(row["frame"])
         for name, xyz in evaluated(scene, parts).items():
             bounds = [xyz.min(0), xyz.max(0)]
-            np.testing.assert_allclose(bounds, row["boundsMm"][name], atol=.001,
-                                       err_msg=f"GLB {name} frame {row['frame']}")
+            np.testing.assert_allclose(
+                bounds,
+                row["boundsMm"][name],
+                atol=0.001,
+                err_msg=f"GLB {name} frame {row['frame']}",
+            )
     return digest(glb)
 
 
@@ -150,14 +169,18 @@ def run(key, refs, faces, edges, bones, parts):
     edges["Body"] = values(body.data.edges, "vertices", 2)
     if original_count != len(refs["rest"]["Body"]):
         raise ValueError("Unexpected original body")
-    bind = study.transforms(bones, study.LOADS["horizontal" if key == "T" else "diagonal"])
+    bind = study.transforms(
+        bones, study.LOADS["horizontal" if key == "T" else "diagonal"]
+    )
     rig = armature(scene, bones, bind)
     base = {b.name: bind[b.name].inverted() @ b.matrix_local for b in rig.data.bones}
     masks = {}
     for name, xyz in rest.items():
         obj = scene.objects[name]
         skin(obj, rig, xyz, binding.influences(name, xyz), bind)
-        masks[name] = study.regions(xyz) if name == "Body" else {"all": np.ones(len(xyz), bool)}
+        masks[name] = (
+            study.regions(xyz) if name == "Body" else {"all": np.ones(len(xyz), bool)}
+        )
     scene.frame_start = 1
     scene.render.fps = 30
     samples = list(study.samples(STEPS))
@@ -174,16 +197,26 @@ def run(key, refs, faces, edges, bones, parts):
         scene.frame_set(frame)
         targets = study.transforms(bones, load)
         for bone in rig.pose.bones:
-            np.testing.assert_allclose(bone.matrix, targets[bone.name] @ base[bone.name], atol=2e-6)
+            np.testing.assert_allclose(
+                bone.matrix, targets[bone.name] @ base[bone.name], atol=2e-6
+            )
         pts = evaluated(scene, parts)
         if key == "T" and frame == 1:
             for part, xyz in pts.items():
-                np.testing.assert_allclose(xyz, rest[part], rtol=0, atol=.001)
-        result = measure(pts, rest, faces, edges, masks, refs.get(name) if step == STEPS else None)
+                np.testing.assert_allclose(xyz, rest[part], rtol=0, atol=0.001)
+        result = measure(
+            pts, rest, faces, edges, masks, refs.get(name) if step == STEPS else None
+        )
         records.append(dict(frame=frame, test=name, step=step, **result))
         if step in (0, STEPS):
-            print(key, name, result["intersections"], round(result["strainPct"]["Body"]["shoulder"]["p95"], 2),
-                  round(result["boundsMm"]["Skirt"][0][2], 2), flush=True)
+            print(
+                key,
+                name,
+                result["intersections"],
+                round(result["strainPct"]["Body"]["shoulder"]["p95"], 2),
+                round(result["boundsMm"]["Skirt"][0][2], 2),
+                flush=True,
+            )
     scene.frame_set(1 if key == "T" else 1 + STEPS)
     bpy.context.preferences.filepaths.save_version = 0
     path = OUT / (key + ".blend")
@@ -193,17 +226,26 @@ def run(key, refs, faces, edges, bones, parts):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    spec = json.loads((DIRECTORY / "character.json").read_text(encoding="utf-8"))
+    spec = load_character(DIRECTORY / "character.json", "queen")
     refs, faces, edges, bones = inputs(spec)
-    report = {"modelSha256": digest(MODEL), "blender": bpy.app.version_string, "steps": STEPS,
-                  "loads": study.LOADS, "candidates": {}, "glbSha256": {}, "failedSamples": {}}
+    report = {
+        "modelSha256": digest(MODEL),
+        "blender": bpy.app.version_string,
+        "steps": STEPS,
+        "loads": study.LOADS,
+        "candidates": {},
+        "glbSha256": {},
+        "failedSamples": {},
+    }
     for key in ("T", "A"):
         rows, checksum = run(key, refs, faces, edges, bones, list(refs["rest"]))
         report["candidates"][key] = rows
         report["glbSha256"][key] = checksum
         report["failedSamples"][key] = [r["frame"] for r in rows if r["intersections"]]
         print(key, "samples with intersections:", report["failedSamples"][key])
-    (OUT / "measurements.json").write_text(json.dumps(report, allow_nan=False), encoding="utf-8")
+    (OUT / "measurements.json").write_text(
+        json.dumps(report, allow_nan=False), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

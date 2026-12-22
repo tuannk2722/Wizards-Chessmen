@@ -1,11 +1,12 @@
 """Build an editable controller layer and a separate deformation hierarchy."""
+
 from math import atan2, cos, sin, tau
 
 import bpy
 from mathutils import Vector
 
 
-def axis(head, length=.003):
+def axis(head, length=0.003):
     return Vector(head), Vector(head) + Vector((0, length, 0))
 
 
@@ -25,9 +26,9 @@ def drive(owner, prop, expression, variables, index=-1):
     driver.expression = expression
 
 
-def knob(bone, name, lo=0., hi=1.):
-    bone[name] = 0.
-    bone.id_properties_ui(name).update(min=lo, max=hi, default=0.)
+def knob(bone, name, lo=0.0, hi=1.0):
+    bone[name] = 0.0
+    bone.id_properties_ui(name).update(min=lo, max=hi, default=0.0)
     return bone.name, f'["{name}"]'
 
 
@@ -89,8 +90,13 @@ class Layout:
         points = [(cos(i * tau / 32), 0, sin(i * tau / 32)) for i in range(32)]
         mesh.from_pydata(points, [(i, (i + 1) % 32) for i in range(32)], [])
         ring = bpy.data.objects.new("WGT_Ring", mesh)
-        colors = {"Body": "THEME09", "FK": "THEME04", "IK": "THEME03",
-                  "Fingers": "THEME10", "Cloth": "THEME06"}
+        colors = {
+            "Body": "THEME09",
+            "FK": "THEME04",
+            "IK": "THEME03",
+            "Fingers": "THEME10",
+            "Cloth": "THEME06",
+        }
         groups = {}
         for name in [*colors, "Mechanism", "Deform"]:
             group = rig.data.collections.new(name)
@@ -123,7 +129,7 @@ def switch_limb(rig, chain, target, pole):
     # Calibrate the solver in its own space, away from the straight-limb singularity.
     bone = pose["MCH_IK_" + lower]
     goal = pose[target]
-    goal.location = (rig.data.bones[upper].head_local - goal.bone.head_local) * .1
+    goal.location = (rig.data.bones[upper].head_local - goal.bone.head_local) * 0.1
     bpy.context.view_layer.update()
     start = bone.parent.head
     direction = (bone.tail - start).normalized()
@@ -141,10 +147,10 @@ def switch_limb(rig, chain, target, pole):
             location = aim.constraints.new("COPY_LOCATION")
             location.target, location.subtarget = rig, source
             track = aim.constraints.new("DAMPED_TRACK")
-            track.target, track.subtarget, track.head_tail = rig, source, 1.
+            track.target, track.subtarget, track.head_tail = rig, source, 1.0
             source = aim.name
         blend = follow(rig, pose[name], source)
         drive(blend, "influence", "blend", {"blend": switch})
     # Keep the wrist/ankle on the chain even for unreachable targets.
     joint = pose[end].constraints.new("COPY_LOCATION")
-    joint.target, joint.subtarget, joint.head_tail = rig, lower, 1.
+    joint.target, joint.subtarget, joint.head_tail = rig, lower, 1.0

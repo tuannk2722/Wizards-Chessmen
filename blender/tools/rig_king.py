@@ -13,7 +13,10 @@ sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.king.master import bind
 from characters.king.rig_checks import verify
 from characters.king.sockets import alignments, anchors
+from pipeline.character import load_character
+from pipeline.export.motion import export_skinned
 from pipeline.geometry.inspect_mesh import values
+from pipeline.rigging.skin import check_binding
 from pipeline.sources import ASSETS, REPORTS, digest
 from pipeline.validation.static import check_export, corners
 
@@ -47,7 +50,7 @@ def build():
     source = KING / "model.blend"
     pending = KING / "rig.pending.blend"
     scene = open_scene(source)
-    rig = bind(scene, json.loads((KING / "character.json").read_text()))
+    rig = bind(scene, load_character(KING / "character.json", "king"))
     anchors(scene, rig)
     rig["source_sha256"] = digest(source)
     scene.frame_end = scene.frame_start = 1
@@ -81,12 +84,12 @@ def build():
     for obj in parts:
         xyz, faces, uv = corners(obj)
         original[obj.name] = (xyz[faces], uv)
-        obj.parent = None
+        check_binding(obj, scene.objects["ARM_King"])
         obj.select_set(True)
     for name in ("ARM_King", "KingRoot"):
         scene.objects[name].select_set(True)
     glb = OUT / "king.pending.glb"
-    bpy.ops.export_scene.gltf(
+    export_skinned(
         filepath=str(glb),
         use_selection=True,
         export_format="GLB",

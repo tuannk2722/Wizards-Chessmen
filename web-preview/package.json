@@ -10,6 +10,7 @@
     "lift:smoke": "node tests/lift.mjs",
     "gait": "node scripts/runtime.mjs --gait",
     "gait:smoke": "node tests/gait.mjs",
+    "clips": "node scripts/clips.mjs && node scripts/runtime.mjs --clips",
     "grip": "node scripts/runtime.mjs --grip",
     "grip:smoke": "node tests/grip.mjs",
     "runtime": "node scripts/runtime.mjs",

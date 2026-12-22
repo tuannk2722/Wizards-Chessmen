@@ -2,6 +2,36 @@
 
 Xưởng dựng quân cờ chạm cổ bằng Blender và trình xem Three.js. Hậu dùng chung hình thể Front đã chốt cho model, Master Rig và các bài vận động. Xem [trạng thái đồng bộ](docs/validation/queen-master.md), [đặc tả](docs/SPEC.md) và [kiểm toán nguồn](docs/validation/audit.md). **Đã duyệt 20k, 3C, 3D và [3E · Nâng, xoay và đặt ngai](docs/validation/queen-lift.md).** Chưa phát hành game-ready.
 
+## Bước 0 · Kiểm tra sau 5E
+
+Xem [ADR-031](docs/decisions/031-technical-qa.md) và [biên bản](docs/validation/step0.md). Cả hai quân dùng [character.json v2](assets/characters/character.schema.json). Trên máy còn cảnh v1, chạy lại `rig_queen.py -- --catalog` theo lệnh bên dưới. Nếu mã Front thay đổi, dựng lại 3A và 3B theo thứ tự `motion_queen.py`, `export_motion.py`, `posture_queen.py`, `export_motion.py -- --posture`. Kết thúc bằng `--check-sync`, `--check-studies` và `queen:check` như mục 3F. Nếu thiếu cảnh đầu vào, dùng quy trình dựng sạch.
+
+Từ gốc kho với thư viện web đã cài, dùng GLB 5C và 5D đúng dấu để chạy mẫu thử. Lệnh cuối dựng lại trang và mở máy chủ tại `http://127.0.0.1:8774/`. Dừng bằng Ctrl+C. Chọn quân, đứng lên, đi một ô rồi bấm rẽ khi đang đi. Có thể gắn hoặc nhả quả cầu. Chống má chỉ có khi Hậu ngồi.
+
+~~~powershell
+node web-preview/scripts/clips.mjs
+node web-preview/tests/clips.mjs
+npm.cmd --prefix web-preview run clips
+~~~
+
+Để đo riêng 32 quân sau khi có đủ tài nguyên 4D, đóng tác vụ nặng và dùng tên lượt đo mới. Đổi `fx=0` thành `fx=1` hoặc bật FXAA trong trang để đối chiếu.
+
+~~~powershell
+node web-preview/scripts/king-runtime.mjs
+node web-preview/tests/king-runtime.mjs "ab-$(Get-Date -Format yyyyMMddHHmmss)" --ab
+npm.cmd --prefix web-preview run runtime:smoke -- --ab "ab-$(Get-Date -Format yyyyMMddHHmmss)"
+~~~
+
+Thử bản đồ pháp tuyến trên Vua 20k khi có cảnh 4C. Lệnh Blender yêu cầu đường dẫn `artifacts/step0/normal/20` chưa tồn tại. Nếu đã có kết quả, mở `index.html` trong thư mục này hoặc lưu riêng lượt trước khi dựng lại.
+
+~~~powershell
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_king.py -- --normal-trial
+node web-preview/scripts/king-motion.mjs --normal-trial
+node web-preview/tests/normal.mjs
+~~~
+
+Mặc định các lệnh dựng sạch 4F kiểm tra SHA nghiêm ngặt. Để chẩn đoán sai khác, có thể dùng `python blender/tools/rebuild_king.py artifacts/qa-king-02 --qa-threads 2` hoặc `python blender/tools/rebuild_queen.py artifacts/qa-queen-02 --qa-threads 2`. Chọn thư mục mới và giữ bản chuẩn có SHA đúng dưới `validation/latest`. Hai bước giảm lưới Vua và ngai vẫn giữ số luồng riêng. Kết quả chế độ QA không dùng phát hành.
+
 ## 5A–5E · So chuyển động, chống má và nối động tác
 
 Chủ dự án đã duyệt 5A–5E ngày 22/12/2026. Mốc Git `stage-5-stable` chốt mã và [dấu kiểm tra bản bàn giao](docs/validation/motion-comparison.md). Chưa mở giai đoạn 6. Xem [ADR-030](docs/decisions/030-motion-comparison.md). Mở `artifacts/stage5/compare/index.html` bằng Chrome. Chọn **Cùng pha** hoặc **Nhịp gốc** để so Rig 05, Master và 20k. Trong **Chống má · 5C**, chọn **Khung 90 · Đỡ má**, rồi đổi giữa **1 · Lòng bàn tay** và **2 · Lewis**, **Trái** và **Phải**. Trái và phải tính theo Hậu. Khung hiện tại được giữ khi đổi. Chọn **Bàn tay đỡ má** hoặc **Tay còn lại** để xem cận. Xem [biên bản 5C](docs/validation/queen-cheek.md). Chọn **5D · Hậu và Vua** ở cuối trang để xem bài đứng, đi và xoay. Giữ các tệp JS cùng thư mục khi xem ngoại tuyến. Xem [biên bản](docs/validation/motion-comparison.md).

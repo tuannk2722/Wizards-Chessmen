@@ -1,5 +1,5 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { checkManifest, checkModel, hash } from './contract.mjs'
+import { checkManifest, checkModel, checkSculpt, hash } from './contract.mjs'
 
 const output = '../validation/latest'
 await mkdir(output, { recursive: true })
@@ -18,7 +18,7 @@ for (const folder of drafts.filter(entry => entry.isDirectory())) {
     const check = async (file, expected) => {
       if (hash(await readFile('../' + file)) !== expected) throw new Error('Rebuild after changes to ' + file)
     }
-    await check('blender/characters/queen/standing.py', manifest.sculpt)
+    await checkSculpt(manifest.sculpt)
     await check('assets/characters/queen/model.blend', manifest.modelSha256)
     await check('assets/props/throne/model.blend', manifest.propModels.throne)
     for (const pose of manifest.poses) {

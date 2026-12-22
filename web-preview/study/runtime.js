@@ -1,16 +1,12 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
-import { FXAAShader } from 'three/addons/shaders/FXAAShader.js'
+import { boardRenderer } from './runtime-board.js'
 import { setup, budgets } from './runtime-board.js'
 
 const $ = (id) => document.getElementById(id)
 const params = new URLSearchParams(location.search)
-for (const id of ['mode', 'lod', 'quality']) {
+for (const id of ['mode', 'lod', 'quality', 'fx']) {
   const input = $(id)
   if (params.has(id)) input.value = params.get(id)
   input.onchange = () => {
@@ -96,14 +92,7 @@ async function main() {
     root,
     Object.fromEntries(others.map(({ scene }, i) => [proxies[i], scene.children[0].geometry])),
   )
-  let composer, fxaa
-  if (params.get('fx') === '1' || (!params.has('fx') && quality === 'high')) {
-    composer = new EffectComposer(renderer)
-    composer.addPass(new RenderPass(scene, camera))
-    composer.addPass(new OutputPass())
-    fxaa = new ShaderPass(FXAAShader)
-    composer.addPass(fxaa)
-  }
+  const output = boardRenderer(renderer, scene, camera, $('fx').value === '1')
   function resize() {
     const w = Math.round(innerWidth * scale),
       h = Math.round(innerHeight * scale)
@@ -113,9 +102,7 @@ async function main() {
     )
     Object.assign(camera, { left: (-half * w) / h, right: (half * w) / h, top: half, bottom: -half })
     camera.updateProjectionMatrix()
-    renderer.setSize(w, h, false)
-    composer?.setSize(w, h)
-    fxaa?.uniforms.resolution.value.set(1 / w, 1 / h)
+    output.resize(w, h)
   }
   resize()
   window.onresize = resize
@@ -181,8 +168,7 @@ async function main() {
     mixer.setTime(frame / 30)
     stage(frame, idle)
     renderer.info.reset()
-    if (composer) composer.render()
-    else renderer.render(scene, camera)
+    output.draw()
     dirty = false
   }
   let previous = performance.now(),
@@ -219,7 +205,7 @@ async function main() {
     loadInfo,
     readyMs: performance.now() - start,
     meshes,
-    fx: !!composer,
+    fx: output.fx,
   }
   if (!params.has('test')) requestAnimationFrame(tick)
 }

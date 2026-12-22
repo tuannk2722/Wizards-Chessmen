@@ -19,7 +19,7 @@ from pipeline.geometry.inspect_mesh import positions, triangle_indices
 from pipeline.geometry.reduction import check_closed, collapse
 from pipeline.rigging.skin import check_weights
 from pipeline.sources import ASSETS, REPORTS, verify
-from pipeline.validation.runtime import verify_runtime
+from pipeline.validation.runtime import verify_runtime, verify_trial
 from posture_queen import SIDES, bind, check_contacts
 from props.throne import THRONE, attach_throne
 from runtime_cloth import replace
@@ -119,7 +119,7 @@ def prepare(level, out):
         bpy.ops.wm.save_as_mainfile(filepath=str(path))
         from runtime_bake import bake
 
-        bake(scene, SOURCE, out)
+        bake(scene, SOURCE, out, standing.PARTS, "Queen")
     bpy.ops.wm.save_as_mainfile(filepath=str(path))
     report = {
         "source": digest(SOURCE),
@@ -151,9 +151,11 @@ def study_output(out, tag, study):
     with TemporaryDirectory(dir=out) as temp:
         folder = Path(temp)
         yield folder
-        verify(folder / payload, expected)
+        verify_trial(folder / payload, expected, f"queen-{study}/{payload}")
         report = json.loads((folder / (stem + ".json")).read_text(encoding="utf8"))
-        if report["sha"] != expected or report["source"] != digest(SOURCE):
+        if report["sha"] != digest(folder / payload) or report["source"] != digest(
+            SOURCE
+        ):
             raise ValueError(f"Stale report: {stem}")
         names = [payload, stem + ".json", stem + ".blend"]
         if tag == "20":

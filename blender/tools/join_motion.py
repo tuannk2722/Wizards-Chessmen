@@ -11,7 +11,8 @@ from mathutils import Vector
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.queen import gait, posture
 from motion_king import motion
-from pipeline.export.motion import bake_selected, detach_skin
+from pipeline.export.motion import bake_selected
+from pipeline.rigging.skin import check_binding
 from pipeline.sources import ASSETS, ROOT, digest, verify
 from runtime_queen import SIDES, attach_throne, evaluate, export_motion, prepare_rig
 
@@ -171,7 +172,7 @@ def run(name):
         for part in ("KingRoot", "ARM_King", throne, *parts):
             obj = scene.objects[part]
             if part in parts:
-                detach_skin(obj, rig)
+                check_binding(obj, rig)
             obj.select_set(True)
         bake_selected(path, tangents=False, optimize=True)
         check_import(path, parts, dict(enumerate(rows)))

@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { checkKingMotion, checkManifest, checkModel, hash } from '../scripts/contract.mjs'
+import { character, checkKingMotion, checkManifest, checkModel, hash } from '../scripts/contract.mjs'
+import { compareGLB, unpack } from '../scripts/glb.mjs'
 import { checkQueenAnimation, samples } from './samples.mjs'
 
 const manifest = JSON.parse(await readFile('.draft/queen/manifest.json'))
@@ -40,7 +41,7 @@ test('rejects the former four-mesh Queen and a stale seated sculpt', () => {
 })
 
 test('rejects a substituted layer even with eight meshes, a detached sleeve and missing 20k normals', () => {
-  const layers = JSON.parse(config).parts
+  const layers = JSON.parse(config).extensions.parts
   const gltf = {
     nodes: Object.keys(layers).map(name => ({ name, skin: 0 })),
     skins: [{ joints: Array.from({ length: 62 }, (_, i) => i) }],
@@ -96,4 +97,40 @@ test('King 20k checks the approved GLB even if its local report is replaced', ()
   assert.throws(() => checkKingMotion(bytes, report, 20, { ...counts, Body: 21 }, wrong))
   const stale = Buffer.concat([bytes, Buffer.alloc(1)])
   assert.throws(() => checkKingMotion(stale, { sha256: hash(stale) }, 20, counts, lock), /approval/)
+})
+
+test('character v2 rejects ambiguous layers, overrides and unsafe sources', () => {
+  const data = JSON.parse(config)
+  assert.equal(character(config, 'queen').label, 'Hậu')
+  for (const patch of [
+    { schemaVersion: 1 }, { source: '../rest.blend' }, { extra: 1 },
+    { extensions: { ...data.extensions, root: 'stale' } },
+    { collections: { COL_Body: ['Body', 'Body'] } }, { collections: {} }
+  ]) assert.throws(() => character(JSON.stringify({ ...data, ...patch }), 'queen'))
+})
+
+test('GLB comparison verifies the reference, logical data and tolerances', () => {
+  const expected = hash(model)
+  const { doc } = unpack(model)
+  const id = doc.meshes[0].primitives[0].attributes.NORMAL
+  const normal = doc.bufferViews[doc.accessors[id].bufferView]
+  const offset = 28 + model.readUInt32LE(12) + (normal.byteOffset ?? 0)
+  const candidate = Buffer.from(model)
+  candidate.writeFloatLE(candidate.readFloatLE(offset) + 0.0000004, offset)
+  assert.ok(compareGLB(candidate, model, expected).NORMAL > 0)
+  assert.throws(() => compareGLB(candidate, model, 'untrusted'), /Untrusted/)
+  candidate.writeFloatLE(1.5, offset)
+  assert.throws(() => compareGLB(candidate, model, expected), /NORMAL/)
+  candidate.writeFloatLE(NaN, offset)
+  assert.throws(() => compareGLB(candidate, model, expected), /NORMAL/)
+  const changed = Buffer.from(model)
+  const start = changed.indexOf('QueenRoot')
+  assert.ok(start > 0)
+  changed.write('OtherRoot', start)
+  assert.throws(() => compareGLB(changed, model, expected), /nodes/)
+  const image = doc.bufferViews[doc.images[0].bufferView]
+  const damaged = Buffer.from(model)
+  damaged[28 + model.readUInt32LE(12) + image.byteOffset] ^= 1
+  assert.throws(() => compareGLB(damaged, model, expected), /bufferView/)
+  assert.throws(() => compareGLB(model.subarray(0, -4), model, expected))
 })

@@ -1,22 +1,31 @@
 """Common measurements and weight fields for the Queen."""
+
 import numpy as np
 
 SIDES = {"L": 1, "R": -1}
 
 
 def skeleton(points):
-    bones = {"Pelvis": (None, (0, 0, .051), (0, 0, .059))}
-    bones["SkirtUpper"] = ("Pelvis", (0, 0, .051), (0, 0, .026))
-    bones["SkirtKnee"] = ("SkirtUpper", (0, -.009, .036), (0, -.010, .026))
-    bones["SkirtHem"] = ("SkirtUpper", (0, 0, .026), (0, 0, .006))
-    bones["SkirtBack"] = ("Pelvis", (0, .010, .026), (0, .010, .006))
+    bones = {"Pelvis": (None, (0, 0, 0.051), (0, 0, 0.059))}
+    bones["SkirtUpper"] = ("Pelvis", (0, 0, 0.051), (0, 0, 0.026))
+    bones["SkirtKnee"] = ("SkirtUpper", (0, -0.009, 0.036), (0, -0.010, 0.026))
+    bones["SkirtHem"] = ("SkirtUpper", (0, 0, 0.026), (0, 0, 0.006))
+    bones["SkirtBack"] = ("Pelvis", (0, 0.010, 0.026), (0, 0.010, 0.006))
     for side in SIDES:
         upper, lower = "UpperArm_" + side, "Forearm_" + side
         thigh, shin = "Thigh_" + side, "Shin_" + side
         arm = "R4." + side + "."
         leg = "R2." + side + "."
-        bones[upper] = ("Pelvis", points[f"Guide.{side}_shoulder"], points[arm + "elbow"])
-        bones["Mantle_" + side] = (upper, points[f"Guide.{side}_shoulder"], points[arm + "elbow"])
+        bones[upper] = (
+            "Pelvis",
+            points[f"Guide.{side}_shoulder"],
+            points[arm + "elbow"],
+        )
+        bones["Mantle_" + side] = (
+            upper,
+            points[f"Guide.{side}_shoulder"],
+            points[arm + "elbow"],
+        )
         bones[lower] = (upper, points[arm + "elbow"], points[arm + "wrist"])
         bones["Flare_" + side] = (lower, points[arm + "elbow"], points[arm + "wrist"])
         bones["Cuff_" + side] = (lower, points[arm + "elbow"], points[arm + "wrist"])
@@ -64,7 +73,7 @@ def influences(part, xyz):
             weights["Forearm_" + side] = arm * (forearm - hand)
             weights["Hand_" + side] = arm * hand
             # Only the pelvis bridges the midline. Each free leg keeps its own chain.
-            spread = .1 + 3.4 * ramp(z, 43, 46)
+            spread = 0.1 + 3.4 * ramp(z, 43, 46)
             split = ramp(u, -spread, spread)
             leg = split * ramp(z, 57, 43)
             shin = ramp(z, 32, 20)

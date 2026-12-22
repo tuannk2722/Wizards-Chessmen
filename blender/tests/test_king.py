@@ -12,7 +12,9 @@ from tools import build
 
 class KingTests(unittest.TestCase):
     def test_king_dispatch_and_layers(self):
-        spec = json.loads((ASSETS / "characters/king/character.json").read_text())
+        spec = json.loads(
+            (ASSETS / "characters/king/character.json").read_text(encoding="utf8")
+        )
         self.assertIs(build.PREPARERS["king"], build.prepare_king)
         prepare = Mock()
         with patch.dict(build.PREPARERS, {"king": prepare}):

@@ -4,14 +4,14 @@ import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import validator from 'gltf-validator'
 import { build } from 'vite'
-import { hash } from '../scripts/contract.mjs'
+import { checkSculpt, hash } from '../scripts/contract.mjs'
 
 const posture = process.argv.includes('--posture')
 const dir = '../validation/latest/' + (posture ? 'queen-posture/' : 'queen-motion/')
 const report = JSON.parse(await readFile(dir + 'export.json'))
 const bytes = await readFile(dir + 'motion.glb')
 assert.equal(hash(await readFile('../assets/masters/retopo04/rest.blend')), report.source)
-assert.equal(hash(await readFile('../blender/characters/queen/standing.py')), report.sculpt)
+await checkSculpt(report.sculpt)
 assert.equal(hash(await readFile(dir + 'motion.blend')), report.blend)
 if (posture) {
   assert.equal(report.geometry, '1565ad793f97616da4883efccf4e59390253055c7599c081e55ef685e488f779')

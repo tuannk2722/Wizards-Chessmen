@@ -1,3 +1,8 @@
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -158,5 +163,29 @@ export function setup(scene, mode, quality, queen, assets) {
       bits.setMatrixAt(i, obj.matrix)
     }
     bits.instanceMatrix.needsUpdate = true
+  }
+}
+
+// Keep the same lighting, resolution and shadow budget on both paths.
+export function boardRenderer(renderer, scene, camera, fx) {
+  let composer, fxaa
+  if (fx) {
+    composer = new EffectComposer(renderer)
+    composer.addPass(new RenderPass(scene, camera))
+    composer.addPass(new OutputPass())
+    fxaa = new ShaderPass(FXAAShader)
+    composer.addPass(fxaa)
+  }
+  return {
+    fx,
+    resize(w, h) {
+      renderer.setSize(w, h, false)
+      composer?.setSize(w, h)
+      fxaa?.uniforms.resolution.value.set(1 / w, 1 / h)
+    },
+    draw() {
+      if (composer) composer.render()
+      else renderer.render(scene, camera)
+    },
   }
 }

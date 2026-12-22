@@ -6,9 +6,10 @@ import { build } from 'vite'
 import { checkKingMotion, hash } from './contract.mjs'
 
 const root = new URL('../', import.meta.url)
-const tier = process.argv[2]
+const trial = process.argv[2] === '--normal-trial'
+const tier = trial ? '20' : process.argv[2]
 if (tier) assert.match(tier, /^(12|16|20)$/)
-const dir = new URL('../validation/latest/' + (tier ? 'king-4d/' + tier : 'king-4c') + '/', root)
+const dir = trial ? new URL('../artifacts/step0/normal/20/', root) : new URL('../validation/latest/' + (tier ? 'king-4d/' + tier : 'king-4c') + '/', root)
 const read = name => readFile(new URL(name, dir))
 const report = JSON.parse(await read('motion.json'))
 const bytes = await read('motion.glb')
@@ -16,7 +17,21 @@ const lock = tier === '20'
   ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime.json', root)))
   : null
 const counts = tier === '20' ? JSON.parse(await read('triangles.json')) : null
-const doc = checkKingMotion(bytes, report, tier, counts, lock)
+const doc = checkKingMotion(bytes, report, trial ? undefined : tier, counts, lock)
+if (trial) {
+  assert.deepEqual(counts, { ...lock.triangles, ...lock.props })
+  const image = doc.images[0], view = doc.bufferViews[image.bufferView]
+  const start = 28 + bytes.readUInt32LE(12) + (view.byteOffset ?? 0)
+  assert.equal(hash(bytes.subarray(start, start + view.byteLength)), hash(await read('normal.png')))
+  for (const mesh of doc.meshes) {
+    const [p] = mesh.primitives
+    assert.equal(doc.accessors[p.indices].count / 3, counts[mesh.name])
+    if (['Body', 'HairBeard', 'Crown', 'Tunic'].includes(mesh.name)) {
+      assert.equal(doc.materials[p.material].normalTexture.index, 0)
+      assert.ok('TEXCOORD_0' in p.attributes && 'TANGENT' in p.attributes)
+    } else assert.equal(doc.materials[p.material].normalTexture, undefined)
+  }
+}
 assert.equal(hash(await read('motion.blend')), report.blend)
 for (const [key, sha] of Object.entries(report.inputs)) {
   const name = key.startsWith('characters/') ? 'rig.blend' : 'model.blend'
@@ -39,7 +54,7 @@ const bundle = await build({
 })
 const script = bundle[0].output[0].code.replaceAll('</script', '<\\/script')
 const template = await readFile(new URL('study/king.html', root), 'utf8')
-const html = template.replaceAll('4A', tier ? '4D · ' + tier + 'k' : '4C').replaceAll('Kiểm tra hình thể', 'Chuyển động')
+const html = template.replaceAll('4A', trial ? 'Thử pháp tuyến · 20k' : tier ? '4D · ' + tier + 'k' : '4C').replaceAll('Kiểm tra hình thể', 'Chuyển động')
   .replace('id="asset"', 'id="asset" hidden')
   .replace('Kích thước toàn khối', 'Kích thước dáng gốc')
   .replace('</style>', `
@@ -52,6 +67,7 @@ const html = template.replaceAll('4A', tier ? '4D · ' + tier + 'k' : '4C').repl
     @media(max-width:760px){canvas{height:43dvh;min-height:260px}}
     </style>`)
   .replace('<!-- rig -->', `<h2>Bài kiểm tra</h2>
+    ${trial ? '<label><input type="checkbox" id="normal" checked> Bản đồ pháp tuyến 1K</label>' : ''}
     <select id="clip" aria-label="Chuyển động"></select>
     <input id="time" aria-label="Khung" type="range" step="1">
     <div id="clock"></div><nav><button id="play">Phát</button>

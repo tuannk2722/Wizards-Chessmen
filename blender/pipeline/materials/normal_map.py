@@ -9,9 +9,13 @@ def normalize_material(obj, directory):
     mat = obj.active_material
     mat.name = "MAT_Ivory_" + obj.name
     nodes = mat.node_tree.nodes
-    texture, = [node for node in nodes if node.type == "TEX_IMAGE"]
+    (texture,) = [node for node in nodes if node.type == "TEX_IMAGE"]
     image = texture.image
-    if not image.packed_file or max(image.size) > 2048 or image.colorspace_settings.name != "Non-Color":
+    if (
+        not image.packed_file
+        or max(image.size) > 2048
+        or image.colorspace_settings.name != "Non-Color"
+    ):
         raise ValueError(f"Check normal map for {obj.name}")
     data = image.packed_file.data
     directory.mkdir(parents=True, exist_ok=True)

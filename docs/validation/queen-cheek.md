@@ -1,5 +1,7 @@
 # 5C · Hậu ngồi chống má
 
+> Sau 5E · [Đối chiếu tiếp xúc 5C và kiểm tra xuất lại GLB 20k](step0.md). Giữ nguyên kết quả lịch sử bên dưới.
+
 Ngày 22/12/2026. Bản thử sửa lần ba theo [ADR-030](../decisions/030-motion-comparison.md) và *tài liệu thêm.md* §18. Chủ dự án yêu cầu sửa hướng tay ở ảnh 1, tham khảo ảnh 2–3 và thêm dáng Lewis hai bên. Codex dựng và tự kiểm tra. Chủ dự án đã duyệt bản sửa lần ba cùng toàn bộ 5A–5E. Chưa phát hành game-ready.
 
 ## Kết quả hiện tại sau khi chỉnh cằm

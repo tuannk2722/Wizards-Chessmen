@@ -11,6 +11,7 @@ sys.path[:0] = [
     str(Path(__file__).resolve().parents[1]),
 ]
 from motion_queen import APPROVED, geometry, open_scene, standing
+from pipeline.character import load_character
 from pipeline.export.preview import export_preview
 from pipeline.geometry.inspect_mesh import positions, values
 from pipeline.sources import ASSETS, REPORTS, ROOT, digest, master
@@ -101,13 +102,13 @@ def catalog(spec):
         "forwardAxis": "+Z",
         "clips": [],
         "poses": poses,
-        "sources": {"retopo04/rest.blend": digest(master("retopo04/rest.blend"))},
+        "sources": {spec["source"]: digest(master(spec["source"]))},
         "props": {"throne": digest(THRONE.with_name("prop.json"))},
         "propModels": {"throne": digest(THRONE)},
         "configSha256": digest(CONFIG),
         "modelSha256": digest(QUEEN / "model.blend"),
         "geometry": APPROVED,
-        "sculpt": digest(Path(standing.__file__)),
+        "sculpt": standing.source_hashes(),
         "blender": bpy.app.version_string,
         "credits": 0,
     }
@@ -117,7 +118,7 @@ def catalog(spec):
 
 
 if __name__ == "__main__":
-    spec = json.loads(CONFIG.read_text(encoding="utf8"))
+    spec = load_character(CONFIG, "queen")
     directory = REPORTS / "queen-rig"
     directory.mkdir(parents=True, exist_ok=True)
     result = snapshot(directory, "seat", spec, "seated")

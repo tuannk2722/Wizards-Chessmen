@@ -27,7 +27,7 @@ Cấu trúc bám *tài liệu thêm.md* §10–12. Thư mục chỉ xuất hiệ
 - Kế thừa SPEC cũ §6.1–6.6, §7, §10–12. Blender dùng mét, Z hướng lên, nhìn về −Y. Ô 60 mm theo quyết định ngày 17/12. glTF dùng mét, Y hướng lên, +Z hướng trước. Trình xem không xoay bù. Giữ nguyên tâm của tư thế trên bàn qua các tư thế. Dáng dang tay không phải tư thế chiếm ô.
 - Mỗi nhân vật có một gốc chuyển động dạng `QueenRoot`. Cơ thể, trang phục và đạo cụ theo [danh mục](../assets/sources/parts.json). Giữ ngón liền với tay. Vương miện là lưới riêng theo xương đầu. Hai ống tay riêng, váy giữ nếp. `COL_Anatomy` chỉ chứa mốc định vị. Lớp proxy va chạm sẽ bổ sung khi kiểm tra biến dạng.
 - `ThroneRoot` mang `ThroneMesh`, `Grip_L`, `Grip_R`. Hai mốc cục bộ lấy từ Rig 05 đã kiểm tra SHA-256 rồi ghi bằng mm vào [prop.json](../assets/props/throne/prop.json). Hệ thống kiểm tra khoảng cách tới bề mặt trong 0,01 mm. Tương lai ngai dẫn hai tay qua IK. Chỉ xác định `ImpactSocket` khi có mặt va chạm đã kiểm chứng.
-- [character.json](../assets/characters/queen/character.json) phiên bản 1 xác định nguồn, tám lớp hiện hành, số tam giác và ánh xạ riêng cho nghiên cứu 04. Pipeline kiểm tra từng mã băm đầu vào, khóa hình học tĩnh, kiểm tra giao tam giác, nhập lại GLB và kiểm tra UV trên bộ phận có texture. Validator kiểm tra GLB, node, cấu trúc cha con, ảnh nhúng, số tam giác và mã băm. Trình xem đo lại kích thước và mặt đất sau đổi trục.
+- [character.json](../assets/characters/queen/character.json) phiên bản 2 dùng [schema chung](../assets/characters/character.schema.json) cho Vua và Hậu. Hậu khai báo tám lớp hiện hành, đặt số tam giác và ánh xạ riêng cho nghiên cứu 04 trong `extensions`. Pipeline kiểm tra từng mã băm đầu vào, khóa hình học tĩnh, kiểm tra giao tam giác, nhập lại GLB và kiểm tra UV trên bộ phận có texture. Validator kiểm tra GLB, node, cấu trúc cha con, ảnh nhúng, số tam giác và mã băm. Trình xem đo lại kích thước và mặt đất sau đổi trục.
 - Vite + Three.js + JavaScript phục vụ lab theo ADR-001. React, R3F và TypeScript vẫn dành cho sản phẩm sau lab. Khi tích hợp game, luật cờ quyết định trạng thái. Diễn xuất chỉ đọc giao dịch hợp lệ, không thay kết quả.
 - Chưa nghiệm thu mỹ thuật, phát hành, hiệu năng toàn bàn hay quyền phân phối. Hình, clip nghiên cứu, dữ liệu lớn và bí mật nằm ngoài Git. Tài sản mới cần hồ sơ nguồn, phiên bản, chi phí thực tế, người duyệt và mã băm theo SPEC cũ §6.6.
 
@@ -106,6 +106,10 @@ Theo [ADR-029](decisions/029-humanoid.md), dựng độc lập Vua và Hậu t�
 ## 5A–5E · Kiểm chứng quy trình chuyển động
 
 Theo [ADR-030](decisions/030-motion-comparison.md), đối chiếu Rig 05 với Hậu Master và 20k theo pha và nhịp gốc, thử hai kiểu chống má khi ngồi trên cả hai bên và nối đứng, đi, xoay trên Hậu rồi Vua. Dùng bản thử riêng để đo tiếp xúc, dung lượng, công sức và độ ổn định. [Biên bản](validation/motion-comparison.md) ghi kết quả, giới hạn và mã băm. Chủ dự án đã duyệt toàn bộ 5A–5E ngày 22/12/2026. Đóng giai đoạn 5 ở tag `stage-5-stable`. Chưa mở giai đoạn 6.
+
+## Bước 0 · Công việc kỹ thuật sau 5E
+
+Chủ dự án chốt riêng việc chuẩn hóa cấu hình và mã Front, so ngữ nghĩa trong bản dựng QA và giữ SHA nghiêm ngặt khi phát hành. Được thử tải clip rời của Vua và Hậu, trộn chuyển động và gắn hoặc nhả vật theo lệnh xác nhận. Được đo A/B hậu xử lý và quân nghỉ, khoanh vùng tiếp xúc và thử riêng normal map Vua. Giữ nguyên bản đã duyệt. Chờ duyệt trước khi sửa hình thể hoặc chuyển động. Chưa triển khai luật cờ. Xem [ADR-031](decisions/031-technical-qa.md) và [biên bản](validation/step0.md).
 
 ## Lộ trình tham khảo sau mốc hiện tại
 

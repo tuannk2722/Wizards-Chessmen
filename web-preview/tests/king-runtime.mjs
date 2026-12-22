@@ -53,11 +53,20 @@ try {
     if (tier === 16)
       for (const mode of ['seat', 'grip']) rows.push({ tier, mode, camera: 'near', quality: 'mid' })
   }
+  if (process.argv.includes('--ab')) {
+    rows.length = 0
+    for (const camera of ['near', 'wide']) {
+      for (const fx of [1, 0]) rows.push({ tier: 20, mode: 'board', quality: 'high', camera, fx })
+      for (const mode of ['idle', 'rest']) rows.push({ tier: 20, mode, quality: 'mid', camera })
+    }
+  }
   for (const scenario of rows) {
     const { tier, mode, camera, quality } = scenario
     await open(tier, new URLSearchParams({ ...scenario, test: 1 }))
+    for (const [id, value] of Object.entries({ mode, camera, quality, fx: String(scenario.fx ?? 0) }))
+      assert.equal(await page.inputValue('#' + id), value)
     const info = await page.evaluate(() => ({ count: lab.count, rigs: lab.rigs }))
-    const count = ['idle', 'board', 'switch'].includes(mode) ? 32 : mode === 'pair' ? 2 : 1
+    const count = ['idle', 'board', 'rest', 'switch'].includes(mode) ? 32 : mode === 'pair' ? 2 : 1
     assert.equal(info.count, count)
     assert.equal(info.rigs, mode === 'idle' ? 4 : Math.min(2, count))
     const poses = await page.evaluate((fraction) => {
@@ -88,14 +97,19 @@ try {
             r.geometries === result.resources[0].geometries && r.textures === result.resources[0].textures,
         ),
       )
-      assert.equal(result.fx, quality === 'high')
+      assert.equal(result.fx, scenario.fx === 1)
+      if (mode === 'rest') {
+        const original = report.results.find(r => r.camera === camera && r.mode === 'idle')
+        assert.equal(result.triangles, original.triangles)
+        assert.ok(result.calls < original.calls)
+      }
     }
     console.log(tier, mode, camera, quality, result.fps?.toFixed(1), result.frame?.p95, result.gpuName)
     report.results.push({ ...scenario, ...info, poses, ...result })
     await writeFile(new URL('measurements.json', dst), JSON.stringify(report))
-    if (quality === 'mid' && (tier === 16 || mode === 'board')) {
+    if (process.argv.includes('--ab') || (quality === 'mid' && (tier === 16 || mode === 'board'))) {
       await page.evaluate(() => lab.draw(lab.last * 0.45))
-      await page.screenshot({ path: fileURLToPath(new URL([tier, mode, camera].join('-') + '.png', dst)) })
+      await page.screenshot({ path: fileURLToPath(new URL([tier, mode, camera, scenario.fx ?? 0].join('-') + '.png', dst)) })
     }
     assert.deepEqual(report.errors, [])
   }

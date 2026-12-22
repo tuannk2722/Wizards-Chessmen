@@ -173,24 +173,41 @@ try {
     for (const speed of ['1', '.25']) {
       await page.selectOption('#speed', speed)
       for (const direction of [1, -1]) {
-        await page.evaluate((d) => lab.draw(d === 1 ? 0 : 119), direction)
-        await page.click('#play')
-        const times = await page.evaluate(
-          async (ms) => {
-            let t = performance.now(),
-              start = t
-            const gaps = []
-            while (t - start < ms) {
-              const next = await new Promise(requestAnimationFrame)
-              gaps.push(next - t)
-              t = next
+        // Start and stop inside the browser, on the renderer's RAF clock.
+        // A delayed Playwright click used to let the wrapped timeline advance.
+        const trace = await page.evaluate(async (dir) => {
+          const play = document.querySelector('#play')
+          const time = document.querySelector('#time')
+          const next = () => new Promise(requestAnimationFrame)
+          lab.draw(dir === 1 ? 0 : 119)
+          let now = await next()
+          const start = now
+          const samples = []
+          play.click()
+          try {
+            let elapsed = 0
+            while (elapsed < 3900 / +document.querySelector('#speed').value) {
+              const tick = await next()
+              const gap = tick - now
+              elapsed += Math.min(100, gap)
+              samples.push([gap, +time.value])
+              now = tick
+              if (now - start > 60000) throw Error('Playback stalled')
             }
-            return gaps.slice(2).sort((a, b) => a - b)
-          },
-          speed === '1' ? 3940 : 15700,
-        )
-        await page.click('#play')
-        const frame = +(await page.inputValue('#time'))
+          } finally {
+            play.click()
+          }
+          return samples
+        }, direction)
+        const times = trace.map(([gap]) => gap).sort((a, b) => a - b)
+        let expected = direction === 1 ? 0 : 119
+        for (const [gap, actual] of trace) {
+          expected += direction * Math.min(100, gap) * 0.03 * Number(speed)
+          const error = Math.abs(actual - expected)
+          assert.ok(Math.min(error, Math.abs(error - 120)) <= 1, JSON.stringify({ actual, expected, speed, direction }))
+        }
+        const frame = trace.at(-1)[1]
+        assert.equal(+await page.inputValue('#time'), frame, 'Playback did not pause')
         assert.ok(direction === 1 ? frame > 60 || frame < 8 : frame < 60 || frame > 112, frame)
         report[lod][speed + '/' + direction] = {
           frames: times.length,

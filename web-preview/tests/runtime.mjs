@@ -1,16 +1,25 @@
 import { benchmark } from './benchmark.mjs'
 import { checkQueenAnimation, samples } from './samples.mjs'
 import assert from 'node:assert/strict'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import validator from 'gltf-validator'
-import { hash } from '../scripts/contract.mjs'
+import { hash, verifyApproval } from '../scripts/contract.mjs'
 import { dir, serve } from '../scripts/runtime.mjs'
 
 const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
 assert.equal(lock.level, 20)
 const checkOnly = process.argv.includes('--locked')
-const levels = checkOnly ? [lock.level] : [10, 20, 40]
+const compare = process.argv[2] === '--ab'
+const levels = checkOnly || compare ? [lock.level] : [10, 20, 40]
+let output = dir
+if (compare) {
+  const run = process.argv[3] ?? String(Date.now())
+  assert.match(run, /^[\w-]+$/)
+  output = '../artifacts/queen-runtime/' + run + '/'
+  await mkdir('../artifacts/queen-runtime', { recursive: true })
+  await mkdir(output)
+}
 const validation = {}
 const masters = {}
 for (const [clip, file] of Object.entries({
@@ -26,7 +35,7 @@ for (const [clip, file] of Object.entries({
 async function verify(name, sha) {
   const bytes = await readFile(dir + name + '.glb')
   if (sha) assert.equal(hash(bytes), sha)
-  if (name.startsWith('20-')) assert.equal(hash(bytes), lock.sha256[name + '.glb'], name)
+  if (name.startsWith('20-')) verifyApproval(bytes, lock.sha256[name + '.glb'], 'queen-runtime/' + name + '.glb')
   const { issues } = await validator.validateBytes(new Uint8Array(bytes))
   validation[name] = {
     bytes: bytes.length,
@@ -71,7 +80,7 @@ const base = 'http://127.0.0.1:' + server.address().port + '/'
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-precise-memory-info'] })
 const errors = []
 const report = { date: new Date(), version: browser.version(), validation, results: [] }
-try {
+async function run() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
@@ -82,7 +91,7 @@ try {
     await page.goto(base + '?test=1&mode=' + mode + '&lod=' + lod + '&quality=' + quality + '&fx=' + fx)
     await ready()
   }
-  for (const [mode, lod, quality, fx = 0] of [
+  const cases = [
     ['seat', 'Master', 'low'],
     ['seat', 10, 'low'],
     ['seat', 20, 'low'],
@@ -94,8 +103,12 @@ try {
     ['board', 20, 'mid'],
     ['board', 20, 'high'],
     ['board', 20, 'high', 1],
-  ]) {
+  ]
+  for (const [mode, lod, quality, fx = 0] of cases) {
+    if (compare && quality !== 'high') continue
     await open(mode, lod, quality, fx)
+    for (const [id, value] of Object.entries({ mode, lod, quality, fx }))
+      assert.equal(await page.inputValue('#' + id), String(value))
     const row = await page.evaluate(benchmark, {
       rounds: mode === 'board' && lod === 10 ? 5 : 2,
       frames: 120,
@@ -112,12 +125,14 @@ try {
       row.gpuName,
     )
     assert.equal(errors.length, 0, errors.join('\n'))
+    assert.equal(row.fx, Boolean(fx))
     const first = row.resources[0]
     for (const r of row.resources)
       assert.ok(r.geometries === first.geometries && r.textures === first.textures)
     report.results.push({ mode, lod, quality, ...row })
-    await writeFile(dir + 'measurements.json', JSON.stringify(report))
+    await writeFile(output + 'measurements.json', JSON.stringify(report))
   }
+  if (compare) return
   await page.route('**/20-seat.glb', (r) => r.fulfill({ status: 404 }))
   await page.goto(base)
   await page.waitForSelector('#load a')
@@ -198,6 +213,9 @@ try {
     }
   assert.deepEqual(errors, [])
   await writeFile(dir + 'browser.json', JSON.stringify({ ...report, recovery: true }))
+}
+try {
+  await run()
 } finally {
   await browser.close()
   server.close()

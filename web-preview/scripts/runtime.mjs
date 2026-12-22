@@ -22,6 +22,10 @@ export async function serve(port, study = 'runtime') {
   const html = await readFile('study/' + entry + '.html', 'utf8')
   await writeFile(folder + 'index.html', html.replaceAll('{{study}}', study))
   if (runtime) await writeFile(dir + 'results.html', await readFile('study/results.html'))
+  return serveFiles(port, folder, runtime ? ref : {})
+}
+
+export async function serveFiles(port, folder, aliases = {}) {
   const server = createServer(async (req, res) => {
     const path = req.url.split('?')[0].slice(1) || 'index.html'
     const type = {
@@ -30,10 +34,11 @@ export async function serve(port, study = 'runtime') {
       js: 'text/javascript',
       png: 'image/png',
       json: 'application/json',
+      gz: 'application/gzip',
     }[path.split('.').pop()]
     try {
-      if (!/^[\w-]+\.(glb|html|js|png|json)$/.test(path)) throw Error()
-      const bytes = await readFile(runtime && ref[path] ? '../validation/latest/' + ref[path] : folder + path)
+      if (!/^[\w-]+\.(glb|html|js|png|json|json\.gz)$/.test(path)) throw Error()
+      const bytes = await readFile(aliases[path] ? '../validation/latest/' + aliases[path] : folder + path)
       res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' })
       res.end(bytes)
     } catch {
@@ -48,6 +53,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const ports = { runtime: 8770, grip: 8771, gait: 8772, lift: 8773 }
   const study = Object.keys(ports).find((key) => process.argv.includes('--' + key)) ?? 'runtime'
   const port = ports[study]
-  await serve(port, study)
-  console.log('http://127.0.0.1:' + port + '/')
+  if (process.argv.includes('--clips')) {
+    await serveFiles(8774, '../artifacts/step0/clips/')
+    console.log('http://127.0.0.1:8774/')
+  } else {
+    await serve(port, study)
+    console.log('http://127.0.0.1:' + port + '/')
+  }
 }

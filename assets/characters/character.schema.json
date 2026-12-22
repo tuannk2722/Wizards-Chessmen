@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cấu hình quân cờ v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "label", "family", "root", "source", "collections", "extensions"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "label": { "$ref": "#/$defs/text" },
+    "family": { "$ref": "#/$defs/text" },
+    "root": { "$ref": "#/$defs/text" },
+    "source": { "type": "string", "pattern": "^(retopo04|m3b)/([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.blend$" },
+    "collections": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^COL_[A-Za-z0-9_]+$": {
+          "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": { "not": { "enum": ["schemaVersion", "id", "label", "family", "root", "source", "collections", "extensions"] } }
+    }
+  },
+  "$defs": { "text": { "type": "string", "pattern": "\\S" } },
+  "if": { "properties": { "id": { "const": "queen" } } },
+  "then": {
+    "properties": {
+      "source": { "const": "retopo04/rest.blend" },
+      "extensions": {
+        "required": ["version", "defaultPose", "anatomy", "poses", "parts", "referencePoses", "referenceParts"],
+        "additionalProperties": false,
+        "properties": {
+          "version": { "$ref": "#/$defs/text" },
+          "defaultPose": { "enum": ["rest", "seat", "flex"] },
+          "anatomy": { "const": "m3b/rest-masters/queen_body.blend" },
+          "poses": { "type": "object", "required": ["rest", "seat", "flex"], "maxProperties": 3 },
+          "parts": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+          "referencePoses": { "type": "object", "required": ["rest", "seat", "flex"] },
+          "referenceParts": { "type": "object", "required": ["figure", "fabric", "sleeveL", "sleeveR"] }
+        }
+      }
+    }
+  }
+}

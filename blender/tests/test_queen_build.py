@@ -46,10 +46,34 @@ class QueenBuildTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build.build("../queen")
             prepare.assert_not_called()
-            spec = {"id": "queen", "schemaVersion": 1}
+            spec = json.loads(
+                (
+                    Path(__file__).resolve().parents[2]
+                    / "assets/characters/queen/character.json"
+                ).read_text(encoding="utf8")
+            )
             config.write_text(json.dumps(spec))
             build.build("queen")
-            prepare.assert_called_once_with(spec)
+            prepare.assert_called_once_with(spec | spec["extensions"])
+
+    def test_v2_rejects_overrides_unknown_inputs_and_repeated_parts(self):
+        from pipeline.character import load_character
+
+        config = build.ASSETS / "characters/queen/character.json"
+        data = json.loads(config.read_text(encoding="utf8"))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "character.json"
+            for patch in (
+                {"schemaVersion": 1},
+                {"source": "retopo04/../rest.blend"},
+                {"collections": {"COL_Body": ["Body", "Body"]}},
+                {"extensions": data["extensions"] | {"root": "wrong"}},
+                {"extensions": data["extensions"] | {"defaultPose": "wrong"}},
+                {"anatomy": "legacy"},
+            ):
+                path.write_text(json.dumps(data | patch))
+                with self.subTest(change=list(patch)), self.assertRaises(ValueError):
+                    load_character(path, "queen")
 
     def test_clean_stage_refuses_existing_outputs(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -71,6 +95,8 @@ class QueenBuildTests(unittest.TestCase):
                 "blender/pipeline/export/authoring.py",
                 "web-preview/package-lock.json",
                 "assets/characters/queen/studies.json",
+                "assets/characters/character.schema.json",
+                "blender/characters/queen/front_anatomy.py",
             ):
                 self.assertTrue((destination / name).is_file(), name)
             with self.assertRaises(FileExistsError):

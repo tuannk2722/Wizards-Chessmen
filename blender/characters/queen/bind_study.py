@@ -1,4 +1,5 @@
 """Queen-specific landmark interpretation and FK loads, in metres and degrees."""
+
 from math import radians
 
 from characters.queen.binding import SIDES, ramp
@@ -30,7 +31,11 @@ def samples(steps):
 
 
 def pivot(center, axis, angle):
-    return Matrix.Translation(center) @ Matrix.Rotation(radians(angle), 4, axis) @ Matrix.Translation(-Vector(center))
+    return (
+        Matrix.Translation(center)
+        @ Matrix.Rotation(radians(angle), 4, axis)
+        @ Matrix.Translation(-Vector(center))
+    )
 
 
 def transforms(bones, load):
@@ -44,35 +49,40 @@ def transforms(bones, load):
         legs[thigh] = pivot(bones[thigh][1], "X", -hip)
         legs[shin] = legs[thigh] @ pivot(knee, "X", hip)
         travel += (legs[shin] @ knee - knee) / 2
-    pelvis = Matrix.Translation((0, -.40 * travel.y, -travel.z))
+    pelvis = Matrix.Translation((0, -0.40 * travel.y, -travel.z))
     result = {"Pelvis": pelvis}
-    result["SkirtUpper"] = pelvis @ legs["Thigh_L"].lerp(legs["Thigh_R"], .5)
+    result["SkirtUpper"] = pelvis @ legs["Thigh_L"].lerp(legs["Thigh_R"], 0.5)
     fold = (hip / 73) ** 2
-    result["SkirtUpper"].translation += Vector((0, -.0037, .0027)) * fold
+    result["SkirtUpper"].translation += Vector((0, -0.0037, 0.0027)) * fold
     result["SkirtKnee"] = result["SkirtUpper"].copy()
-    result["SkirtKnee"].translation += Vector((0, .004, -.006)) * fold
-    result["SkirtHem"] = pelvis @ legs["Shin_L"].lerp(legs["Shin_R"], .5)
+    result["SkirtKnee"].translation += Vector((0, 0.004, -0.006)) * fold
+    result["SkirtHem"] = pelvis @ legs["Shin_L"].lerp(legs["Shin_R"], 0.5)
     result["SkirtBack"] = result["SkirtHem"].copy()
-    result["SkirtHem"].translation.y += .0036 * fold
-    result["SkirtBack"].translation.y += .011 * fold
+    result["SkirtHem"].translation.y += 0.0036 * fold
+    result["SkirtBack"].translation.y += 0.011 * fold
     for name, matrix in legs.items():
         result[name] = pelvis @ matrix
     for side, sign in SIDES.items():
         upper, lower, hand = "UpperArm_" + side, "Forearm_" + side, "Hand_" + side
         origin = bones[upper][1]
-        result[upper] = pelvis @ pivot(origin, "Y", sign * shoulder) @ pivot(origin, "X", roll)
-        result[upper].translation.x += sign * max(0, shoulder) * .0039 / 68
+        result[upper] = (
+            pelvis @ pivot(origin, "Y", sign * shoulder) @ pivot(origin, "X", roll)
+        )
+        result[upper].translation.x += sign * max(0, shoulder) * 0.0039 / 68
         result["Mantle_" + side] = result[upper] @ pivot(origin, "X", -roll)
         result[lower] = result[upper] @ pivot(bones[lower][1], "Z", -sign * elbow)
         axis = Vector(bones[hand][1]) - Vector(bones[lower][1])
-        result[hand] = (result[lower] @ pivot(bones[hand][1], axis, sign * twist)
-                        @ pivot(bones[hand][1], "Y", sign * wrist))
+        result[hand] = (
+            result[lower]
+            @ pivot(bones[hand][1], axis, sign * twist)
+            @ pivot(bones[hand][1], "Y", sign * wrist)
+        )
         # Turn the bell away from the flank as the forearm drops.
         drop = ramp(shoulder, 32, 65)
         drape = pivot(bones[lower][1], "X", -43 * drop)
         result["Cuff_" + side] = result[lower] @ drape
         flare = result["Cuff_" + side].copy()
-        flare.translation.x += sign * .0036 * drop * ramp(elbow, 15, 80)
+        flare.translation.x += sign * 0.0036 * drop * ramp(elbow, 15, 80)
         result["Flare_" + side] = flare
     return result
 

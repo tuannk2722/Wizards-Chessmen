@@ -13,7 +13,10 @@ class SourceTests(unittest.TestCase):
         verify(INDEX / "m3b.sha256", CHECKSUM)
         self.assertEqual(len(M3B), 55)
         for name in M3B:
-            if name.startswith(("centered/", "rest-masters/", "posed-targets/")) or name == "lineup/manifest.json":
+            if (
+                name.startswith(("centered/", "rest-masters/", "posed-targets/"))
+                or name == "lineup/manifest.json"
+            ):
                 master("m3b/" + name)
             elif name.startswith("originals/"):
                 verify(ASSETS / name, M3B[name])
@@ -23,7 +26,11 @@ class SourceTests(unittest.TestCase):
             verify(ASSETS / "originals/rig05" / name, checksum)
 
     def test_no_fallback_to_prior_outputs(self):
-        for key in ("rig05/queen.blend", "validation/latest/queen.blend", "retopo04/../other.blend"):
+        for key in (
+            "rig05/queen.blend",
+            "validation/latest/queen.blend",
+            "retopo04/../other.blend",
+        ):
             with self.assertRaises((KeyError, ValueError)):
                 master(key)
 

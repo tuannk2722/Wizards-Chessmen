@@ -8,7 +8,8 @@ from pathlib import Path
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pipeline.sources import ROOT, master, verify
+from pipeline.validation.rebuild import blender_command, stage_character, trial_options
+from pipeline.validation.runtime import verify_trial
 
 SOURCES = ("m3b/rest-masters/king_cloak.blend", "m3b/centered/king.blend")
 # GLBs accepted before 4F. BLEND headers vary even when the payload is identical.
@@ -23,36 +24,10 @@ REFERENCE = {
 
 
 def stage(destination):
-    sources = [master(name) for name in SOURCES]
-    paths = subprocess.check_output(
-        [
-            "git",
-            "ls-files",
-            "-z",
-            "--",
-            "blender",
-            "web-preview",
-            "assets/sources",
-            "assets/characters/king",
-            "assets/props/sword",
-            "assets/props/scabbard",
-            "assets/props/king_throne",
-        ],
-        cwd=ROOT,
-    ).decode("utf8")
-    destination.mkdir(parents=True, exist_ok=False)
-    for path in paths.split("\0"):
-        if path:
-            if Path(path).suffix in (".glb", ".blend"):
-                raise ValueError(path)
-            sources.append(ROOT / path)
-    for source in sources:
-        target = destination / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+    stage_character(destination, "king", SOURCES, ("sword", "scabbard", "king_throne"))
 
 
-def run(destination):
+def run(destination, qa_threads=None):
     stage(destination)
 
     def execute(*cmd, cwd=destination):
@@ -61,31 +36,25 @@ def run(destination):
         subprocess.run(cmd, cwd=cwd, check=True)
         print("Elapsed", round(perf_counter() - start, 2), flush=True)
 
-    def blender(name, *args, threads=2):
-        execute(
-            "blender",
-            "-b",
-            "-t",
-            str(threads),
-            "--factory-startup",
-            "--disable-autoexec",
-            "--python-exit-code",
-            "1",
-            "-P",
-            f"blender/tools/{name}.py",
-            *(("--", *args) if args else ()),
-        )
+    def blender(name, *args, threads=None):
+        execute(*blender_command(name, threads or qa_threads or 2, *args))
 
+    # Retain the historical topology for both decimations. Unlike the
+    # GLB packing, changing the worker count here changes the surface.
     blender("build", "king", threads=1)
-    # The approved 4C throne was reduced in a separate four-thread job.
     blender("rebuild_king_throne", threads=4)
     blender("rig_king")
     qa = destination / "validation/latest"
     for name, sha in REFERENCE.items():
         if not name.startswith("king-4c"):
-            verify(qa / name, sha)
+            verify_trial(qa / name, sha, name, workspace=destination)
     blender("check_king_rebuild")
-    verify(qa / "king-4c/motion.glb", REFERENCE["king-4c/motion.glb"])
+    verify_trial(
+        qa / "king-4c/motion.glb",
+        REFERENCE["king-4c/motion.glb"],
+        "king-4c/motion.glb",
+        workspace=destination,
+    )
     blender("check_king_motion")
     blender("check_king_motion", "20")
     npm = shutil.which("npm.cmd") or shutil.which("npm")
@@ -107,4 +76,4 @@ def run(destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    run(parser.parse_args().destination.resolve())
+    run(*trial_options(parser))

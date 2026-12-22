@@ -1,5 +1,7 @@
 # Hậu · Chi phí hiển thị 3B.5
 
+> Sau 5E · [Kiểm tra lại vùng tì ghế và điều khiển hậu xử lý](step0.md). Giữ nguyên kết quả lịch sử bên dưới.
+
 Ngày 20/12/2026, chủ dự án mở phép thử theo [ADR-018](../decisions/018-queen-runtime.md) trên nhánh `feat/queen-sit-stand`, nền `10bace2`. Codex thực hiện và tự kiểm tra. Chưa có rà soát độc lập. Chủ dự án duyệt bản 20k để tiếp tục phát triển. Không dùng dịch vụ trả phí. Giữ nguyên nguồn 04, Front, Master Rig, ngai và các bài 3A, 3B. Tại thời điểm đo chưa mở 3C. Xem [biên bản 3F](queen-sync.md) để đối chiếu các bài sau.
 
 **Đã chốt 20k có pháp tuyến cho Hậu hoạt động. Trình xem mặc định dùng mức Vừa.** Giữ mức Thấp làm phương án dự phòng. 10k mất nhiều chi tiết và có cảnh báo dưới tay áo. 40k giữ đường bao tốt hơn nhưng chưa có atlas riêng. Chưa chốt khoảng cách tự đổi lưới.

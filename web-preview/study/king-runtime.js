@@ -1,11 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
-import { FXAAShader } from 'three/addons/shaders/FXAAShader.js'
+import { boardRenderer } from './runtime-board.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { batch, budgets, freeze } from './runtime-board.js'
 
@@ -20,10 +16,10 @@ for (const input of document.querySelectorAll('select')) {
 }
 const mode = $('mode').value,
   quality = $('quality').value
-const board = ['board', 'idle', 'switch'].includes(mode)
+const board = ['board', 'idle', 'rest', 'switch'].includes(mode)
 const pair = board || mode === 'pair'
 const low = quality === 'low',
-  idle = mode === 'idle'
+  idle = mode === 'idle' || mode === 'rest'
 const close = $('camera').value === 'near'
 const ivory = 0xf5d9a9,
   red = 0xab3940
@@ -115,7 +111,7 @@ async function main() {
         if (type === 'king' || type === 'queen') {
           if (!j) continue
           const source = type === 'king' ? king : queen
-          if (idle) {
+          if (mode === 'idle') {
             actor(source, type === 'king', x, y, true)
             continue
           }
@@ -163,23 +159,14 @@ async function main() {
     feet.map(([x, y]) => [x, y, 0, 0xffffff, 0.00006]),
     false,
   )
-  let composer, fxaa
-  if (quality === 'high') {
-    composer = new EffectComposer(renderer)
-    composer.addPass(new RenderPass(scene, camera))
-    composer.addPass(new OutputPass())
-    fxaa = new ShaderPass(FXAAShader)
-    composer.addPass(fxaa)
-  }
+  const output = boardRenderer(renderer, scene, camera, $('fx').value === '1')
   function resize() {
     const w = Math.round(innerWidth * scale),
       h = Math.round(innerHeight * scale)
     const half = close ? Math.max(0.082, ((pair ? 0.092 : 0.054) * h) / w) : Math.max(0.35, (0.38 * h) / w)
     Object.assign(camera, { left: (-half * w) / h, right: (half * w) / h, top: half, bottom: -half })
     camera.updateProjectionMatrix()
-    renderer.setSize(w, h, false)
-    composer?.setSize(w, h)
-    fxaa?.uniforms.resolution.value.set(1 / w, 1 / h)
+    output.resize(w, h)
   }
   resize()
   window.onresize = resize
@@ -205,8 +192,7 @@ async function main() {
       mixer.setTime(frame / 30)
     }
     renderer.info.reset()
-    if (composer) composer.render()
-    else renderer.render(scene, camera)
+    output.draw()
   }
   draw(0)
   $('load').hidden = true
@@ -216,7 +202,7 @@ async function main() {
     last,
     loadInfo,
     readyMs: performance.now() - start,
-    fx: !!composer,
+    fx: output.fx,
     count: feet.length,
     rigs: actors.length,
     poses: () => actors.map(({ mixer }) => {
