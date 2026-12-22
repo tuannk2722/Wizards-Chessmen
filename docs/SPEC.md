@@ -2,14 +2,15 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 23/12/2026 sau Bước 0. Đối chiếu mã tại `c22c1e8` và quyết định [ADR-032](decisions/032-animation-workflow.md). Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 23/12/2026 sau nghiệm thu 6A theo [ADR-033](decisions/033-queen-motion-selection.md). Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
 | Đã đóng | Nền [ADR-011](decisions/011-foundation.md), [Hậu 3F](validation/queen-sync.md), [Vua 4F](validation/king-closure.md) ở `stage-4-stable`, [5A–5E](validation/motion-comparison.md) ở `stage-5-stable` và [Bước 0 sau 5E](validation/step0.md). Bước 0 này khác bước bảo toàn nguồn ban đầu. |
 | Đã duyệt phương hướng | Sản xuất chuyển động kết hợp, agent tự tìm và sửa lỗi, so phương pháp trước khi nhân rộng. [6A–6E](STAGE-6.md) là kế hoạch đã duyệt. |
-| Đã duyệt và đóng tài liệu | Ngày 23/12/2026, chủ dự án duyệt toàn bộ hệ thống tài liệu mới. Xem [biên bản](validation/system-docs.md). Chưa mở 6A. Chờ chủ dự án giao bắt đầu trước khi thực hiện thử nghiệm. |
-| Chưa mở qua yêu cầu này | Dựng clip mới, đổi rig, hình thể, trọng số hay khóa, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
+| Đã duyệt và đóng tài liệu | Ngày 23/12/2026, chủ dự án duyệt toàn bộ hệ thống tài liệu mới. Xem [biên bản](validation/system-docs.md). |
+| Đã đóng 6A ngày 23/12/2026 | Chủ dự án duyệt Hậu đứng và đi một ô **A01 ở 30 Hz**, chống má phải **B02**. Xem [biên bản](validation/stage-6a.md) và [ADR-033](decisions/033-queen-motion-selection.md). Chưa có mốc tiếp theo đang mở. |
+| Chưa mở qua yêu cầu này | 6B trở đi, đổi rig, hình thể, trọng số hay khóa, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 

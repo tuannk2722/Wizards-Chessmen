@@ -4,6 +4,8 @@
 
 ## 6A · So phương pháp
 
+Xem [kết quả trên Hậu](validation/stage-6a.md) và [quyết định chọn A01, B02](decisions/033-queen-motion-selection.md). Phần dưới ghi kế hoạch thử ban đầu.
+
 **Câu hỏi quyết định.** Với chất lượng và độ chính xác tương đương hoặc tốt hơn, cách nào giảm thời gian làm và số lần chủ dự án phải tìm lỗi? Có thể chọn cách khác nhau cho chuyển động toàn thân và tương tác cận.
 
 ### Hai bài trên Hậu

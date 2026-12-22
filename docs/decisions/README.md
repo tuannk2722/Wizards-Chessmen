@@ -29,7 +29,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 | Hậu | [015 · Vận động](015-queen-motion.md), [016 · Ngai](016-throne.md), [017 · Ngồi đứng](017-queen-posture.md), [018 · 20k](018-queen-runtime.md), [019 · Tay](019-queen-grip.md), [020 · Đi xoay](020-queen-gait.md), [021 · Nâng](021-queen-lift.md), [022 · Đồng bộ](022-queen-sync.md) |
 | Vua | [023 · Hình thể](023-king-form.md), [024 · Rig](024-king-master.md), [025 · Chuyển động](025-king-motion.md), [026 · Ngai](026-king-seat.md), [027 · 20k](027-king-runtime.md) |
 | Hai nhân vật | [028 · Dùng chung](028-shared-pipeline.md), [029 · Đóng khung](029-humanoid.md), [030 · So chuyển động](030-motion-comparison.md), [031 · Bước 0](031-technical-qa.md) |
-| Phương pháp | [032 · Sản xuất chuyển động kết hợp](032-animation-workflow.md) |
+| Phương pháp | [032 · Sản xuất chuyển động kết hợp](032-animation-workflow.md), [033 · Chọn A01 và B02 cho Hậu](033-queen-motion-selection.md) |
 
 ## Kiểm tra xuất xứ khi cần
 

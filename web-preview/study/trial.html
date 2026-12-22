@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hậu · Phòng duyệt 6A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102327;color:#f5e9d0;font:15px system-ui;height:100dvh;display:flex;flex-direction:column}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 3vw}
+header{border-bottom:1px solid #395151}strong{font:24px Georgia;margin-right:auto}small{color:#b5d2cd;letter-spacing:2px}
+button,select{font:inherit;color:inherit;background:#213d40;border:1px solid #486361;border-radius:6px;padding:7px 11px}
+button:hover,select:hover{background:#345857}#play{background:#ebc88f;color:#152929;min-width:86px}
+main{position:relative;flex:1;min-height:120px}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;display:flex;pointer-events:none}#labels div{flex:1;text-align:center;padding:14px;border-left:1px solid #486361;font-weight:600}
+#status{position:absolute;top:45%;width:100%;text-align:center;color:#ffd89b}
+footer{background:#152e31}input{accent-color:#ebc88f}#time{flex:1;min-width:110px}output{font-variant-numeric:tabular-nums;min-width:98px}
+</style>
+<header><strong>Hậu <small> / 6A</small></strong>
+<select id="task"><option value="A">A · Đứng và đi 60 mm</option><option value="B">B · Chống má phải</option></select>
+<select id="lod"><option value="20">20k</option><option>Master</option></select>
+<select id="pair"></select></header>
+<nav><select id="angle"><option value="-35">Chéo phải</option><option value="0">Chính diện</option><option value="90">Bên trái</option><option value="-90">Bên phải</option><option value="180">Phía sau</option><option value="45">Chéo trái</option></select>
+<select id="zoom"><option value="full">Toàn thân</option><option value="face">Má và tay</option><option value="arms">Khuỷu và vai</option><option value="feet">Chân trụ</option><option value="stage">Cố định</option></select>
+<select id="layer"><option>Mặc đủ</option><option>Ẩn khăn</option><option>Ẩn vải</option></select>
+<label><input type="checkbox" id="phase"> Cùng pha</label><span id="marks"></span></nav>
+<main><canvas></canvas><div id="labels"></div><div id="status"></div></main>
+<footer><button id="play">Phát</button><button id="prev">−1</button><button id="next">+1</button>
+<input type="range" id="time" min="0" max="212" value="0" step="0.1"><output></output>
+<select id="speed"><option value="1">1×</option><option value=".5">0,5×</option><option value="0.25">0,25×</option><option value="-0.25">−0,25×</option><option value="-1">−1×</option></select>
+<label><input id="loop" type="checkbox" checked> Lặp</label></footer>
+<script src="viewer.js"></script></html>

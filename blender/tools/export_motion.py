@@ -42,9 +42,10 @@ def export_motion(scene, rows, morphs, directory=None, stem="motion", props=()):
         obj.select_set(True)
     path = directory / (stem + ".pending.glb")
     bake_selected(path, tangents=True, optimize=False)
+    fps = scene.render.fps
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.fps = 30
+    scene.render.fps = fps
     bpy.ops.import_scene.gltf(filepath=str(path))
     # The importer can create an Empty sharing the name of a morph mesh.
     if morphs:
