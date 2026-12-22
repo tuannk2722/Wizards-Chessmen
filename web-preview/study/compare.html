@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hậu · Đối chiếu chuyển động</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark;--ink:#f0eee4;--gold:#e9c27d;--line:#394646}
+  body{margin:0;background:#11191b;color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif}
+  main{max-width:1760px;margin:auto;padding:18px 3vw}
+  header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header{justify-content:space-between;margin-bottom:16px}
+  h1{margin:0;font:normal clamp(23px,2vw,34px) Georgia,serif}
+  b{color:var(--gold);letter-spacing:2px;font-size:12px}
+  a{color:var(--gold)}
+  button,select{border:1px solid #50605f;background:#192628;color:var(--ink);border-radius:6px;
+    padding:8px 10px;font:inherit;cursor:pointer;max-width:100%}
+  button:hover,select:hover{border-color:var(--gold)}
+  input{accent-color:var(--gold);cursor:pointer;vertical-align:middle}
+  #play{color:#152023;background:var(--gold);font-weight:600;width:102px}
+  #phase{color:var(--gold);font-weight:600}
+  #beats{margin:0 0 10px}
+  #gesture{border-block:1px solid var(--line);padding:10px 0;margin-bottom:10px}
+  .options{display:flex;gap:4px;padding:3px;background:#0c1416;border-radius:8px}
+  .options button{border-color:transparent;background:none;padding:6px 12px}
+  .options button[aria-pressed=true],#beats [value="90"]{border-color:var(--gold);background:#37352a;color:#ffdd9b}
+  .options button:disabled{opacity:.6}
+  #layers{display:inline-flex;flex-wrap:wrap;gap:8px}
+  label{white-space:nowrap}
+  #panels{display:flex;gap:1px;background:var(--line);margin:12px 0;border:1px solid var(--line)}
+  article{flex:1;min-width:0;text-align:center;background:#1a272a}
+  h2{font:normal 21px Georgia,serif;margin:12px 0 5px}
+  small,aside,footer{color:#b1c1be;font-size:14px}
+  canvas{width:100%;display:block;height:clamp(290px,53vh,780px)}
+  output{display:block;padding:6px 0;color:#eedab5;font-variant-numeric:tabular-nums}
+  #time{flex:1;min-width:120px}
+  footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;justify-content:space-between}
+  #notice{color:var(--gold)}
+  #notice:empty{display:none}
+  [hidden]{display:none!important}
+  @media(min-width:761px) {
+    body[data-ready="cheek"] main{padding-block:10px}
+    body[data-ready="cheek"] header{margin-bottom:10px}
+    body[data-ready="cheek"] canvas{height:clamp(290px,100dvh - 386px,780px)}
+    body[data-ready="cheek"] footer{margin-top:9px;padding-top:7px}
+    body[data-ready="cheek"] #panels{margin:9px 0}
+    body[data-ready="cheek"] #layers{gap:5px}
+    body[data-ready="cheek"] nav{font-size:14px;gap:7px}
+  }
+  @media(max-width:760px){
+    #panels{display:block} article{border-bottom:1px solid var(--line);padding-top:4px}
+    canvas{height:330px} h2{margin-top:4px} nav,.row{gap:6px}
+    select,button{padding:7px;font-size:14px} .row{position:sticky;bottom:0;background:#11191b;padding:8px 0}
+  }
+</style>
+<main>
+  <header><div><b>WIZARD’S CHESSMEN　/　05</b><h1>Hậu · Đối chiếu chuyển động</h1></div>
+  <nav>
+    <select id="phase" aria-label="Động tác"></select>
+    <select id="sync" aria-label="Đồng bộ"><option value="phase">Cùng pha</option><option value="real">Nhịp gốc</option></select>
+  </nav></header>
+  <nav id="gesture" hidden>
+    <div class="options" role="group" aria-label="Kiểu chống má">
+      <button data-style="Palm">1 · Lòng bàn tay</button><button data-style="Lewis">2 · Lewis</button>
+    </div>
+    <small>Tay của Hậu</small>
+    <div class="options" role="group" aria-label="Tay đỡ má của Hậu">
+      <button data-side="L">Trái</button><button data-side="R">Phải</button>
+    </div>
+  </nav>
+  <nav>
+    <select id="angle" aria-label="Góc nhìn"><option value="0">Trước</option><option value="45" selected>Chéo trái</option><option value="-45">Chéo phải</option><option value="90">Bên trái</option><option value="-90">Bên phải</option><option value="180">Sau</option></select>
+    <select id="focus" aria-label="Khung hình">
+      <option value="full">Toàn thân</option><option value="hands">Hai tay</option>
+      <option value="face">Má và tay</option><option value="elbow">Khuỷu tay</option>
+      <option value="palm" hidden>Bàn tay đỡ má</option><option value="other" hidden>Tay còn lại</option>
+      <option value="nape" hidden>Gáy</option>
+      <option value="legs">Chân</option><option value="bottom">Dưới gấu</option><option value="cuff">Lòng tay áo</option>
+    </select>
+    <label><input type="checkbox" id="cloth" checked> Trang phục</label>
+    <span id="layers" hidden>
+      <label><input type="checkbox" id="veil" data-layer="Veil" checked> Khăn</label>
+      <label><input type="checkbox" data-layer="Sleeve_L" checked> Ống trái</label>
+      <label><input type="checkbox" data-layer="Sleeve_R" checked> Ống phải</label>
+      <label><input type="checkbox" data-layer="Skirt" checked> Váy</label>
+      <label><input type="checkbox" data-layer="Drape" checked> Tà</label>
+      <label><input type="checkbox" data-layer="Fold" checked> Nếp</label>
+      <label><input type="checkbox" data-layer="Crown" checked> Vương miện</label>
+    </span>
+    <label><input type="checkbox" id="prop" checked> Ngai</label>
+    <label><input type="checkbox" id="follow" checked> Theo hướng thân</label>
+    <label><input type="checkbox" id="normal" checked> Pháp tuyến</label>
+  </nav>
+  <p id="notice" role="status">Đang kiểm tra dữ liệu…</p>
+  <section id="panels"></section>
+  <nav id="beats" hidden>
+    <button value="23">Nhấc tay</button><button value="69">Tì khuỷu</button>
+    <button value="90">Khung 90 · Đỡ má</button><button value="115">Nhả</button><button value="170">Trở về</button>
+  </nav>
+  <div class="row">
+    <button id="play">Phát</button>
+    <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="Tiến độ">
+    <select id="speed" aria-label="Tốc độ"><option value="1">1×</option><option value=".5">0,5×</option><option value=".25">0,25×</option></select>
+    <label><input type="checkbox" id="reverse"> Ngược</label>
+    <button id="reset">Về đầu</button>
+  </div>
+  <footer><aside id="note"></aside><!-- join --><a href="inventory.json">Bảng số đo GLB ↗</a></footer>
+</main>
+<script id="catalog" type="application/json"><!-- data --></script>
+<script><!-- viewer --></script>
+</html>

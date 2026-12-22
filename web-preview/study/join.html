@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5D · Chuyển động liên tục</title>
+<style>
+  :root{color-scheme:dark;font:15px system-ui;color:#f5ead4;background:#111e22}
+  *{box-sizing:border-box}body{margin:0;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;min-height:460px}
+  header,footer{padding:12px clamp(10px,3vw,40px)}
+  header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  strong{margin-right:auto;letter-spacing:.3px} b{color:#e7c08b}small{color:#bae0d8}
+  canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+  main{position:relative;background:#1c3034;min-height:120px}
+  button,select{background:#24393c;color:inherit;border:1px solid #41595c;border-radius:6px;padding:7px;font:inherit}
+  button,select,input{cursor:pointer}
+  button:hover{border-color:#e7c08b}
+  #play{background:#e7c08b;color:#111e22;min-width:66px;font-weight:600}
+  output{margin-left:auto;font-variant-numeric:tabular-nums}
+  input{accent-color:#e7c08b}#time{width:100%;margin:12px 0}
+  #error{position:absolute;top:20px;left:20px}
+  #phases{display:grid;grid-template-columns:92fr 120fr 89fr 15fr;gap:4px}
+  #phases button{background:none;border:none;padding:4px 0;text-align:left;font-size:14px;border-top:2px solid #49676a;border-radius:0}
+  #phases button.active{color:#e7c08b;border-color:#e7c08b}
+  @media(max-width:640px){:root{font-size:13px}strong{width:100%}header,nav{gap:5px}}
+</style>
+<header>
+  <strong><b>5D</b>　Chuyển động liên tục　<small>20k · 30 fps</small></strong>
+  <select id="piece" aria-label="Quân cờ"><option value="queen">Hậu</option><option value="king">Vua</option></select>
+  <select id="view" aria-label="Góc xem">
+    <option value="45">Chéo</option><option value="0">Trước</option><option value="90">Phải</option>
+    <option value="-90">Trái</option><option value="180">Sau</option>
+  </select>
+  <select id="zoom" aria-label="Khung hình">
+    <option value="stage">Toàn cảnh</option><option value="body">Theo người</option><option value="foot">Cận chân</option>
+  </select>
+  <label><input type="checkbox" id="clothes" checked>Trang phục</label>
+</header>
+<main><canvas></canvas><div id="error">Đang mở hai bản thử…</div></main>
+<footer>
+  <nav id="phases"><button data-start="0">Đứng lên</button><button data-start="92">Đi 60 mm</button><button data-start="212">Xoay 90°</button><button data-start="301">Dừng</button></nav>
+  <input type="range" min="0" max="316" step="0.25" value="0" id="time" aria-label="Khung">
+  <nav><button id="play">Phát</button><select id="speed" aria-label="Tốc độ"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
+   <label><input type="checkbox" id="reverse">Ngược</label><output id="clock"></output>
+  </nav>
+</footer>
+<!-- viewer -->
+</html>
