@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 26/12/2026 sau nghiệm thu 6C. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 26/12/2026 sau nghiệm thu 6D. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -11,8 +11,9 @@ Cập nhật ngày 26/12/2026 sau nghiệm thu 6C. Đây là nơi duy nhất ghi
 | Đã duyệt và đóng tài liệu | Ngày 23/12/2026, chủ dự án duyệt toàn bộ hệ thống tài liệu mới. Xem [biên bản](validation/system-docs.md). |
 | Đã đóng 6A ngày 23/12/2026 | Chủ dự án duyệt Hậu đứng và đi một ô **A01 ở 30 Hz**, chống má phải **B02**. Xem [biên bản](validation/stage-6a.md) và [ADR-033](decisions/033-queen-motion-selection.md). |
 | Đã đóng 6B ngày 23/12/2026 | Chủ dự án duyệt [cảnh làm việc Hậu Front](validation/stage-6b.md) lượt r3 cho A01 và B02 ở Master và 20k. Sau khi chỉnh IK tay cần đồng bộ vải trước khi về FK. |
-| Đã đóng 6C ngày 26/12/2026 | Chủ dự án duyệt [thư viện humanoid r2](validation/stage-6c.md) gồm 16 clip Hậu Front và bài đi 60 mm trên Vua ở Master và 20k. Giữ điều kiện nối và giới hạn trong biên bản. Chưa có mốc tiếp theo đang mở. |
-| Chưa mở qua yêu cầu này | 6D trở đi, đổi rig chuẩn, hình thể, trọng số hay khóa, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
+| Đã đóng 6C ngày 26/12/2026 | Chủ dự án duyệt [thư viện humanoid r2](validation/stage-6c.md) gồm 16 clip Hậu Front và bài đi 60 mm trên Vua ở Master và 20k. Giữ điều kiện nối và giới hạn trong biên bản. |
+| Đã đóng 6D ngày 26/12/2026 | Chủ dự án duyệt [ghép runtime r2](validation/stage-6d.md) trên Hậu và Vua 20k bằng lệnh thử. Giữ phạm vi và giới hạn trong biên bản. Chưa mở mốc tiếp theo. |
+| Chưa mở qua yêu cầu này | 6E trở đi, đổi rig chuẩn, hình thể, trọng số hay khóa, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 

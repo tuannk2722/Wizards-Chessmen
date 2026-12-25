@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**6D · Ghép runtime.** Mở `artifacts/6d/r2/index.html` bằng Chrome. Chọn quân, hướng, số ô rồi nhấn **Phát**. [Cách dựng](#assembly6d) · [Bằng chứng và giới hạn](docs/validation/stage-6d.md).
+
 **6C · Thư viện chuyển động.** Mở `artifacts/6c/r2/index.html` bằng Chrome. Chọn Hậu hoặc Vua, mức lưới, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
 
 **6B · Cảnh làm việc Hậu.** Mở `artifacts/6b/r3/index.html` bằng Chrome để xem A01 hoặc B02 trên 20k và Master. [Cách dựng và chỉnh tư thế](#work6b) · [Biên bản kiểm tra](docs/validation/stage-6b.md).
@@ -33,10 +35,26 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Dựng độc lập | [4F hai quân](#4f) hoặc [3F Hậu](#3f), dùng thư mục mới |
 | Hậu từ nguồn | [Master](#master) → [3A](#3a) → [3B](#3b) → [Đồng bộ](#sync) → [3B.5](#runtime) → [3C](#3c) → [3D](#3d) → [3E](#3e) → [3F](#3f) |
 | Vua | [4A](#4a) → [4B](#4b) → [4C](#4c) → [4D](#4d) → [4E](#4e) → [4F](#4f) |
-| Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) → [6B](#work6b) → [6C](#library6c) |
+| Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) → [6B](#work6b) → [6C](#library6c) → [6D](#assembly6d) |
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="assembly6d"></a>
+
+## 6D · Ghép runtime
+
+Cần thư viện 6C trong `assets/animations/humanoid/{queen,king}`, phụ thuộc web, Chrome và FFmpeg. Chọn tên lượt mới. Lệnh đầu đối chiếu SHA-256 model và clip với manifest rồi đóng gói trang ngoại tuyến. Lệnh sau ghi kết quả vào thư mục `chrome-*` riêng. Thêm `--quick` để bỏ ảnh và đo hiệu năng.
+
+~~~powershell
+$take = 'review6d'
+node web-preview/scripts/assembly.mjs $take
+if ($LASTEXITCODE) { throw '6D build' }
+node web-preview/tests/assembly.mjs $take
+if ($LASTEXITCODE) { throw '6D Chrome' }
+~~~
+
+Mở `artifacts/6d/<tên lượt>/index.html`. Khi đi thẳng, chọn **Thêm 1 ô** trước pha hãm hoặc cho Hậu rẽ tại tâm gần nhất còn kịp hãm. Đổi bài để đặt lại dàn cảnh. Tốc độ âm dùng để xem ngược. **Thử thiếu clip** chuyển nhanh tới đích, bỏ chọn để thử lại. Đây là lệnh thử độc lập với luật cờ.
 
 <a id="library6c"></a>
 

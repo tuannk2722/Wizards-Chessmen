@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6D · Ghép chuyển động</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14262a;color:#edf3eb;font:15px system-ui}
+main{display:grid;grid-template-columns:1fr 310px;height:100dvh}
+section{min-width:0;display:grid;grid-template-rows:1fr auto;min-height:0}
+canvas{width:100%;height:100%;min-height:0;display:block}
+aside,footer{padding:20px;overflow:auto}aside{background:#102125}
+h1{font:26px Georgia;color:#ffdda1;margin:8px 0 20px}
+small,output{color:#aacbc7}label{display:block;margin:12px 0 5px}
+select,button{border:1px solid #496766;background:#213c40;border-radius:6px;color:inherit;padding:8px;font:inherit}
+select{width:100%}button{cursor:pointer}button:hover{border-color:#f5d093}button:disabled{opacity:.45;cursor:default}
+#play{background:#eac68c;color:#172a2a}div{display:flex;gap:7px;margin-top:10px;align-items:center}
+input{accent-color:#eac68c}#time{width:100%}output{display:block;margin-top:12px}#speed{width:auto}
+@media(max-width:740px){main{grid-template-columns:1fr;height:auto}section{height:64dvh}aside{overflow:visible}}
+</style>
+<main>
+<section><canvas></canvas><footer>
+<output id="phase">Đang đọc thư viện…</output>
+<input type="range" id="time" aria-label="Khung" min="0" step=".25" value="0">
+<div><button id="play">Phát</button><button id="reset">Về đầu</button><button id="skip">Bỏ qua</button>
+<select id="speed" aria-label="Tốc độ"><option>-1</option><option>-0.25</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select> ×</div>
+</footer></section>
+<aside>
+<small>6D &nbsp; / &nbsp; LỆNH THỬ · 20K</small><h1>Ghép chuyển động</h1>
+<label for="piece">Quân</label><select id="piece"><option value="queen">Hậu Front</option><option value="king">Vua</option></select>
+<label for="task">Bài thử</label><select id="task"><option value="walk">Đi liên tục</option><option value="seat">Chống má · đứng · nhìn · ngồi</option><option value="left">Nâng và nhả trái</option><option value="right">Nâng và nhả phải</option><option value="rise">Đứng · đi · rẽ · đi</option></select>
+<label for="heading">Hướng xuất phát</label><select id="heading"></select>
+<label for="cells">Quãng đi (ô)</label><select id="cells"></select>
+<div><button id="extend">Thêm 1 ô</button><button id="left">Rẽ trái</button><button id="right">Rẽ phải</button></div>
+<output id="note"></output>
+<label for="view">Góc quan sát</label><select id="view"><option value="35">Chéo</option><option value="0">Trước</option><option value="90">Bên trái</option><option value="-90">Bên phải</option><option value="180">Sau</option><option value="board">Góc chơi</option></select>
+<label for="zoom">Khung hình</label><select id="zoom"><option value="body">Toàn thân</option><option value="feet">Chân trụ · ẩn vải</option><option value="hands">Hai tay</option><option value="wide">Toàn đường</option></select>
+<label><input type="checkbox" id="missing"> Thử thiếu clip</label>
+<small>Ô 60 mm · Không kiểm luật cờ</small>
+</aside></main>
+<script src="library.js"></script><script src="viewer.js"></script>
+</html>
