@@ -40,4 +40,10 @@ Windows 11, i7-1255U, Intel UHD, Node 24.22.3, Three.js 0.187.0, Playwright Core
 | Hậu | 9 | 60,0 / 60,0 | 60,0 / 60,0 | 17 ms |
 | Vua | 10 | 60,0 / 60,0 | 60,0 / 59,6 | 17 ms |
 
-Dùng dữ liệu nội bộ, không gửi ra ngoài, không dùng credit. Hai tài liệu gốc trong Downloads khớp [hồ sơ nền](foundation.md), áp dụng mục 6.3 về grip và mục 11 về họ humanoid. Làm và kiểm trong phiên ngày 26/12, không có nhật ký tách riêng giờ lao động. Chủ dự án chưa phải sửa xương, chưa đo công duyệt. Giữ r2 và dữ liệu tạm đến khi nghiệm thu.
+Dùng dữ liệu nội bộ, không gửi ra ngoài, không dùng credit. Hai tài liệu gốc trong Downloads khớp [hồ sơ nền](foundation.md), áp dụng mục 6.3 về grip và mục 11 về họ humanoid. Làm và kiểm trong phiên ngày 26/12, không có nhật ký tách riêng giờ lao động. Chủ dự án chưa phải sửa xương, chưa đo công duyệt.
+
+## Dọn sau nghiệm thu ngày 26/12/2026
+
+Sau khi chốt tại `1d9ba3f`, gom khung và góc cận theo bài trong `web-preview/tests/assembly.mjs`, kiểm số khung theo số góc và tính kích thước bảng ảnh từ các mẫu. Chạy lại hai lệnh 6D với `close6d`. Ba tệp trang, 60 ảnh, bảng ảnh và `shots.json` trùng SHA-256 với r2. Chrome qua 112 đường đi và các ca ghép, điều khiển, phục hồi. Giữ kết quả ở `artifacts/6d/close-results.json`.
+
+Đã chuyển 79 tệp tạm (39.193.708 byte) của `dev1`, `dev2`, `r1` và `close6d` vào Thùng rác. Xem `artifacts/6d/cleanup.json`. Giữ bằng chứng Blender và toàn bộ r2. Sau dọn, 71 tệp r2 khớp `artifacts/6d/approved.json`. Chrome mở lại năm bài Hậu, phát Walk của Vua và video. Cả tám kiểm thử Node đều qua.

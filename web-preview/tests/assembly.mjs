@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
@@ -116,19 +116,25 @@ function measure() {
 
 async function review() {
   const views = ['0', '90', '-90', '180', '35', 'board']
+  const lift = { frames: [57, 58, 89, 208, 230, 244], zooms: ['body', 'hands'] }
+  const cases = {
+    walk: { frames: [73, 74, 75, 102, 148, 46], zooms: ['body', 'feet'] },
+    left: lift,
+    right: lift,
+    seat: { frames: [180, 210, 302, 332, 404, 508], zooms: ['body'] },
+    rise: { frames: [92, 211, 212, 257, 301, 421], zooms: ['body'] }
+  }
   const shots = []
   for (const piece of ['queen', 'king']) {
     await select('piece', piece)
     await select('heading', 1)
     await select('cells', 1)
-    const tasks = piece === 'queen' ? ['walk', 'left', 'right', 'seat', 'rise'] : ['walk']
+    const tasks = piece === 'queen' ? Object.keys(cases) : ['walk']
     for (const task of tasks) {
       await select('task', task)
-      const frames = task === 'walk' ? [73, 74, 75, 102, 148, 46] :
-        task === 'seat' ? [180, 210, 302, 332, 404, 508] :
-        task === 'rise' ? [92, 211, 212, 257, 301, 421] : [57, 58, 89, 208, 230, 244]
-      for (const zoom of task === 'walk' ? ['body', 'feet'] :
-        ['left','right'].includes(task) ? ['body', 'hands'] : ['body']) {
+      const { frames, zooms } = cases[task]
+      assert.equal(frames.length, views.length, task)
+      for (const zoom of zooms) {
         await select('zoom', zoom)
         for (const [i, view] of views.entries()) {
           await select('view', view)
@@ -147,7 +153,8 @@ async function review() {
     await select('zoom', 'body')
   }
   await writeFile(new URL('shots.json', out), JSON.stringify(shots, null, 2))
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-i', '%d.jpg', '-vf', 'scale=210:-2,tile=6x10', '-frames:v', '1', 'review.jpg'], { cwd: out })
+  const layout = views.length + 'x' + shots.length / views.length
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-i', '%d.jpg', '-vf', 'scale=210:-2,tile=' + layout, '-frames:v', '1', 'review.jpg'], { cwd: out })
 }
 
 try {
@@ -205,7 +212,6 @@ try {
     }
   }
   await page.route('**/library.js', async route => {
-    const { readFile } = await import('node:fs/promises')
     const source = await readFile(new URL('library.js', dir), 'utf8')
     await route.fulfill({ contentType: 'application/javascript', body: source + ';delete library.queen.data.LiftLeft' })
   })
