@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**6C · Thư viện chuyển động.** Mở `artifacts/6c/r2/index.html` bằng Chrome. Chọn Hậu hoặc Vua, mức lưới, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
+
 **6B · Cảnh làm việc Hậu.** Mở `artifacts/6b/r3/index.html` bằng Chrome để xem A01 hoặc B02 trên 20k và Master. [Cách dựng và chỉnh tư thế](#work6b) · [Biên bản kiểm tra](docs/validation/stage-6b.md).
 
 Mở `artifacts/stage5/compare/index.html` trong Chrome, chọn **Chống má · 5C** rồi **Khung 90 · Đỡ má**. So hai bên và hai kiểu tì. Để xem chuyển động ghép, xem [điều kiện và cách chạy Bước 0](#step0). Nếu thiếu tệp, kiểm tra nguồn trước. Git không mang theo toàn bộ BLEND, GLB, ảnh hay kết quả thử.
@@ -31,10 +33,34 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Dựng độc lập | [4F hai quân](#4f) hoặc [3F Hậu](#3f), dùng thư mục mới |
 | Hậu từ nguồn | [Master](#master) → [3A](#3a) → [3B](#3b) → [Đồng bộ](#sync) → [3B.5](#runtime) → [3C](#3c) → [3D](#3d) → [3E](#3e) → [3F](#3f) |
 | Vua | [4A](#4a) → [4B](#4b) → [4C](#4c) → [4D](#4d) → [4E](#4e) → [4F](#4f) |
-| Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) |
+| Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) → [6B](#work6b) → [6C](#library6c) |
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="library6c"></a>
+
+## 6C · Thư viện chuyển động humanoid
+
+Dùng [môi trường](#setup), nguồn Front, ngai, rig và đạo cụ Vua đã khóa. Bài kiểm Chrome gọi `ffmpeg` từ PATH để ghi hai video MP4. Không cần thư mục kết quả các giai đoạn trước. Từ gốc kho, chọn tên lượt chưa dùng. Các lệnh mặc định tạo cảnh làm việc, GLB kiểm tra, clip rời nhúng trong trang ngoại tuyến và báo cáo dưới `artifacts/6c/<lượt>/`. Cần đủ bốn bộ trước khi đóng gói.
+
+~~~powershell
+$take = 'library01'
+foreach ($piece in 'queen','king') {
+    foreach ($level in 'Master','20') {
+        blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/library_6c.py -- $take $piece $level
+        if ($LASTEXITCODE) { throw "6C $piece $level" }
+    }
+}
+node web-preview/scripts/library.mjs $take
+if ($LASTEXITCODE) { throw '6C GLB' }
+node web-preview/tests/library.mjs $take
+if ($LASTEXITCODE) { throw '6C Chrome' }
+~~~
+
+**Tạo lần đầu ở máy chưa có thư viện.** Kiểm trước hai đích `assets/characters/{queen,king}/animation.blend` và `assets/animations/humanoid/` đều chưa tồn tại. Thêm `--author` sau `$level` **chỉ trong hai lệnh Master** và sau `$take` trong lệnh đóng gói `scripts/library.mjs`. Master được lưu trực tiếp ở đích nhân vật. Mỗi quân có `model.glb` 20k, `manifest.json` và clip `.json.gz` theo nhóm dưới `humanoid`. Đây là tệp cục bộ ngoài Git. Nếu đã có đích, dùng lượt mặc định ở trên để đối chiếu, giữ bản chỉnh tay riêng.
+
+**Duyệt.** Trong Blender đặt Preview Range theo [bảng 6C](docs/validation/stage-6c.md) trước khi phát. Mỗi đoạn có gốc riêng. Chỉ phát liền các đoạn cùng dàn cảnh được ghi rõ. Trong Chrome chọn mốc để tua, dùng tốc độ âm để kiểm chiều ngược và kéo trên hình để xoay. Chỉ ba tư thế giữ cho phép lặp. Bản xem đọc clip đã nén, không chạy lệnh ghép của game.
 
 <a id="work6b"></a>
 

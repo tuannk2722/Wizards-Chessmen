@@ -4,6 +4,8 @@
 /assets/originals/
 /assets/masters/
 /assets/game-ready/
+/assets/animations/humanoid/*/manifest.json
+/assets/animations/humanoid/*/*/*.json.gz
 /assets/characters/*/textures/
 /assets/props/*/textures/
 /validation/
