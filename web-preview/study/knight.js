@@ -35,7 +35,7 @@ const views = {
   180: ['Phía sau', 180], 270: ['Bên phải', 270], 315: ['Chéo phải', 315],
   board: ['Góc chơi', 32, 42],
   below: ['Mặt đáy', 0, -82, [0, 0, 17], 72],
-  spear: ['Tay nắm giáo', -42, 12, [-12.2, -8.8, 54.5], 22],
+  spear: ['Tay nắm giáo', -42, 12, [-15.44, -4.51, 47.05], 22],
   handle: ['Tay nắm quai khiên', -12, 48, [10, -8.8, 54.5], 16],
   shield: ['Tay sau khiên', 88, 5, [13, -6.6, 51], 28, noShield],
   saddle: ['Hông và yên', 154, 8, [-1, 3.4, 45], 47, noShield],

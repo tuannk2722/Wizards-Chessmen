@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
 from characters.knight.form import assemble, inspect
-from characters.knight.rig import bind, skeleton, trial
+from characters.knight.rig import trial
 from knight_review import folder
 from pipeline.character import load_character
 from pipeline.export.authoring import save_model
@@ -23,14 +23,10 @@ def build(out, preview):
     src = master(spec["source"])
     bpy.ops.wm.open_mainfile(filepath=str(src), load_ui=False, use_scripts=False)
     inspect(spec, original=True)
-    rest_points = assemble(spec, preview=preview, bind=True)
-    data = inspect(spec, preview=preview)
-    if data["triangles"] != (1137261 if preview else 5751649):
+    rig = assemble(spec, preview=preview, bind=True)
+    data = inspect(spec, preview=preview, rig=rig)
+    if data["triangles"] != (1161083 if preview else 4862759):
         raise ValueError("Unexpected mounted topology")
-    rig = skeleton()
-    for name in data["meshes"]:
-        print("Binding", name, flush=True)
-        bind(bpy.data.objects[name], rig, rest_points)
     trial(rig)
     bpy.ops.object.select_all(action="DESELECT")
     rig.select_set(True)

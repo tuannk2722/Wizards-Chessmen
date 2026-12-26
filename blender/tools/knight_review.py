@@ -131,7 +131,7 @@ def render(path, out):
         shot(str(angle), angle)
     shot("board", 32, 42)
     shot("below", 0, -82, (0, 0, 17), 72)
-    shot("spear", -42, 12, (-12.2, -8.8, 54.5), 22)
+    shot("spear", -42, 12, (-15.44, -4.51, 47.05), 22)
     shot("handle", -12, 48, (10, -8.8, 54.5), 16)
     shot("sole", -4, -28, (-1, -6.6, 28.2), 48, {"horse", "seat", "knight_shield"})
     # Match the five reference angles without hiding the new waist layer.

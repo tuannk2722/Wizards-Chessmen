@@ -61,7 +61,7 @@ def capture(scene, objs, cam, folder, frame):
     views.update(
         {
             "saddle": (154, 8, (-1, 3.4, 45), 47, omit),
-            "spear": (-42, 12, (-12.2, -8.8, 54.5), 22, set()),
+            "spear": (-42, 12, (-15.44, -4.51, 47.05), 22, set()),
             "handle": (-12, 48, (10, -8.8, 54.5), 16, set()),
             "sole": (-4, -28, (-1, -6.6, 28.2), 48, omit | {"horse", "seat"}),
             "below": (0, -82, (0, 0, 17), 72, set()),

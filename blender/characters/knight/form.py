@@ -7,7 +7,10 @@ import bpy
 import numpy as np
 from characters.knight.armor import FABRIC, replace
 from characters.knight.greaves import sculpt
+from characters.knight.lance import set_guard
 from characters.knight.proportions import RIDER, RISE, SIZE, fit
+from characters.knight.rig import bind as attach
+from characters.knight.rig import skeleton
 from characters.knight.stirrups import fit_stirrups
 from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
@@ -32,14 +35,14 @@ PREVIEW = {
 }
 
 
-def inspect(spec, *, preview=False, original=False):
+def inspect(spec, *, preview=False, original=False, rig=None):
     scene = bpy.context.scene
     parts = json.loads((INDEX / "parts.json").read_text())["knight"]
     expected = {n for names in parts.values() for n in names}
-    root = scene.objects[spec["root"]]
+    root = rig or scene.objects[spec["root"]]
     if (
         scene.unit_settings.scale_length != 1
-        or root.type != "EMPTY"
+        or root.type != ("ARMATURE" if rig else "EMPTY")
         or root.matrix_world != Matrix.Identity(4)
         or set(scene.objects.keys()) != expected | {root.name}
         or {n for group in spec["collections"].values() for n in group} != expected
@@ -51,7 +54,11 @@ def inspect(spec, *, preview=False, original=False):
         if (
             obj.type != "MESH"
             or obj.parent != root
-            or obj.modifiers
+            or (
+                [m.object for m in obj.modifiers] != [rig]
+                if rig
+                else bool(obj.modifiers)
+            )
             or obj.data.shape_keys
         ):
             raise ValueError(name)
@@ -62,10 +69,21 @@ def inspect(spec, *, preview=False, original=False):
                 info["boundary"]
                 and (name not in parts["clothing"] or (name == FABRIC and not original))
             )
-            or info["radiusMm"] >= 30
+            or info["radiusMm"]
+            >= (46 if name == "knight_spear" and not original else 30)
         ):
             raise ValueError(f"Check geometry: {name} {info}")
-    lo, hi = bounds(meshes)
+    # Register the mount on the board independently of the overhanging blade.
+    footprint = {n: m for n, m in meshes.items() if n != "knight_spear"}
+    lo, hi = bounds(meshes if original else footprint)
+    if not original:
+        tip = meshes["knight_spear"]
+        if (
+            tip["triangles"] != 45822
+            or not np.allclose(tip["minMm"], [-18.913, -44.400, 34.583], atol=0.025)
+            or not np.allclose(tip["maxMm"], [-9.798, 14.605, 72.216], atol=0.025)
+        ):
+            raise ValueError("Unexpected lance profile")
     ref = json.loads(master("m3b/lineup/manifest.json").read_text())["knight"]
     count = sum(m["triangles"] for m in meshes.values())
     tolerance = 0.05 if preview else 0.001
@@ -78,6 +96,7 @@ def inspect(spec, *, preview=False, original=False):
         or np.max(abs((hi + lo)[:2] / 2)) > tolerance
     ):
         raise ValueError(f"Check Knight dimensions and floor: {lo}, {hi}, {count}")
+    lo, hi = bounds(meshes)
     return {
         "meshes": meshes,
         "sizeMm": (hi - lo).tolist(),
@@ -93,7 +112,30 @@ def assemble(spec, *, preview=False, bind=False):
     if preview:
         reduce_for_review()
     sculpt(bpy.context.scene.objects[RIDER])
-    return fit(bpy.context.scene.objects, bind=bind)
+    objects = bpy.context.scene.objects
+    rest = fit(objects, bind=True)
+    rig = skeleton()
+    for obj in list(objects):
+        if obj.type == "MESH" and (
+            bind or obj.name in (RIDER, "knight_rider.sleeveR", "knight_spear")
+        ):
+            attach(obj, rig, rest)
+    bpy.context.view_layer.update()
+    set_guard(rig)
+    if bind:
+        return rig
+    root = bpy.data.objects.new(spec["root"], None)
+    bpy.context.scene.collection.objects.link(root)
+    for obj in list(objects):
+        if obj.type == "MESH":
+            if obj.parent == rig:
+                obj.modifiers.clear()
+                obj.vertex_groups.clear()
+            obj.parent = root
+    data = rig.data
+    bpy.data.objects.remove(rig, do_unlink=True)
+    bpy.data.armatures.remove(data)
+    bpy.context.view_layer.update()
 
 
 def prepare(spec):
@@ -192,7 +234,7 @@ def contacts():
     scene = bpy.context.scene
     pairs = [
         (RIDER, "seat", 38, 48),
-        (RIDER, "knight_spear", 46, 60),
+        (RIDER, "knight_spear", 40, 48),
         (RIDER, "knight_shield", 46, 60),
         ("seat", "horse", 35, 46),
     ]

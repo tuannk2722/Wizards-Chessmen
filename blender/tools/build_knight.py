@@ -32,7 +32,13 @@ def build(take):
     for name, info in original["meshes"].items():
         if (
             name
-            not in {"knight_rider.fabric", "knight_rider.figure", "frameL", "frameR"}
+            not in {
+                "knight_rider.fabric",
+                "knight_rider.figure",
+                "frameL",
+                "frameR",
+                "knight_spear",
+            }
             and info["triangles"] != full["meshes"][name]["triangles"]
         ):
             raise ValueError(f"Changed reference topology: {name}")
