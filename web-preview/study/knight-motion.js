@@ -26,6 +26,11 @@ const views = {
   270: ['Phải', 270, 4],
   315: ['Chéo phải', 315, 12],
   board: ['Bàn cờ', 35, 42],
+  profile: ['Cận · Nghiêng phải', -90, 4, 'Spine', 58, 9],
+  front: ['Cận · Hai khuỷu', 0, 13, 'Spine', 53, 9],
+  elbows: ['Cận · Sau vai', 180, 10, 'Spine', 53, 9],
+  sweep: ['Cận · Chéo phải', -47, 15, 'Spine', 57, 9],
+  flank: ['Cận · Nghiêng trái', 90, 6, 'Spine', 58, 9],
   feet: ['Bốn móng', 85, 2, 'HorseBody', 75, -12],
   seat: ['Hông và yên', 145, 10, 'Pelvis', 46],
   sole: ['Dưới bàn đạp', -10, -32, 'Saddle', 56, -12],
@@ -142,6 +147,7 @@ async function main() {
   }
   for (const [id, [label]] of Object.entries(views)) $('view').add(new Option(label, id))
   let frame = 0,
+    lastHeading = 0,
     last = 0,
     playing = false,
     prev = 0,
@@ -183,6 +189,7 @@ async function main() {
     const root = mounted.scene.getObjectByName('KnightRoot')
     const direction = new T.Vector3(0, 0, 1).applyQuaternion(root.getWorldQuaternion(new T.Quaternion()))
     const turn = views[$('view').value][3] ? Math.atan2(direction.x, direction.z) : 0
+    lastHeading = turn
     const a = (yaw * Math.PI) / 180 + turn,
       b = (pitch * Math.PI) / 180
     camera.zoom = 1
@@ -192,7 +199,24 @@ async function main() {
       .add(centre)
     orbit.target.copy(centre)
     orbit.update()
+    stats()
     draw()
+  }
+  function stats() {
+    if (views[$('view').value][3] === 'Spine') {
+      const point = (name) => mounted.scene.getObjectByName(name).getWorldPosition(new T.Vector3())
+      const elbows = point('Forearm_L').distanceTo(point('Forearm_R')) * 1000
+      const trunk = point('Neck').sub(point('Spine'))
+      const forward = new T.Vector3(Math.sin(lastHeading), 0, Math.cos(lastHeading))
+      const angle = (Math.atan2(trunk.dot(forward), trunk.y) * 180) / Math.PI
+      $('stats').textContent = `Hai khuỷu ${elbows.toFixed(1)} mm · Góc thân ${angle.toFixed(1)}° (+ về trước)`
+    } else {
+      $('stats').textContent = rail.visible
+        ? 'Rào 10 mm · Tiến 60 mm'
+        : $('clip').value === 'K04_Kick' && frame < meta.turn
+          ? 'Bước mẫu tại chỗ · Mã quay 180°'
+          : '30 khung/giây'
+    }
   }
   function seek(t) {
     frame = Math.max(0, Math.min(last, t))
@@ -206,16 +230,18 @@ async function main() {
     const root = mounted.scene.getObjectByName('KnightRoot')
     const side = new T.Vector3(1, 0, 0).applyQuaternion(root.getWorldQuaternion(new T.Quaternion()))
     source.scene.rotation.y = clip === 'Kick' ? Math.atan2(-side.z, side.x) : 0
+    if (views[$('view').value][3] === 'Spine') {
+      const heading = Math.atan2(-side.z, side.x)
+      camera.position.sub(centre).applyAxisAngle(new T.Vector3(0, 1, 0), heading - lastHeading).add(centre)
+      camera.lookAt(centre)
+      lastHeading = heading
+    }
     source.sample(turn ? 'Turn_Left' : clip, sourceFrame)
     $('pose').value = frame
     $('number').textContent = 'F' + frame.toFixed(1) + ' / ' + last
     $('refLabel').textContent = 'Mẫu · ' + (turn ? 'Turn_Left' : clip) + ' · F' + sourceFrame.toFixed(1)
     rail.visible = clip === 'Fence_Jump'
-    $('stats').textContent = rail.visible
-      ? 'Rào 10 mm · Tiến 60 mm'
-      : turn
-        ? 'Bước mẫu tại chỗ · Mã quay 180°'
-        : '30 khung/giây'
+    stats()
     draw()
   }
   function play(value) {

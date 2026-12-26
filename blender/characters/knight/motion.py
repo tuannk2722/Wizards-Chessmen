@@ -251,6 +251,41 @@ def plant(samples, loop):
     return offsets
 
 
+def brace_cues(clip, t):
+    # Relative to the saddle. Preserve a little shoulder lag as the horse rises.
+    def brace(a, b, c, d):
+        return smooth(t, a, b) * smooth(t, d, c)
+
+    if clip in ("K02_Rear", "K05_Rear"):
+        squeeze = brace(6, 20, 42, 70)
+        fold = (
+            12 * pulse(t, 6, 17, 29)
+            + 22 * pulse(t, 14, 29, 50)
+            + 4 * pulse(t, 33, 42, 53)
+        )
+        if clip == "K05_Rear":
+            squeeze += (1 - squeeze) * brace(40, 48, 56, 70)
+            fold += 6 * pulse(t, 40, 48, 54)
+        return squeeze, fold, brace(9, 24, 41, 59)
+    if clip == "K03_Fence_Jump":
+        return (
+            brace(5, 19, 34, 55),
+            10 * pulse(t, 4, 14, 23)
+            + 17 * pulse(t, 13, 21, 30)
+            + 4 * pulse(t, 30, 37, 44),
+            brace(9, 20, 29, 43),
+        )
+    if clip == "K04_Kick":
+        return (
+            brace(0, 15, 32, 55) * 0.83 + brace(35, 55, 72, 89),
+            9 * pulse(t, 0, 14, 39)
+            + 7 * pulse(t, 32, 48, 65)
+            + 12 * pulse(t, 48, 62, 75),
+            brace(3, 17, 32, 49) * 0.65 + brace(46, 61, 68, 80),
+        )
+    return 0, 0, 0
+
+
 def solve(rig, source, soles, clip, t, samples_out=None, planted=None):
     rest, samples = source
     name, start, end = CLIPS[clip]
@@ -496,6 +531,56 @@ def solve(rig, source, soles, clip, t, samples_out=None, planted=None):
     key("UpperArm_L", turn(-lean * 0.4 - load * 2))
     key("Forearm_L", turn(-lean * 0.13 + load * 2 - follow * 0.5))
     key("Hand_L", Quaternion())
+
+    # Brace before the impulse. Let the shield and forearms trail the torso.
+    tuck, bend, chin = brace_cues(clip, t)
+    curl = brace_cues(clip, t - 1.5)[0]
+    if tuck == bend == chin == curl == 0:
+        return pose
+
+    def get(n):
+        local = bones[n].matrix_local.to_quaternion()
+        return local @ pose[n][0] @ local.inverted()
+
+    spine, chest = get("Spine"), get("Chest")
+    key("Spine", spine @ turn(bend * 0.58))
+    key("Chest", chest @ turn(bend * 0.42))
+    key("Neck", get("Neck") @ turn(4 * chin - 0.26 * bend))
+    key("Head", get("Head") @ turn(3 * chin - 0.36 * bend))
+    # Work in the parent's anatomical frame. Preserve wrist orientation
+    # separately so an elbow adjustment cannot lever the butt through the skirt.
+    high = smooth(degrees((get("Spine") @ get("Chest")).to_euler().x), 18, 38)
+    release = 4 * pulse(t, 60, 74, 87) if kick else 0
+    for side, s in (("L", 1), ("R", -1)):
+        arm, elbow, wrist = [n + "_" + side for n in ("UpperArm", "Forearm", "Hand")]
+        upper = get(arm)
+        fore = upper @ get(elbow)
+        hand = fore @ get(wrist)
+        w = brace_cues(clip, t - 0.85)[0] if side == "L" else tuck
+        new_upper = (
+            turn(-7 * w - 0.18 * bend, s * (18 if side == "L" else 21) * w) @ upper
+        )
+        new_fore = (
+            turn(
+                -0.72 * bend - (11 if side == "L" else 17 + 17 * high) * curl,
+                0,
+                s * (9 if side == "L" else 17) * w,
+            )
+            @ fore
+        )
+        new_hand = (
+            new_fore @ fore.inverted() @ hand
+            if side == "L"
+            else turn(
+                -0.88 * bend - (7 + 10 * high) * curl,
+                (12 - 2 * high - release) * w,
+                (11 - high - release) * w,
+            )
+            @ hand
+        )
+        key(arm, new_upper)
+        key(elbow, new_upper.inverted() @ new_fore)
+        key(wrist, new_fore.inverted() @ new_hand)
     return pose
 
 

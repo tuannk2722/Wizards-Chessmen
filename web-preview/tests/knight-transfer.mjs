@@ -47,10 +47,17 @@ const body = b.rotation('HorseBody').invert()
 const checks = {}
 for (const level of ['master', 'preview', 'glb']) checks[level] = await read(level + 'check/report.json')
 const beats = {
-  K02_Rear: [31, 51, 66, 74],
-  K03_Fence_Jump: [22, 29, 38, 43, 52],
-  K04_Kick: [0, 15, 27, 45, 54, 66, 74, 84],
-  K05_Rear: [47, 53, 57, 66]
+  K02_Rear: [17, 31, 51, 66, 74],
+  K03_Fence_Jump: [14, 21, 22, 29, 35, 38, 43, 52, 57],
+  K04_Kick: [0, 15, 16, 27, 32, 45, 54, 60, 66, 74, 84, 91],
+  K05_Rear: [17, 31, 47, 48, 53, 57, 66, 74]
+}
+// Approved anticipation, loaded pose and release in frames at 30 Hz.
+const brace = {
+  K02_Rear: [17, 31, 74],
+  K03_Fence_Jump: [14, 21, 57],
+  K04_Kick: [16, 60, 91],
+  K05_Rear: [17, 53, 74]
 }
 function performanceAt(frame, pose) {
   pose(frame)
@@ -61,6 +68,9 @@ function performanceAt(frame, pose) {
   return {
     heading: (Math.atan2(forward.x, forward.z) * 180) / Math.PI,
     rider: (Math.atan2(trunk.dot(forward), trunk.y) * 180) / Math.PI,
+    elbows: b.point('Forearm_L').distanceTo(b.point('Forearm_R')) * 1000,
+    wrists: b.point('Hand_L').distanceTo(b.point('Hand_R')) * 1000,
+    arms: ['L', 'R'].map((s) => b.point('Forearm_' + s).distanceTo(b.point('Spine')) * 1000),
     fore: ['L', 'R'].map((s) => relative('HoofFore_' + s)),
     hind: ['L', 'R'].map((s) => relative('HoofHind_' + s))
   }
@@ -74,6 +84,13 @@ for (const [clip, [name, first, last]] of Object.entries(meta.clips)) {
   if (beats[clip]) {
     const p = Object.fromEntries(beats[clip].map((t) => [t, performanceAt(t, pose)]))
     stats.beats = p
+    const [early, hold, release] = brace[clip].map((t) => p[t])
+    assert.ok(early.rider > 8 && early.elbows < 23, clip + ' anticipation')
+    assert.ok(hold.elbows < 21 && hold.wrists < 27 && hold.arms.every((x) => x < 11.5), clip + ' brace')
+    assert.ok(release.elbows > 25 && release.wrists > 28, clip + ' release')
+    if (name === 'Rear') assert.ok(p[31].rider > -12 && p[31].rider < -10)
+    if (name === 'Fence_Jump') assert.ok(p[21].rider > 0 && p[35].elbows < 21)
+    if (name === 'Kick') assert.ok(p[60].rider > 13 && p[74].elbows < 21)
     if (name === 'Rear') assert.ok(p[66].rider > 0 && p[66].rider > p[beats[clip][0]].rider)
     if (name === 'Fence_Jump') assert.ok(p[43].rider > p[38].rider && p[43].rider > p[52].rider)
     if (name === 'Kick') {

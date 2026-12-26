@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 27/12/2026 sau khi chốt chuyển động Mã r11. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 27/12/2026 sau khi chốt chuyển động Mã r12. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -16,7 +16,7 @@ Cập nhật ngày 27/12/2026 sau khi chốt chuyển động Mã r11. Đây là
 | Đã đóng 6E ngày 26/12/2026 | Chủ dự án duyệt [sáu dáng Constant r8](validation/stage-6e.md#r8). Sau r10, chủ dự án yêu cầu [giữ hai cạnh dọc](decisions/037-queen-locked-grip.md) và cúi sau khi xoay. Chủ dự án đã duyệt [bản thô r12](validation/stage-6e.md#r12) từ F0 đến F114, Hậu Front với khối thử 55 mm. Chủ dự án duyệt [combat2](validation/stage-6e.md) theo [ADR-038](decisions/038-combat-camera.md). Giữ r8, r12 và combat2. Hoãn chỉnh âm va chạm. |
 | Đã đóng hình thể Mã ngày 26/12/2026 | Chủ dự án duyệt [Mã tĩnh r6b cho M2](validation/knight-form.md). Lượt r6b chỉnh chụp gối và bắp chân trong `knight_rider.figure`, tạo vòm ôm giày cho `frameL/R`. Giữ giày, giáp eo, yên, dây đạp, ngựa, tay áo, giáo và khiên. Kiểm dáng trên ô 60 mm, kỵ sĩ, ngựa, yên, bàn đạp, dây, giáo và khiên trong Blender và Chrome. Phần Mã tĩnh của VIS-01, VIS-06, DEMO-04, ASSET-03, ASSET-07 và T-19. Chưa mở mốc tiếp theo. |
 | Đã đóng ngày 27/12/2026 | Chủ dự án duyệt [rig ngựa và kỵ sĩ cho M2](validation/knight-rig.md), kiểm tư thế và điểm tựa. Phạm vi ASSET-03, ASSET-07, ANIM-06, RISK-04 và T-19. Chưa mở mốc tiếp theo. |
-| Đã đóng chuyển động Mã ngày 27/12/2026 | Chủ dự án duyệt [r11](validation/knight-motion.md#r11) gồm K01–K05 và Mane_Toss, quán tính kỵ sĩ, xoay đá và giáng móng. Giữ phiên bản này cùng hình thể và rig đã duyệt trước đó. Phần Mã của ASSET-03, ASSET-07, ANIM-02, ANIM-05, ANIM-06, RISK-04 và T-19. Giữ các [giới hạn khi tự kiểm](validation/knight-motion.md#limits). Chưa mở mốc tiếp theo. |
+| Đã đóng chuyển động Mã ngày 27/12/2026 | Chủ dự án duyệt [r12](validation/knight-motion.md#r12) thay r11. Giữ K01–K05 và Mane_Toss, đồng nhất tư thế khom sớm, thu và nhả tay kỵ sĩ ở K02–K05. Giữ phiên bản này cùng hình thể và rig đã duyệt trước đó. Phần Mã của ASSET-03, ASSET-07, ANIM-02, ANIM-05, ANIM-06, RISK-04 và T-19. Giữ các [giới hạn khi tự kiểm](validation/knight-motion.md#limits). Chưa mở mốc tiếp theo. |
 | Chưa mở qua yêu cầu này | Phần còn lại của M2, vỡ, ghép d6e5, hồi phục Hậu, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).

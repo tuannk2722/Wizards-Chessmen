@@ -26,8 +26,9 @@ try {
   })
   await page.goto(new URL('index.html', dir).href, { timeout: 90000 })
   await page.waitForSelector('[data-ready="mounted"]', { timeout: 60000 })
-  if (process.argv.includes('--film')) {
-    await capture(page)
+  const rider = process.argv.includes('--rider')
+  if (rider || process.argv.includes('--film')) {
+    await capture(page, rider)
     assert.deepEqual(errors, [])
   } else {
     await mkdir(out)
@@ -43,10 +44,10 @@ try {
       }, f)
     const times = [
       [6, 13, 19, 30],
-      [18, 31, 51, 66],
-      [22, 28, 33, 43],
-      [15, 26, 74, 83],
-      [47, 50, 53, 64],
+      [17, 31, 51, 66],
+      [14, 21, 35, 43],
+      [16, 32, 60, 74],
+      [25, 48, 53, 64],
       [8, 15, 25, 36]
     ]
     const play = []
@@ -60,6 +61,15 @@ try {
         await shot('pair' + i + '-' + f, true)
       }
       await page.uncheck('#compare')
+      if (i >= 1 && i <= 4) {
+        for (const view of ['profile', 'elbows', 'front', 'sweep', 'flank']) {
+          await page.selectOption('#view', view)
+          await seek(frames[0])
+          await seek(frames[2])
+          assert.match(await page.textContent('#stats'), /Hai khuỷu 2[01]\./)
+          await shot(i + '-' + view)
+        }
+      }
       await seek(frames[2])
       for (const view of [
         '0',
@@ -89,7 +99,10 @@ try {
           ([start, sign]) => (Number(document.getElementById('pose').value) - start) * sign >= 2,
           [start, Math.sign(+speed)]
         )
-        await page.click('#play')
+        await page.evaluate(() => {
+          const play = document.getElementById('play')
+          if (play.textContent === 'Tạm dừng') play.click()
+        })
         play.push([i, speed, await page.inputValue('#pose')])
       }
     }
@@ -112,14 +125,18 @@ try {
   await browser.close()
 }
 
-async function capture(page) {
+async function capture(page, rider) {
   await page.setViewportSize({ width: 1250, height: 735 })
-  const out = new URL('film/', dir)
+  const out = new URL(rider ? 'rider/' : 'film/', dir)
+  const views = rider
+    ? [null, 'profile', 'sweep', 'elbows', 'front', null]
+    : ['45', '90', '90', '90', '45', '45']
   await mkdir(out)
   let index = 0
-  for (let i = 0; i < 6; i++) {
+  for (const [i, view] of views.entries()) {
+    if (!view) continue
     await page.selectOption('#clip', { index: i })
-    await page.selectOption('#view', ['45', '90', '90', '90', '45', '45'][i])
+    await page.selectOption('#view', view)
     const last = +(await page.locator('#pose').getAttribute('max'))
     for (let f = 0; f <= last; f++) {
       const data = await page.evaluate((t) => {
@@ -137,14 +154,22 @@ async function capture(page) {
         g.fillStyle = sky
         g.fillRect(0, 0, 960, 590)
         g.drawImage(canvas, 0, 0, 960, 590)
+        const split = document.getElementById('compare').checked
+        if (!split) {
+          const shade = g.createLinearGradient(0, 510, 0, 590)
+          shade.addColorStop(0, 'transparent')
+          shade.addColorStop(0.6, 'rgba(9, 22, 24, .84)')
+          g.fillStyle = shade
+          g.fillRect(0, 510, 960, 80)
+        }
         g.fillStyle = '#f6d69d'
         g.font = 'bold 17px Segoe UI'
         g.fillText(document.getElementById('clip').selectedOptions[0].text, 22, 34)
-        g.fillText(document.getElementById('refLabel').textContent, 503, 34)
+        if (split) g.fillText(document.getElementById('refLabel').textContent, 503, 34)
         g.font = '16px Segoe UI'
         g.fillStyle = '#d3e4e0'
         g.fillText('Mã   /   ' + document.getElementById('number').textContent, 22, 566)
-        g.fillText('horse.glb', 503, 566)
+        g.fillText(split ? 'horse.glb' : document.getElementById('stats').textContent, 503, 566)
         return layer.toDataURL('image/jpeg', 0.96).split(',')[1]
       }, f)
       await writeFile(new URL(String(index++).padStart(4, '0') + '.jpg', out), Buffer.from(data, 'base64'))
