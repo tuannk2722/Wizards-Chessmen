@@ -100,7 +100,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 | ANIM-08 | MUST M3 | Trộn trạng thái tương thích, giữ tiếp xúc và tư thế cuối đúng ô. |
 | ANIM-09 | SHOULD M3 | Biến thể nghỉ, phản ứng theo khoảng cách, giới hạn góc và tần suất nhìn. Không lấn át ván cờ. |
 | ANIM-10 | SHOULD M4 | Thêm lớp chuyển động phụ, LOD hoạt ảnh, đòn rút gọn và phát lại điện ảnh. |
-| ANIM-11 | MUST M3 | Thiếu clip hoặc thiếu chỗ diễn thì dùng phương án nhanh, ghi lý do và đồng bộ lại. Chưa đạt mỹ thuật bằng phương án này. |
+| ANIM-11 | MUST M3 | Quân chắn đường đi hoặc động tác được mờ hoặc ẩn tạm rồi phục hồi theo ADR-038. Thiếu clip hoặc vẫn thiếu chỗ diễn thì dùng phương án nhanh, ghi lý do và đồng bộ lại. Chưa đạt mỹ thuật bằng phương án này. |
 
 ## Vật lý
 
@@ -195,7 +195,7 @@ High là cao, Med là trung bình. Giữ số thứ tự bản gốc, không có
 | RISK-03 | High/High | Thiếu tiếp xúc hoặc trọng lượng. Thử thô, dùng IK, điều khiển đạo cụ và chỉnh tư thế. |
 | RISK-04 | High/High | Mã nhiều cơ thể. Tách chuyển động người và ngựa, dùng chung gốc, kiểm trước đòn phức tạp. |
 | RISK-05 | Med/High | Mất ràng buộc khi xuất. Bake kết quả đã tính và so khung chạm trong trình duyệt. |
-| RISK-06 | High/High | Đòn va quân lân cận. Kiểm tầm với, phương án khác và cách dự phòng. |
+| RISK-06 | High/High | Kiểm vùng quét và đường đi, ẩn tạm quân vướng cùng bóng, phục hồi đúng trạng thái. Không đổi thế cờ. |
 | RISK-07 | Med/High | Mảnh không khớp tư thế. Thử ghép lại và lấy mẫu đúng thời điểm va chạm. |
 | RISK-08 | Med/High | Tụt khung, lệch mô phỏng. Dùng bước cố định, đồng hồ chung, chống lặp marker và đồng bộ lại. |
 | RISK-09 | High/Med | Tốn credit hoặc hết hạn. So lỗi từng lượt, ghi chi phí và lưu bản gốc theo ADR-004. |

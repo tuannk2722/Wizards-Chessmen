@@ -29,7 +29,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 | Hậu | [015 · Vận động](015-queen-motion.md), [016 · Ngai](016-throne.md), [017 · Ngồi đứng](017-queen-posture.md), [018 · 20k](018-queen-runtime.md), [019 · Tay](019-queen-grip.md), [020 · Đi xoay](020-queen-gait.md), [021 · Nâng](021-queen-lift.md), [022 · Đồng bộ](022-queen-sync.md) |
 | Vua | [023 · Hình thể](023-king-form.md), [024 · Rig](024-king-master.md), [025 · Chuyển động](025-king-motion.md), [026 · Ngai](026-king-seat.md), [027 · 20k](027-king-runtime.md) |
 | Hai nhân vật | [028 · Dùng chung](028-shared-pipeline.md), [029 · Đóng khung](029-humanoid.md), [030 · So chuyển động](030-motion-comparison.md), [031 · Bước 0](031-technical-qa.md) |
-| Phương pháp | [032 · Sản xuất chuyển động kết hợp](032-animation-workflow.md), [033 · Chọn A01 và B02 cho Hậu](033-queen-motion-selection.md) |
+| Phương pháp | [032 · Sản xuất chuyển động kết hợp](032-animation-workflow.md), [033 · Chọn A01 và B02 cho Hậu](033-queen-motion-selection.md), [034 · Hai cạnh tựa ở 6E](034-queen-side-grip.md), [035 · Hai đầu mép trên từ r9](035-queen-upper-grip.md), [036 · Đổi thế nắm ở r10](036-queen-moving-grip.md), [037 · Giữ hai cạnh dọc từ r11](037-queen-locked-grip.md) |
 
 ## Kiểm tra xuất xứ khi cần
 
@@ -45,3 +45,7 @@ git -C $archive show "${rev}:docs/decisions/baseline.md"
 ~~~
 
 Không nối remote, thay đổi kho cũ hay chạy hướng dẫn lab cũ trong kho mới.
+
+## Camera chiến đấu từ 6E
+
+Áp dụng [ADR-038 · Ba mức trình diễn và ba tầng xử lý che khuất](038-combat-camera.md). Kiểm cung đánh riêng với tầm nhìn.

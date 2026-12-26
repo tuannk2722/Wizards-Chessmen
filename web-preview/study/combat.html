@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hậu · 6E / 02</title>
+<style>
+body{margin:0;background:#101e22;color:#f8edda;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}
+header,footer{display:flex;align-items:center;gap:10px 16px;padding:14px 3%;flex-wrap:wrap}
+b{font:24px Georgia;color:#ecc793;margin-right:auto}canvas{width:100%;min-height:0;flex:1;touch-action:none}
+button,select{color:inherit;border:1px solid #50686b;border-radius:6px;background:#22373b;padding:8px 12px;font:inherit}
+button{cursor:pointer}#play{background:#edc489;color:#17272b;min-width:96px}
+output{font-variant-numeric:tabular-nums;color:#a8cbc6}progress{width:100%;height:5px}input,progress{accent-color:#edc489}
+@media(max-width:650px){header,footer{gap:6px;padding:8px}body{font-size:13px}button,select{padding:6px}b{font-size:18px}}
+</style>
+<header><b>Hậu vung ngai · 6E</b><select id="layout" aria-label="Bố trí"><option value="avoid">Né quân kề</option><option value="fade">Che điểm chạm</option><option value="block">Chặn cung quất</option></select><output id="status">Đang tải…</output></header>
+<canvas id="stage"></canvas>
+<footer><progress id="bar" max="114" value="0"></progress>
+<button id="play" disabled>Phát</button><button id="skip">Bỏ qua</button><button id="reset">Đặt lại</button>
+<select id="speed" aria-label="Tốc độ"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+<label><input type="checkbox" id="auto" checked>Điện ảnh</label>
+<label><input type="checkbox" id="reduce">Giảm chuyển động</label>
+<label><input type="checkbox" id="sound" checked>Âm thanh</label>
+<output id="count"></output></footer><script src="combat.js"></script></html>

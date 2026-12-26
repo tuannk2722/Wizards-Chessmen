@@ -49,3 +49,7 @@ Phân biệt các phiên bản theo [ADR-005 và 010](decisions/README.md).
 ## Sau MVP
 
 Khi được mở, đối thủ máy chạy trong Worker, kiểm lại nước đề xuất theo phiên và trạng thái mới nhất. Lưu ván theo phiên bản, FEN đầu, lịch sử nước và cài đặt để phục hồi lặp thế. Không lưu tư thế vật lý làm nguồn luật. Kiểm bản lưu hỏng, phiên bản lạ và phản hồi đến muộn. Chọn công nghệ, giấy phép và hợp đồng dữ liệu trước khi triển khai. Chơi mạng cần thiết kế riêng về máy chủ giữ luật, kết nối lại và đồng bộ đồng hồ.
+
+## Camera chiến đấu từ 6E
+
+Áp dụng [ADR-038 · Ba mức trình diễn và ba tầng xử lý che khuất](decisions/038-combat-camera.md). Kiểm đường tiếp cận và cung đánh riêng với tầm nhìn. Chỉ làm mờ hoặc ẩn quân phụ vướng động tác, giữ nước diễn và phục hồi cả bóng khi xong hoặc hủy. Quy tắc trình diễn này chỉ áp dụng sau khi xác nhận nước hợp lệ.

@@ -66,3 +66,7 @@ Không xếp hạng tổng khi thiếu dữ liệu cần thiết. Lỗi nghiêm 
 | 6E · Đòn hoàn chỉnh | Chốt hành động và mục tiêu trong phạm vi mở. Ghép tiếp cận, lấy đà, chạm, phản ứng, camera, âm thanh, hiệu ứng và hồi phục. Xem trước khi thêm hiệu ứng | Điểm chạm và marker khớp, phản ứng đúng một lần, không đánh trúng quân kề, bỏ qua và đặt lại sạch. Báo riêng những yêu cầu M2 chưa có |
 
 Các ý tưởng Hậu phe phẩy, đứng lên tát, vung ngai và Vua chém kiếm cần phiên bản tham chiếu và tình huống riêng. Không coi danh sách này là lệnh dựng đồng thời. Khi đổi hợp đồng lưu clip, API, rig hoặc tiêu chí duyệt, ghi quyết định theo [sổ ADR](decisions/README.md).
+
+## Camera chiến đấu từ 6E
+
+Áp dụng [ADR-038 · Ba mức trình diễn và ba tầng xử lý che khuất](decisions/038-combat-camera.md). Kiểm riêng quân chắn đường đi và động tác. Che tạm, phục hồi cả bóng, kiểm Impact một lần dù vướng cung. Hoãn chỉnh âm va chạm.

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>6E · Hậu cầm ngai</title>
+<style>
+body{background:#152428;color:#f7e5cb;font:16px system-ui;margin:0;height:100dvh;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;gap:12px;padding:14px 3%;flex-wrap:wrap}
+strong{font:24px Georgia;margin-right:auto}
+button,select{padding:8px 14px;border:1px solid #486260;background:#263d41;color:inherit;border-radius:6px;font:inherit}
+button{background:#e9bf83;color:#152428;min-width:84px;cursor:pointer}
+canvas{display:block;width:100%;flex:1;min-height:0;touch-action:none}
+input{flex:1;accent-color:#e9bf83}output{min-width:108px;font-variant-numeric:tabular-nums}
+</style>
+<header><strong>6E · Hậu cầm ngai</strong> R12 · Chạm rồi khép ngón · 30 Hz · Khối thử 55 mm
+<select id="view" aria-label="Góc nhìn">
+<option value="diag">Chéo</option><option value="reverse">Chéo sau</option><option value="front">Trước</option><option value="side">Phải</option>
+<option value="left">Trái</option><option value="back">Sau</option><option value="top">Từ trên</option>
+<option value="wristL">Cổ tay trái</option><option value="wristR">Cổ tay phải</option><option value="hands">Hai tay</option><option value="film">Góc vung</option><option value="feet">Chân trụ · ẩn váy</option></select>
+<select id="marks" aria-label="Mốc">
+<option value="0">F0 · Ngồi</option><option value="19">F19 · Hết trượt</option><option value="32">F32 · Đứng</option>
+<option value="42">F42 · Xoay</option><option value="54">F54 · Nắm</option>
+<option value="72">F72 · Kéo ngược</option><option value="89">F89 · Nén</option>
+<option value="IMPACT_FRAME">FIMPACT_FRAME · Chạm</option><option value="114">F114 · Ghìm</option>
+</select></header>
+<canvas id="stage"></canvas>
+<footer><button id="prev" aria-label="Dáng trước">←</button><button id="next" aria-label="Dáng sau">→</button><button id="play">Phát</button><select id="rate" aria-label="Tốc độ">
+<option value="1">1×</option><option value=".25">0,25×</option><option value="-.25">−0,25×</option><option value="-1">−1×</option></select>
+<input type="range" id="time" min="0" value="0" step=".01" aria-label="Khung"><output id="counter"></output></footer>
+<script src="viewer.js"></script></html>
