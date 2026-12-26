@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**Mã · K01–K05 và Mane_Toss đã duyệt.** Xem [phim duyệt r11](docs/validation/knight-motion.md#r11) ở `artifacts/knight-motion/r11/review.mp4` hoặc mở `artifacts/knight-motion/r11/index.html` trong Chrome. Mã ở trái, ngựa mẫu ở phải. Chọn clip, **Phát**, tua nửa khung hoặc chọn tốc độ âm để xem ngược. [Dựng lại](#knight-motion) · [So sánh và giới hạn](docs/validation/knight-motion.md).
+
 **Mã · Rig ngựa và kỵ sĩ.** Mở `artifacts/knight-rig/mounted/index.html` trong Chrome. Chọn **Nghỉ**, **Tì**, **Xoay** hoặc kéo thanh khung. Bật **Hiện xương** để kiểm cả hai nhánh. [Lệnh dựng](#mounted) · [Phạm vi kiểm tra](docs/validation/knight-rig.md).
 
 **Mã · Hình thể cho M2.** Mở `artifacts/knight/r3/index.html` bằng Chrome. Chọn **Gối và bàn đạp · Trên ngựa**, **Nếp gập gối · Nghiêng** hoặc **Vòm bàn đạp · Chéo** để xem cận. Một số góc tự ẩn các lớp che khuất. **Đặt lại** hiện đủ 12 lớp. [Dựng bản duyệt](#knight) · [Kết quả và giới hạn](docs/validation/knight-form.md).
@@ -39,10 +41,61 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Dựng độc lập | [4F hai quân](#4f) hoặc [3F Hậu](#3f), dùng thư mục mới |
 | Hậu từ nguồn | [Master](#master) → [3A](#3a) → [3B](#3b) → [Đồng bộ](#sync) → [3B.5](#runtime) → [3C](#3c) → [3D](#3d) → [3E](#3e) → [3F](#3f) |
 | Vua | [4A](#4a) → [4B](#4b) → [4C](#4c) → [4D](#4d) → [4E](#4e) → [4F](#4f) |
+| Mã cho M2 | [Hình thể](#knight) → [Rig](#mounted) → [Chuyển động r11](#knight-motion) |
 | Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) → [6B](#work6b) → [6C](#library6c) → [6D](#assembly6d) |
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="knight-motion"></a>
+
+## Chuyển động Mã cho M2
+
+Chủ dự án duyệt [sáu clip r11](docs/validation/knight-motion.md#r11) ngày 27/12/2026. Giữ nguyên thư mục `r11` và danh sách `approved.json` ở cấp trên. Cả hai nằm ngoài Git. Kiểm tra SHA-256 trên máy có bản chốt bằng lệnh sau.
+
+~~~powershell
+$base = (Resolve-Path -LiteralPath 'artifacts/knight-motion').Path
+$manifest = Join-Path $base 'approved.json'
+if ((Get-FileHash -LiteralPath $manifest).Hash -ne 'cf80777bef26552c940d3e3f488095e8c9c6a9b3c138b157457caf0015441156') {
+    throw 'Sai danh sách r11'
+}
+$files = (Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json).PSObject.Properties
+foreach ($entry in $files) {
+    $path = Join-Path $base $entry.Name
+    if ((Get-FileHash -LiteralPath $path -ErrorAction Stop).Hash -ne $entry.Value) {
+        throw $entry.Name
+    }
+}
+"Khớp $(@($files).Count) tệp r11"
+~~~
+
+Chạy ở gốc kho với [môi trường cục bộ](#setup), nguồn M3B và đúng `horse.glb` của chủ dự án. Dùng tên lượt mới, khác `r11`. Mỗi lệnh ghi riêng dưới `artifacts/knight-motion/<lượt>/`. Trang xem nhúng cả mẫu, chỉ dùng nội bộ.
+
+~~~powershell
+$take = 'motion-review'
+$horse = "$HOME/Downloads/horse.glb"
+foreach ($level in 'preview','master') {
+    blender -b -t 6 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/animate_knight.py -- $take $level $horse
+    if ($LASTEXITCODE) { throw $level }
+}
+foreach ($level in 'preview','master','glb') {
+    blender -b -t 6 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_knight_motion.py -- $take $level check
+    if ($LASTEXITCODE) { throw $level }
+}
+blender -b -t 6 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_knight_motion.py -- $take preview poses
+if ($LASTEXITCODE) { throw 'poses' }
+node web-preview/scripts/knight-motion.mjs $take $horse
+if ($LASTEXITCODE) { throw 'GLB' }
+node web-preview/tests/knight-transfer.mjs $take $horse
+if ($LASTEXITCODE) { throw "Transfer" }
+node web-preview/tests/knight-motion.mjs $take
+if ($LASTEXITCODE) { throw 'Chrome' }
+node web-preview/tests/knight-motion.mjs $take --film
+if ($LASTEXITCODE) { throw 'Film' }
+ffmpeg -n -framerate 30 -i "artifacts/knight-motion/$take/film/%04d.jpg" -pix_fmt yuv420p -c:v libx264 -crf 17 -movflags +faststart "artifacts/knight-motion/$take/compare.mp4"
+~~~
+
+Mở `master.blend` hoặc `preview.blend`. Chọn `ARM_Knight` trong Action Editor, chọn Action và đặt khoảng phát F0 đến khung cuối theo [bảng clip](docs/validation/knight-motion.md#clips). Mặc định mở K01. Dùng bản sao để chỉnh. Lệnh kiểm nhận thêm chế độ `sequence` thay cho `poses` để xuất chuỗi PNG từ Blender. Lệnh tạo `compare.mp4` đối chiếu với `horse.glb`. Phim duyệt `review.mp4` lưu sẵn ở r11 có hai đoạn video tham chiếu và hình trước khi sửa. Lệnh dựng trên chỉ tạo phim so với ngựa GLB.
 
 <a id="mounted"></a>
 
