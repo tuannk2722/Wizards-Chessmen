@@ -3,7 +3,7 @@
 import bpy
 import numpy as np
 from characters.knight.armor import CX, ridge
-from characters.knight.greaves import smooth
+from characters.knight.greaves import HEEL_SHIFT, fit_boot, smooth
 from pipeline.geometry.inspect_mesh import positions
 
 
@@ -107,13 +107,23 @@ def arch(half_width):
 
 
 def fit_stirrups(objects):
-    xyz = arch(float(np.ptp(positions(objects["frameL"])[:, 0])) * 500)
+    width = float(np.ptp(positions(objects["frameL"])[:, 0])) * 500
+    xyz = arch((width + HEEL_SHIFT) / 1.15)
+    xyz = fit_boot(xyz.reshape(-1, 3)).reshape(xyz.shape)
     ids = np.arange(xyz.shape[0] * xyz.shape[1]).reshape(xyz.shape[:2])
     nxt = np.roll(ids, -1, axis=0)
     faces = np.stack(
         [ids, np.roll(ids, -1, axis=1), np.roll(nxt, -1, axis=1), nxt], -1
     ).reshape(-1, 4)
     for suffix, side in [("L", 1), ("R", -1)]:
+        strap = objects["strap" + suffix]
+        p = positions(strap) * 1000
+        local = (p - [CX, 0, 0]) * [side, 1, 1]
+        u = smooth((38 - local[:, 2:3]) / 8)
+        local += u * (fit_boot(local) - local)
+        p = local * [side, 1, 1] + [CX, 0, 0]
+        strap.data.vertices.foreach_set("co", (p * 0.001).astype(np.float32).ravel())
+        strap.data.update()
         obj = objects["frame" + suffix]
         old = obj.data
         mesh = bpy.data.meshes.new("Stirrup" + suffix)

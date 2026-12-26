@@ -4,7 +4,7 @@ Ngày 26/12/2026, từ `main` tại `b2ed63e`. Chủ dự án mở riêng bản 
 
 ## Chốt hình thể Mã
 
-Giữ nguyên 106 tệp bản duyệt trong `artifacts/knight/r3/`. SHA-256 của danh sách `artifacts/knight/approved.json` là `a9943aec38cf150b5fd2fa7567144bda975b1c39a2f11e7ff1fed7c112063d9d`. Giữ ảnh đối chứng tại `source/`. Các đường dẫn bản thử và bản cũ phía dưới ghi lại quá trình dựng trước khi dọn.
+Giữ nguyên 106 tệp bản duyệt trong `artifacts/knight/r6b/r3/`. SHA-256 của danh sách `artifacts/knight/r6b/approved.json` là `a9943aec38cf150b5fd2fa7567144bda975b1c39a2f11e7ff1fed7c112063d9d`. Giữ ảnh đối chứng tại `source/`. Các đường dẫn bản thử và bản cũ phía dưới ghi lại quá trình dựng trước khi dọn.
 
 Đã chuyển 2.268 tệp thử và trung gian (1.421.244.383 byte) vào Thùng rác, gồm các bản cũ, bản sao thử danh mục và công cụ tạm. Sau dọn, 106/106 tệp khớp SHA-256. Blender mở lại cảnh và Chrome tải trang ngoại tuyến với 42 góc xem. Ruff đạt.
 

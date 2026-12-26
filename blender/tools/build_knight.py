@@ -7,8 +7,7 @@ from pathlib import Path
 import bpy
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
-from characters.knight.form import contacts, inspect, prepare, reduce_for_review
-from characters.knight.greaves import sculpt
+from characters.knight.form import assemble, contacts, inspect
 from knight_review import folder
 from pipeline.character import load_character
 from pipeline.export.authoring import save_model
@@ -26,8 +25,7 @@ def build(take):
     out.mkdir(parents=True, exist_ok=False)
     bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
     original = inspect(spec, original=True)
-    prepare(spec)
-    sculpt(bpy.context.scene.objects["knight_rider.figure"])
+    assemble(spec)
     model = out / "knight.blend"
     save_model(model)
     full = inspect(spec)
@@ -48,9 +46,7 @@ def build(take):
     # Keep the previous upper-body reduction.
     # Carve both resolutions from the same pattern after reducing the source.
     bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
-    prepare(spec)
-    reduce_for_review()
-    sculpt(bpy.context.scene.objects["knight_rider.figure"])
+    assemble(spec, preview=True)
     report = inspect(spec, preview=True)
     report["contacts"] = contacts()
     before = {}

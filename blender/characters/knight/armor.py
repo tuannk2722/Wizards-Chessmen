@@ -213,7 +213,7 @@ def atlas(pattern, loop=False):
     return np.concatenate(result)
 
 
-def verify_shells():
+def verify_shells(offset, waist_z):
     """Verify the actual triangles, including the GLB after reimport."""
     objects = bpy.context.scene.objects
     obj = objects[FABRIC]
@@ -261,12 +261,12 @@ def verify_shells():
         if not pairs:
             continue
         centers = np.array([obj.data.polygons[i].center[:] for i, _ in pairs]) * 1000
-        x, y, z = centers.T
+        x, y, z = (centers - offset).T
         if other.name == "seat":
             # Both lower tips rest on the saddle skirt, below the cantle.
             if not (x.min() < CX < x.max() and z.max() < 38 and y.min() > 8):
                 raise ValueError("Check the tasset tips and cantle")
-        elif other.name != "knight_rider.figure" or z.min() < 46:
+        elif other.name != "knight_rider.figure" or z.min() < waist_z:
             raise ValueError(f"Unexpected armor contact with {other.name}")
         hits[other.name] = {
             "pairs": len(pairs),

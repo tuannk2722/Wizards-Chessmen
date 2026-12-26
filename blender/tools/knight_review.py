@@ -12,8 +12,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path[:0] = [str(p) for p in Path(__file__).resolve().parents[:2]]
-from characters.knight.armor import CX, verify_shells
+from characters.knight.armor import CX, FABRIC, verify_shells
 from characters.knight.form import contact_faces
+from characters.knight.proportions import RISE, SHIFT, mounted
 from pipeline.geometry.inspect_mesh import positions, triangle_indices
 from pipeline.sources import ROOT, master, verify
 from review_camera import review_camera
@@ -34,7 +35,7 @@ def stirrup_fit(frame, leg_tree):
         if i < j and set(faces[i]).isdisjoint(faces[j]):
             raise ValueError(f"Self-intersection on {frame.name}: {i}/{j}")
     x = (float(p[:, 0].min()) + float(p[:, 0].max())) * 0.5
-    y = -6.36152
+    y = -6.59152 + SHIFT[1]
 
     def span(origin, direction):
         a = tree.ray_cast(origin, direction)[0]
@@ -44,9 +45,9 @@ def stirrup_fit(frame, leg_tree):
         return (a - b).dot(Vector(direction))
 
     gaps = {
-        "instepMm": span((x, y, 25.4), (0, 0, 1)),
-        "leftMm": span((x, y, 25.35), (-1, 0, 0)),
-        "rightMm": span((x, y, 25.35), (1, 0, 0)),
+        "instepMm": span((x, y, 25.4 + RISE), (0, 0, 1)),
+        "leftMm": span((x, y, 25.35 + RISE), (-1, 0, 0)),
+        "rightMm": span((x, y, 25.35 + RISE), (1, 0, 0)),
     }
     if min(gaps.values()) <= 0:
         raise ValueError(f"Boot breaks through {frame.name}: {gaps}")
@@ -61,7 +62,8 @@ def verify_legs():
     faces = triangle_indices(rider.data)
     # Include the new sloping join, excluding the seated pelvis at this height.
     low = faces[
-        (p[faces, 2].min(axis=1) < 41.9) & (abs(p[faces, 0] - CX).max(axis=1) > 7)
+        (p[faces, 2].min(axis=1) < 41.9 + RISE)
+        & (abs(p[faces, 0] - CX - SHIFT[0]).max(axis=1) > 7)
     ]
     used, indices = np.unique(low.ravel(), return_inverse=True)
     points = p[used]
@@ -84,7 +86,10 @@ def verify_legs():
         if not pairs:
             continue
         region = points[tris[[i for i, _ in pairs]]]
-        if other.name not in {"frameL", "frameR"} or region[:, :, 2].max() > 24.85:
+        if (
+            other.name not in {"frameL", "frameR"}
+            or region[:, :, 2].max() > 24.85 + RISE
+        ):
             raise ValueError(f"Check leg contact with {other.name}")
         hits[other.name] = len(pairs)
     if set(hits) != {"frameL", "frameR"}:
@@ -126,11 +131,11 @@ def render(path, out):
         shot(str(angle), angle)
     shot("board", 32, 42)
     shot("below", 0, -82, (0, 0, 17), 72)
-    shot("spear", -42, 12, (-13, -8, 53), 22)
-    shot("handle", -12, 48, (11, -8, 53), 16)
-    shot("sole", -4, -28, (-2, -6, 25), 48, {"horse", "seat", "knight_shield"})
+    shot("spear", -42, 12, (-12.2, -8.8, 54.5), 22)
+    shot("handle", -12, 48, (10, -8.8, 54.5), 16)
+    shot("sole", -4, -28, (-1, -6.6, 28.2), 48, {"horse", "seat", "knight_shield"})
     # Match the five reference angles without hiding the new waist layer.
-    center = (-2.24, 3, 43)
+    center = (-1.3, 2.4, 46)
     armor = "knight_rider.fabric"
     off_mount = {n for n in meshes if not n.startswith("knight_rider.")}
     no_weapons = {"knight_spear", "knight_shield"}
@@ -143,39 +148,39 @@ def render(path, out):
     shot("armor", -35, 30, center, 33, set(meshes) - {armor})
     shot("lining", 170, -35, center, 33, set(meshes) - {armor})
     shot("bare", 180, 3, center, 36, no_weapons | {armor})
-    calf = (11.35, -4.4, 33)
-    boot = (12.3, -5.3, 26.45)
+    calf = (12.3, -5, 36.2)
+    boot = (13.25, -5.91, 29.65)
     alone = set(meshes) - {"knight_rider.figure"}
-    shot("opposite", -90, 0, (-15.84, -4.4, 33), 20, alone)
+    shot("opposite", -90, 0, (-14.89, -5, 36.2), 20, alone)
     shot("leg", 0, 0, calf, 20, alone)
     shot("greave", 90, 0, calf, 20, alone)
     shot("calf", 180, 0, calf, 20, alone)
-    shot("knee", 35, 14, (9.9, -3.7, 39), 11, alone)
+    shot("knee", 35, 14, (10.85, -4.31, 42.2), 11, alone)
     fit = set(meshes) - {"knight_rider.figure", "frameL", "strapL", "frameR", "strapR"}
-    shot("profile", -90, 0, (-15.8, -4, 33.1), 21, {"knight_shield"})
-    shot("bend", -73, 0, (-14.2, -3, 38.6), 12, alone)
-    shot("instep", 0, 0, (12.54, -6.36, 26.5), 9, fit)
-    shot("arch", 29, 5, (12.54, -6.36, 26.5), 10, fit)
-    shot("step", 81, -6, (12.54, -5, 26.5), 11, fit)
-    shot("rear", 175, 0, (12.54, -6.36, 26.5), 9, fit)
-    shot("archOnly", 24, 8, (12.54, -6.36, 26.5), 9, set(meshes) - {"frameL", "strapL"})
+    shot("profile", -90, 0, (-14.85, -4.61, 36.3), 21, {"knight_shield"})
+    shot("bend", -73, 0, (-13.25, -3.61, 41.8), 12, alone)
+    shot("instep", 0, 0, (13.49, -6.97, 29.7), 9, fit)
+    shot("arch", 29, 5, (13.49, -6.97, 29.7), 10, fit)
+    shot("step", 81, -6, (13.49, -5.61, 29.7), 11, fit)
+    shot("rear", 175, 0, (13.49, -6.97, 29.7), 9, fit)
+    shot("archOnly", 24, 8, (13.49, -6.97, 29.7), 9, set(meshes) - {"frameL", "strapL"})
     shot("boot", 52, 20, boot, 11, alone)
     shot("heel", 116, -5, boot, 11, alone)
     shot("outsole", 0, -89, boot, 11, alone)
-    shot("legs", 0, 0, (-2.24, -4, 34), 40, off_mount)
-    shot("shield", 88, 5, (12, -6, 49), 28, {"knight_shield"})
-    shot("saddle", 154, 8, (-2, 4, 42), 47, {"knight_shield"})
+    shot("legs", 0, 0, (-1.3, -4.61, 37.2), 40, off_mount)
+    shot("shield", 88, 5, (13, -6.6, 51), 28, {"knight_shield"})
+    shot("saddle", 154, 8, (-1, 3.4, 45), 47, {"knight_shield"})
     for side, angle in (("L", 90), ("R", -90)):
-        shot(f"foot{side}", angle, -12, (-2, -5, 29), 26, {"knight_shield"})
+        shot(f"foot{side}", angle, -12, (-1, -5.61, 32.2), 26, {"knight_shield"})
     shot(
         "tack",
         45,
         18,
-        (-2, 0, 32),
+        (-1, -0.6, 35.2),
         52,
         {n for n in meshes if n.startswith("knight_") or n == "horse"},
     )
-    shot("rider", 28, -15, (-2, 0, 54), 80, set(meshes) - {"knight_rider.figure"})
+    shot("rider", 28, -15, (-1, 0, 54), 80, set(meshes) - {"knight_rider.figure"})
 
 
 if __name__ == "__main__":
@@ -193,12 +198,14 @@ if __name__ == "__main__":
         glb = verify(folder(take) / "knight.glb", report["glbSha256"])
         render(verify(path, report["blendSha256"]), dest)
         legs = {"blend": verify_legs()}
-        armor = {"blend": verify_shells()}
+        seat_offset = SHIFT + [0, 0, RISE]
+        waist_z = mounted(FABRIC, np.array([[CX, 5, 46]]))[0, 2] - RISE
+        armor = {"blend": verify_shells(seat_offset, waist_z)}
         results = {"blend": contact_faces()}
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(glb))
         results["glb"] = contact_faces()
-        armor["glb"] = verify_shells()
+        armor["glb"] = verify_shells(seat_offset, waist_z)
         legs["glb"] = verify_legs()
         (dest / "legs.json").write_text(json.dumps(legs, indent=2))
         (dest / "armor.json").write_text(json.dumps(armor, indent=2))

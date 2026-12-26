@@ -19,26 +19,26 @@ const layers = {
   strapR: ['Dây phải', '#76a8ba']
 }
 const names = Object.keys(layers)
-const waist = [-2.24, 3, 43]
+const waist = [-1.3, 2.4, 46]
 const offMount = names.filter(n => !n.startsWith('knight_rider.'))
 const noWeapons = ['knight_spear', 'knight_shield']
 const armorOnly = names.filter(n => n !== 'knight_rider.fabric')
 const noShield = ['knight_shield']
 // Same targets and framing as blender/tools/knight_review.py, in Blender mm.
-const calf = [11.35, -4.4, 33]
-const boot = [12.3, -5.3, 26.45]
+const calf = [12.3, -5, 36.2]
+const boot = [13.25, -5.91, 29.65]
 const alone = names.filter(n => n !== 'knight_rider.figure')
 const fit = names.filter(n => !['knight_rider.figure', 'frameL', 'frameR', 'strapL', 'strapR'].includes(n))
-const stirrup = [12.54, -6.36, 26.5]
+const stirrup = [13.49, -6.97, 29.7]
 const views = {
   0: ['Chính diện', 0], 45: ['Chéo trái', 45], 90: ['Bên trái', 90],
   180: ['Phía sau', 180], 270: ['Bên phải', 270], 315: ['Chéo phải', 315],
   board: ['Góc chơi', 32, 42],
   below: ['Mặt đáy', 0, -82, [0, 0, 17], 72],
-  spear: ['Tay nắm giáo', -42, 12, [-13, -8, 53], 22],
-  handle: ['Tay nắm quai khiên', -12, 48, [11, -8, 53], 16],
-  shield: ['Tay sau khiên', 88, 5, [12, -6, 49], 28, noShield],
-  saddle: ['Hông và yên', 154, 8, [-2, 4, 42], 47, noShield],
+  spear: ['Tay nắm giáo', -42, 12, [-12.2, -8.8, 54.5], 22],
+  handle: ['Tay nắm quai khiên', -12, 48, [10, -8.8, 54.5], 16],
+  shield: ['Tay sau khiên', 88, 5, [13, -6.6, 51], 28, noShield],
+  saddle: ['Hông và yên', 154, 8, [-1, 3.4, 45], 47, noShield],
   waist: ['Giáp eo · Trước', 0, 6, waist, 36, offMount],
   left: ['Vạt hông · Trái', 90, 1, waist, 36, noWeapons],
   right: ['Vạt hông · Phải', -90, 1, waist, 36, noWeapons],
@@ -48,27 +48,27 @@ const views = {
   armor: ['Riêng giáp eo và vạt', -35, 30, waist, 33, armorOnly],
   lining: ['Mặt trong giáp', 170, -35, waist, 33, armorOnly],
   bare: ['Hông · Ẩn giáp', 180, 3, waist, 36, [...noWeapons, 'knight_rider.fabric']],
-  opposite: ['Giáp chân · Phải', -90, 0, [-15.84, -4.4, 33], 20, alone],
+  opposite: ['Giáp chân · Phải', -90, 0, [-14.89, -5, 36.2], 20, alone],
   leg: ['Giáp chân · Trước', 0, 0, calf, 20, alone],
   greave: ['Giáp chân · Trái', 90, 0, calf, 20, alone],
   calf: ['Bắp chân · Sau', 180, 0, calf, 20, alone],
-  knee: ['Chụp gối', 35, 14, [9.9, -3.7, 39], 11, alone],
-  profile: ['Gối và bàn đạp · Trên ngựa', -90, 0, [-15.8, -4, 33.1], 21, noShield],
-  bend: ['Nếp gập gối · Nghiêng', -73, 0, [-14.2, -3, 38.6], 12, alone],
+  knee: ['Chụp gối', 35, 14, [10.85, -4.31, 42.2], 11, alone],
+  profile: ['Gối và bàn đạp · Trên ngựa', -90, 0, [-14.85, -4.61, 36.3], 21, noShield],
+  bend: ['Nếp gập gối · Nghiêng', -73, 0, [-13.25, -3.61, 41.8], 12, alone],
   instep: ['Vòm bàn đạp · Trước', 0, 0, stirrup, 9, fit],
   arch: ['Vòm bàn đạp · Chéo', 29, 5, stirrup, 10, fit],
-  step: ['Vòm bàn đạp · Bên', 81, -6, [12.54, -5, 26.5], 11, fit],
+  step: ['Vòm bàn đạp · Bên', 81, -6, [13.49, -5.61, 29.7], 11, fit],
   rear: ['Vòm bàn đạp · Sau', 175, 0, stirrup, 9, fit],
   archOnly: ['Riêng bàn đạp và dây', 24, 8, stirrup, 9, names.filter(n => !['frameL', 'strapL'].includes(n))],
   boot: ['Giáp mu bàn chân', 52, 20, boot, 11, alone],
   heel: ['Gót và mắt cá', 116, -5, boot, 11, alone],
   outsole: ['Mặt đế', 0, -89, boot, 11, alone],
-  legs: ['Hai chân · Ẩn bàn đạp', 0, 0, [-2.24, -4, 34], 40, offMount],
-  footL: ['Chân trái', 90, -12, [-2, -5, 29], 26, noShield],
-  footR: ['Chân phải', -90, -12, [-2, -5, 29], 26, noShield],
-  sole: ['Dưới giày', -4, -28, [-2, -6, 25], 48, ['horse', 'seat', 'knight_shield']],
-  tack: ['Yên và bàn đạp', 45, 18, [-2, 0, 32], 52, names.filter(n => n.startsWith('knight_') || n === 'horse')],
-  rider: ['Riêng kỵ sĩ', 28, -15, [-2, 0, 54], 80, alone]
+  legs: ['Hai chân · Ẩn bàn đạp', 0, 0, [-1.3, -4.61, 37.2], 40, offMount],
+  footL: ['Chân trái', 90, -12, [-1, -5.61, 32.2], 26, noShield],
+  footR: ['Chân phải', -90, -12, [-1, -5.61, 32.2], 26, noShield],
+  sole: ['Dưới giày', -4, -28, [-1, -6.6, 28.2], 48, ['horse', 'seat', 'knight_shield']],
+  tack: ['Yên và bàn đạp', 45, 18, [-1, -0.6, 35.2], 52, names.filter(n => n.startsWith('knight_') || n === 'horse')],
+  rider: ['Riêng kỵ sĩ', 28, -15, [-1, 0, 54], 80, alone]
 }
 
 async function main() {
@@ -79,7 +79,7 @@ async function main() {
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   const bytes = Uint8Array.fromBase64($('model').textContent)
-  const { scene } = await new GLTFLoader().parseAsync(bytes.buffer, '')
+  const { scene, animations } = await new GLTFLoader().parseAsync(bytes.buffer, '')
   const size = new T.Box3().setFromObject(scene, true).getSize(new T.Vector3()).multiplyScalar(1000)
   const mm = [size.x, size.z, size.y]
   $('stats').dataset.mm = JSON.stringify(mm)
@@ -118,7 +118,8 @@ async function main() {
   }
 
   // GLTFLoader removes dots in node.name, but keeps the original in userData.
-  const meshes = new Map(scene.getObjectByName('KnightRoot').children.map(m => [m.userData.name, m]))
+  const meshes = new Map()
+  scene.traverse(m => { if (m.isMesh) meshes.set(m.userData.name, m) })
   const all = $('all'), colors = $('colors'), view = $('view')
   function applyLayers() {
     const visible = names.filter(name => $(name).checked)
@@ -172,6 +173,58 @@ async function main() {
     frame()
   }
   for (const el of [view, $('reset'), all, colors]) el.disabled = false
+  if ($('pose')) {
+    views.horse = ['Riêng ngựa', 85, 4, [-1, 0, 30], 68, names.filter(n => n !== 'horse')]
+    views.knees = ['Móng và khớp chân', -50, 3, [-1, 0, 13.5], 52, views.horse[5]]
+    views.cuff = ['Khuỷu tay và cổ tay', -70, -28, [-12, 0, 54], 26, noShield]
+    for (const id of ['horse', 'knees', 'cuff']) view.add(new Option(views[id][0], id))
+    const mixer = new T.AnimationMixer(scene)
+    const action = mixer.clipAction(animations[0]).setLoop(T.LoopOnce, 1)
+    action.clampWhenFinished = true
+    const helper = new T.SkeletonHelper(scene.getObjectByName('KnightRoot'))
+    helper.material.depthTest = false
+    helper.renderOrder = 10
+    helper.visible = false
+    scene.add(helper)
+    $('bones').onchange = () => { helper.visible = $('bones').checked; draw() }
+    let time = 0, last = 0, raf = 0
+    const show = seconds => {
+      time = seconds
+      action.reset().play()
+      mixer.setTime(time + 1 / 30)
+      $('pose').value = 1 + Math.round(time * 30)
+      $('number').textContent = 'F' + $('pose').value
+      renderer.shadowMap.needsUpdate = true
+      draw()
+    }
+    const stop = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      $('play').textContent = 'Phát'
+    }
+    function tick(now) {
+      const delta = Math.max(0, now - last) * Number($('speed').value) / 1000
+      last = now
+      show((time + delta) % 3)
+      raf = requestAnimationFrame(tick)
+    }
+    $('play').onclick = () => {
+      if (raf) return stop()
+      $('play').textContent = 'Dừng'
+      last = performance.now()
+      raf = requestAnimationFrame(tick)
+    }
+    $('pose').oninput = () => { stop(); show(($('pose').value - 1) / 30) }
+    for (const button of document.querySelectorAll('[data-frame]')) {
+      button.onclick = () => { stop(); show((Number(button.dataset.frame) - 1) / 30) }
+    }
+    $('reset').addEventListener('click', () => {
+      stop()
+      helper.visible = $('bones').checked = false
+      $('speed').value = '1'
+      show(0)
+    })
+  }
   $('reset').click()
   window.addEventListener('resize', resize)
   output.textContent = ''

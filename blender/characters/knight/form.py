@@ -6,6 +6,8 @@ import bmesh
 import bpy
 import numpy as np
 from characters.knight.armor import FABRIC, replace
+from characters.knight.greaves import sculpt
+from characters.knight.proportions import RIDER, RISE, SIZE, fit
 from characters.knight.stirrups import fit_stirrups
 from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
@@ -18,7 +20,6 @@ from pipeline.geometry.inspect_mesh import (
 from pipeline.geometry.reduction import collapse
 from pipeline.sources import INDEX, master
 
-RIDER = "knight_rider.figure"
 # Keep the thin fittings intact. These counts are for close inspection only.
 PREVIEW = {
     RIDER: 150000,
@@ -70,7 +71,9 @@ def inspect(spec, *, preview=False, original=False):
     tolerance = 0.05 if preview else 0.001
     if (
         (original and count != ref["triangles"])
-        or not np.allclose(hi - lo, ref["xyz"], rtol=0, atol=tolerance)
+        or not np.allclose(
+            hi - lo, ref["xyz"] if original else SIZE, rtol=0, atol=tolerance
+        )
         or abs(lo[2]) > 0.001
         or np.max(abs((hi + lo)[:2] / 2)) > tolerance
     ):
@@ -83,6 +86,14 @@ def inspect(spec, *, preview=False, original=False):
         "centerMm": ((hi + lo)[:2] / 2).tolist(),
         "turnMarginMm": 30 - max(m["radiusMm"] for m in meshes.values()),
     }
+
+
+def assemble(spec, *, preview=False, bind=False):
+    prepare(spec)
+    if preview:
+        reduce_for_review()
+    sculpt(bpy.context.scene.objects[RIDER])
+    return fit(bpy.context.scene.objects, bind=bind)
 
 
 def prepare(spec):
@@ -189,7 +200,7 @@ def contacts():
         pairs.extend(
             [
                 (RIDER, "frame" + side, 23, 26),
-                ("strap" + side, "frame" + side, 28, 29),
+                ("strap" + side, "frame" + side, 28, 30),
                 ("strap" + side, "seat", 36, 39),
             ]
         )
@@ -197,7 +208,7 @@ def contacts():
     for a, b, low, high in pairs:
         obj = scene.objects[b]
         points = positions(scene.objects[a]) * 1000
-        points = points[(points[:, 2] >= low) & (points[:, 2] <= high)]
+        points = points[(points[:, 2] >= low + RISE) & (points[:, 2] <= high + RISE)]
         nearest = None
         for point in points[:: max(1, len(points) // 24000)]:
             hit, location, _, _ = obj.closest_point_on_mesh(point * 0.001)

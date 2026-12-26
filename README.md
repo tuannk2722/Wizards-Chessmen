@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**Mã · Rig ngựa và kỵ sĩ.** Mở `artifacts/knight-rig/mounted/index.html` trong Chrome. Chọn **Nghỉ**, **Tì**, **Xoay** hoặc kéo thanh khung. Bật **Hiện xương** để kiểm cả hai nhánh. [Lệnh dựng](#mounted) · [Phạm vi kiểm tra](docs/validation/knight-rig.md).
+
 **Mã · Hình thể cho M2.** Mở `artifacts/knight/r3/index.html` bằng Chrome. Chọn **Gối và bàn đạp · Trên ngựa**, **Nếp gập gối · Nghiêng** hoặc **Vòm bàn đạp · Chéo** để xem cận. Một số góc tự ẩn các lớp che khuất. **Đặt lại** hiện đủ 12 lớp. [Dựng bản duyệt](#knight) · [Kết quả và giới hạn](docs/validation/knight-form.md).
 
 **6D · Ghép runtime.** Mở `artifacts/6d/r2/index.html` bằng Chrome. Chọn quân, hướng, số ô rồi nhấn **Phát**. [Cách dựng](#assembly6d) · [Bằng chứng và giới hạn](docs/validation/stage-6d.md).
@@ -41,6 +43,30 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="mounted"></a>
+
+## Kiểm rig Mã cho M2
+
+Dùng nguồn M3B và [môi trường cục bộ](#setup). Chạy từ gốc kho, chọn tên lượt mới như khi dựng hình thể. Các lệnh tạo một thư mục dưới `artifacts/knight-rig/`.
+
+~~~powershell
+$take = 'rig01'
+foreach ($level in 'master', 'preview') {
+    blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/rig_knight.py -- $take $level
+    if ($LASTEXITCODE) { throw "Knight rig $level" }
+    blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_knight_rig.py -- $take $level
+    if ($LASTEXITCODE) { throw "Knight contacts $level" }
+    blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_knight_rig.py -- $take $level --render
+    if ($LASTEXITCODE) { throw "Knight views $level" }
+}
+node web-preview/scripts/knight-rig.mjs $take
+if ($LASTEXITCODE) { throw 'Knight rig GLB' }
+node web-preview/tests/knight-rig.mjs $take
+if ($LASTEXITCODE) { throw 'Knight rig Chrome' }
+~~~
+
+Trong Blender mở `master.blend` để tạo dáng hoặc `preview.blend` để kiểm nhanh. Chọn `ARM_Knight` trong Pose Mode. Bốn nhóm xương gồm ngựa, kỵ sĩ, trang bị và điều khiển IK. Chọn Action `AN_Knight_SupportStudy` ở F1–91. Giữ bản gốc, sao chép Action trước khi thử dáng khác. Trang `index.html` nhúng bản `mounted.glb`.
 
 <a id="knight"></a>
 

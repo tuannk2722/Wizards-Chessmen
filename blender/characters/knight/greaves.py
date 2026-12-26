@@ -269,6 +269,23 @@ def cut(obj):
     )
 
 
+# Use the same last for the shoe, stirrup and leather attachment.
+TREAD_X = 14.78261
+TREAD_Y = -6.36152
+HEEL_SHIFT = 0.16
+
+
+def fit_boot(xyz):
+    x, y, z = xyz.T
+    return np.column_stack(
+        (
+            TREAD_X - HEEL_SHIFT + (x - TREAD_X) * 1.15,
+            TREAD_Y - 0.23 + (y - TREAD_Y) * 1.095,
+            24.55 + (z - 24.55) * 1.12,
+        )
+    )
+
+
 def leg(points, border, slopes, side, start):
     # Interpolate the actual rim so the new geometry joins both source resolutions.
     mask = (points[border, 0] - CX) * side > 0
@@ -289,6 +306,14 @@ def leg(points, border, slopes, side, start):
     )
     shoe = boot(a)
     rows = np.concatenate([shoe, greave(a, shoe[-1], seam, normals)])
+    # Carry the wider cuff through the shin, taper into the bent thigh.
+    stations = rows.mean(axis=1, keepdims=True)
+    z = rows[:, :, 2:3]
+    blend = smooth((z - 28.2) / 3.8)
+    bulk = smooth((40.6 - z) / 4.6) * smooth((seam[None, :, 2:3] - z) / 1.8)
+    foot = fit_boot(rows.reshape(-1, 3)).reshape(rows.shape)
+    shaft = rows + bulk * ((rows - stations) * [0.215, 0.14, 0] + [0.24, 0, 0])
+    rows = (1 - blend) * foot + blend * shaft
     grid = start + np.arange(rows.shape[0] * n).reshape(-1, n)
     lo, hi = grid[:-1], grid[1:]
 
