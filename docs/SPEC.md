@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 26/12/2026 sau khi đóng 6E. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 26/12/2026 sau khi đóng 6E và chốt hình thể Mã. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -13,8 +13,9 @@ Cập nhật ngày 26/12/2026 sau khi đóng 6E. Đây là nơi duy nhất ghi p
 | Đã đóng 6B ngày 23/12/2026 | Chủ dự án duyệt [cảnh làm việc Hậu Front](validation/stage-6b.md) lượt r3 cho A01 và B02 ở Master và 20k. Sau khi chỉnh IK tay cần đồng bộ vải trước khi về FK. |
 | Đã đóng 6C ngày 26/12/2026 | Chủ dự án duyệt [thư viện humanoid r2](validation/stage-6c.md) gồm 16 clip Hậu Front và bài đi 60 mm trên Vua ở Master và 20k. Giữ điều kiện nối và giới hạn trong biên bản. |
 | Đã đóng 6D ngày 26/12/2026 | Chủ dự án duyệt [ghép runtime r2](validation/stage-6d.md) trên Hậu và Vua 20k bằng lệnh thử. Giữ phạm vi và giới hạn trong biên bản. |
-| Đã đóng 6E ngày 26/12/2026 | Chủ dự án duyệt [sáu dáng Constant r8](validation/stage-6e.md#r8). Sau r10, chủ dự án yêu cầu [giữ hai cạnh dọc](decisions/037-queen-locked-grip.md) và cúi sau khi xoay. Chủ dự án đã duyệt [bản thô r12](validation/stage-6e.md#r12) từ F0 đến F114, Hậu Front với khối thử 55 mm. Chủ dự án duyệt [combat2](validation/stage-6e.md) theo [ADR-038](decisions/038-combat-camera.md). Giữ r8, r12 và combat2. Chưa mở mốc tiếp theo. Hoãn chỉnh âm va chạm. |
-| Chưa mở qua yêu cầu này | M2, đổi rig chuẩn, hình thể, trọng số hay khóa, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
+| Đã đóng 6E ngày 26/12/2026 | Chủ dự án duyệt [sáu dáng Constant r8](validation/stage-6e.md#r8). Sau r10, chủ dự án yêu cầu [giữ hai cạnh dọc](decisions/037-queen-locked-grip.md) và cúi sau khi xoay. Chủ dự án đã duyệt [bản thô r12](validation/stage-6e.md#r12) từ F0 đến F114, Hậu Front với khối thử 55 mm. Chủ dự án duyệt [combat2](validation/stage-6e.md) theo [ADR-038](decisions/038-combat-camera.md). Giữ r8, r12 và combat2. Hoãn chỉnh âm va chạm. |
+| Đã đóng hình thể Mã ngày 26/12/2026 | Chủ dự án duyệt [Mã tĩnh r6b cho M2](validation/knight-form.md). Lượt r6b chỉnh chụp gối và bắp chân trong `knight_rider.figure`, tạo vòm ôm giày cho `frameL/R`. Giữ giày, giáp eo, yên, dây đạp, ngựa, tay áo, giáo và khiên. Kiểm dáng trên ô 60 mm, kỵ sĩ, ngựa, yên, bàn đạp, dây, giáo và khiên trong Blender và Chrome. Phần Mã tĩnh của VIS-01, VIS-06, DEMO-04, ASSET-03, ASSET-07 và T-19. Chưa mở mốc tiếp theo. |
+| Chưa mở qua yêu cầu này | Phần còn lại của M2, rig và diễn xuất Mã, vỡ, ghép d6e5, hồi phục Hậu, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 

@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**Mã · Hình thể cho M2.** Mở `artifacts/knight/r3/index.html` bằng Chrome. Chọn **Gối và bàn đạp · Trên ngựa**, **Nếp gập gối · Nghiêng** hoặc **Vòm bàn đạp · Chéo** để xem cận. Một số góc tự ẩn các lớp che khuất. **Đặt lại** hiện đủ 12 lớp. [Dựng bản duyệt](#knight) · [Kết quả và giới hạn](docs/validation/knight-form.md).
+
 **6D · Ghép runtime.** Mở `artifacts/6d/r2/index.html` bằng Chrome. Chọn quân, hướng, số ô rồi nhấn **Phát**. [Cách dựng](#assembly6d) · [Bằng chứng và giới hạn](docs/validation/stage-6d.md).
 
 **6C · Thư viện chuyển động.** Mở `artifacts/6c/r2/index.html` bằng Chrome. Chọn Hậu hoặc Vua, mức lưới, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
@@ -39,6 +41,26 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="knight"></a>
+
+## Hình thể Mã cho M2
+
+Dùng [môi trường cục bộ](#setup) và nguồn M3B. Chọn tên lượt mới gồm chữ thường, chữ số hoặc dấu gạch nối, bắt đầu bằng chữ. `source` dành riêng cho góc đối chiếu nguồn. Dựng và kiểm bản tĩnh dưới `artifacts/knight/<lượt>/` độc lập với danh mục Hậu và Vua.
+
+~~~powershell
+$take = 'review01'
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/build_knight.py -- $take
+if ($LASTEXITCODE) { throw 'Knight build' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/knight_review.py -- $take
+if ($LASTEXITCODE) { throw 'Knight review' }
+node web-preview/scripts/knight.mjs $take
+if ($LASTEXITCODE) { throw 'Knight GLB' }
+node web-preview/tests/knight.mjs $take
+if ($LASTEXITCODE) { throw 'Knight Chrome' }
+~~~
+
+Mở `knight.blend` để xem lưới đầy đủ và `index.html` để xem bản giảm lưới ngoại tuyến. Đối chiếu `audit.json`, `blender/contacts.json`, `blender/armor.json`, `blender/legs.json`, `validator.json` và `chrome/checks.json`. Khi chưa có thư mục ảnh nguồn, chạy lệnh Blender thứ hai với `-- source` để dựng ảnh đối chứng.
 
 <a id="assembly6d"></a>
 

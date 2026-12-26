@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "knight",
+  "label": "Mã",
+  "family": "quadruped",
+  "root": "KnightRoot",
+  "source": "m3b/centered/knight.blend",
+  "collections": {
+    "COL_Horse": ["horse"],
+    "COL_Rider": ["knight_rider.figure"],
+    "COL_Clothing": ["knight_rider.fabric", "knight_rider.sleeveL", "knight_rider.sleeveR"],
+    "COL_Equipment": ["seat", "frameL", "frameR", "strapL", "strapR"],
+    "COL_Weapons": ["knight_spear", "knight_shield"]
+  },
+  "extensions": {}
+}
