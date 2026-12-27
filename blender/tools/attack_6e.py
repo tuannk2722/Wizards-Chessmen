@@ -42,6 +42,11 @@ def ramp(f, a, b):
 
 def curve(f, *keys):
     """Monotone cubic through the breakdowns, stop at reversals."""
+    if f > END:
+        # M2 recovery uses the original F54 grip as the landing pose.
+        return curve(END, *keys) + ramp(f, 119, 154) * (
+            curve(54, *keys) - curve(END, *keys)
+        )
     for i, ((a, x), (b, y)) in enumerate(itertools.pairwise(keys)):
         if f <= b:
 
@@ -64,6 +69,9 @@ def curve(f, *keys):
 
 def foot_angle(f, sign):
     # Each placement has a stationary opposite foot. No vertical root motion.
+    if f > END:
+        start = 115 if sign < 0 else 124
+        return -16 - 92 * (ramp(f, start, start + 9) + ramp(f, start + 18, start + 27))
     a = 33 if sign > 0 else 38
     b = 78 if sign < 0 else 84
     return 80 * (ramp(f, a, a + 5) + ramp(f, a + 10, a + 15)) - 88 * (
@@ -72,6 +80,8 @@ def foot_angle(f, sign):
 
 
 def pelvis(f):
+    if f > END:
+        return curve(f - END, (0, -43), (16, -103), (33, -177), (40, -180))
     return curve(
         f,
         (32, 0),
@@ -91,6 +101,8 @@ def pelvis(f):
 
 
 def heading(f):
+    if f > END:
+        return curve(f - END, (0, -83), (18, -135), (34, -180))
     # The spine initiates both turns. The weapon trails the unloading hips.
     return curve(
         f,
@@ -161,6 +173,8 @@ def plant(bones, f):
         (95, 7.4),
         (114, 7.3),
     )
+    if f > END:
+        drop += curve(f - END, (0, 0), (7, 2.8), (28, 2.8), (40, 0))
     move = Vector((0, -forward, -drop))
     grip.key(bones["CTRL_Pelvis"], "location", move * 0.001, f)
     grip.key(
@@ -211,6 +225,8 @@ def plant(bones, f):
         angle = foot_angle(f, sign)
         # Lift just the free shoe during the two broad turns.
         u = (angle / 80 if f <= 78 else (160 - angle) / 88) % 1
+        if f > END:
+            u = (-(angle + 16) / 92) % 1
         lift = 1.35 * 4 * u * (1 - u)
         ankle = yaw(radians(angle)) @ Vector(
             ((6 + 3.4 * rise) * sign, -2.1 * (1 - rise), 5 + lift)
@@ -324,6 +340,8 @@ def reach_posts(sc, rig, f, body, start_fk):
     height = curve(
         f, (54, 47), (61, 53.2), (72, 56), (89, 53), (95, 59.7), (101, 68), (114, 71)
     )
+    if f > END:
+        height += curve(f - END, (0, 0), (24, 4), (40, 0))
     depth = curve(
         f,
         (54, 41.7),
@@ -360,6 +378,8 @@ def reach_posts(sc, rig, f, body, start_fk):
         shoulder = bones["UpperArm_" + side].head * 1000
         shoulders[side] = q.inverted() @ (shoulder - ROOT) - tilt @ offset(sign)
     lateral = ramp(f, 54, 61) * sum(v.x for v in shoulders.values()) * 0.5
+    if f > END:
+        lateral *= 1 - ramp(f, 141, 154)
     if f >= 54:
         for side, v in shoulders.items():
             reach = (

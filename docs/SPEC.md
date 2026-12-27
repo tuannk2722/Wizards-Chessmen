@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 27/12/2026 sau khi chủ dự án chốt Hậu và Vua M2. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 27/12/2026 sau khi chủ dự án duyệt và đóng M2. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -20,7 +20,8 @@ Cập nhật ngày 27/12/2026 sau khi chủ dự án chốt Hậu và Vua M2. Đ
 | Đã đóng Mã runtime ngày 27/12/2026 | [Mã runtime và PBR](validation/knight-runtime.md) cho M2 theo [ADR-039](decisions/039-knight-runtime.md). Đo ngân sách toàn cụm, UV, normal map, ngà và đá đỏ mòn nhẹ, giữ hình thể r6b, rig và sáu clip r12. VIS-03, VIS-06, ASSET-04, ASSET-07, ADR-008. Chủ dự án duyệt [48.000 tam giác](../assets/characters/knight/runtime.json) và cả hai vật liệu, áp dụng mặc định cho Mã M2. Chưa mở mốc tiếp theo. |
 | Đã đóng Hậu runtime ngày 27/12/2026 | Chủ dự án duyệt [Hậu r2](validation/queen-m2.md) cho VIS-03. Theo [ADR-040](decisions/040-queen-m2.md), dùng Hậu M2 cho thư viện 6C, ghép 6D, đòn 6E và phép đo với Mã. Giữ Front, 3F, 16 clip và đạo cụ. |
 | Đã đóng Vua runtime ngày 27/12/2026 | Chủ dự án chốt [Vua M2](validation/king-m2.md) với tay khép và hơi gập khi đứng. Áp dụng [ADR-041](decisions/041-king-m2.md) cho VIS-03, 6C và 6D. Giữ khóa 4D để đối chiếu. |
-| Chưa mở qua yêu cầu này | Phần còn lại của M2, vỡ, ghép d6e5, hồi phục Hậu, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
+| Đã đóng M2 ngày 27/12/2026 | Chủ dự án duyệt [b8e5 r3](validation/m2.md) làm cảnh chuẩn. M2.1 đo trên Mã nghỉ, M2.2 vỡ 16 mảnh với Rapier, M2.3 hồi phục, điều khiển, hai WAV và kiểm T-03–06, T-19. [ADR-042](decisions/042-m2.md) ghi thay đổi đường đi và FX-02. Giữ r12, combat2 và khóa nhân vật. [Khóa cảnh](../assets/animations/m2.json) dùng cho bản nội bộ. |
+| Chưa mở | M3, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 
@@ -41,7 +42,7 @@ M0–M5 là các kết quả sản phẩm. 0–6 là các đợt làm kỹ thu�
 |---|---|
 | M0 · Nền | Môi trường, rủi ro, nguồn và công cụ đã được kiểm ở lab cũ. Kiểm tra lại phiên bản thực ở mỗi máy. |
 | M1 · Khả thi | Proxy 0.2.1 đã duyệt ở kho trước. Hậu, ngai, Mã và trình duyệt chứng minh hai tay nắm, tiếp xúc, marker. Giữ làm đối chiếu T-01–03. |
-| M2 · Một cảnh hoàn chỉnh | Hậu ăn Mã, mô hình ứng viên, vỡ, camera, âm thanh, điều khiển và phục hồi. Đạt mọi MUST M2, T-03–06 và T-19, đủ bằng chứng, chủ dự án duyệt mỹ thuật. Chưa nghiệm thu. |
+| M2 · Một cảnh hoàn chỉnh | Hậu ăn Mã, mô hình ứng viên, vỡ, camera, âm thanh, điều khiển và phục hồi. Đã nghiệm thu [r3](validation/m2.md) theo phạm vi MUST M2, T-03–06 và T-19 với điều chỉnh của chủ dự án. |
 | M3 · Chơi đủ ván | 6 loại, 2 phe, 32 quân, luật và giao diện hoàn chỉnh, nước đặc biệt, ăn quân, kết thúc, chơi lại. Đạt MUST M3 và T-07–16 trên bản tích hợp. |
 | M4 · Ứng viên phát hành | Theo phạm vi chốt riêng, hoàn thiện bối cảnh, đối thủ máy, lưu cục bộ, khả năng tiếp cận, mức chất lượng. Kiểm T-17–19 khi áp dụng, hiệu năng, giấy phép và gói phát hành. Chủ dự án quyết định phát hành riêng. |
 | M5 · Mở rộng | Mỗi chế độ trực tuyến, giọng nói, phát lại ván, đồng hồ, di động cần bản mô tả và quyết định riêng. |
@@ -50,7 +51,7 @@ M0–M5 là các kết quả sản phẩm. 0–6 là các đợt làm kỹ thu�
 
 - **Nền đã có.** Bảo toàn → kiểm toán sáu quân → chuẩn hóa model và đạo cụ → kiểm chứng Master Hậu → tái sử dụng trên Vua → đối chiếu Rig 05 → thử clip rời. [ASSETS](ASSETS.md) giữ các hợp đồng, đường dẫn và giới hạn theo mốc.
 - **Chuyển động.** So phương pháp trên Hậu → hoàn thiện cảnh làm việc → thư viện cơ sở → ghép khi chạy → một đòn hoàn chỉnh theo [giai đoạn 6](STAGE-6.md). Dùng [ANIMATION](ANIMATION.md) cho từng clip. Khi chưa có Mã sản xuất, đối tượng thử chỉ chứng minh cơ chế.
-- **Hoàn thành M2.** Khi được mở, chuẩn bị Mã, hoàn thiện Hậu và ngai, tích hợp cảnh mẫu [d6e5](GAME.md), kiểm chất lượng và đo cặp thật. Chỉ tái dùng kết quả 6E phù hợp yêu cầu. Đòn thử khác không thay thế DEMO-04–08.
+- **M2 đã hoàn thành.** Dùng [b8e5](GAME.md) làm đối chứng DEMO-04–08. Giữ riêng đòn thử 6E và dữ liệu đo cặp thật.
 - **Mở rộng M3.** Hoàn thiện các quân còn thiếu theo từng họ, xác nhận chuyển động từng quân, hai phe và các tương tác. Tích hợp luật, giao diện, trình diễn, phục hồi và tối ưu toàn bàn. Thứ tự quân ngoài phụ thuộc trên chờ quyết định.
 - **Ứng viên và vận hành.** Kiểm bản dựng sạch, danh mục phiên bản, quyền phân phối, khả năng quay về bản trước, lỗi còn mở và hướng dẫn chạy. Chỉ công bố phạm vi đã thử. Tái hiện lỗi, bổ sung ca hồi quy và kiểm lại trước mỗi bản sửa.
 

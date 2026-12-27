@@ -4,6 +4,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
+**M2 đã chốt · Hậu ăn Mã từ b8 đến e5.** Mở `artifacts/m2/r3/demo/index.html` trong Chrome, bấm **Phát**. Kéo chuột để xoay, cuộn để thu phóng. Cùng thư mục có `normal.mp4`, `slow.mp4` và `contact.jpg`. [Kết quả và giới hạn](docs/validation/m2.md) · [Kiểm khóa và dựng lại](#m2)
+
 ## Tìm đúng tài liệu
 
 | Câu hỏi | Tài liệu |
@@ -737,3 +739,40 @@ npm.cmd --prefix web-preview run runtime:3b5
 Mở http://127.0.0.1:8770/ trong Chrome. Chọn cảnh, lưới và mức chất lượng. Kéo để xoay, cuộn để phóng to, kéo thanh thời gian để dừng ở khung cần xem. Mức 20k có nút pháp tuyến. Khi dừng toàn bàn và đặt lại về khung 0, Hậu chuyển sang lưới tĩnh. Phát lại để quay về rig. Nút Số đo mở bảng so sánh và ảnh hai môi trường. Dừng máy chủ bằng Ctrl+C.
 
 Mọi kết quả nằm ở `validation/latest/queen-runtime`. Lệnh `runtime:smoke -- --validate` chỉ kiểm GLB. Khi thay đầu vào cần chạy lại toàn bộ quy trình, kể cả ảnh và số đo. Chỉ dùng `browser.json` sau khi phép thử thành công. `measurements.json` lưu tạm từng cảnh để chẩn đoán khi gián đoạn. Xem [phạm vi và kết quả](docs/validation/queen-runtime.md).
+
+## M2
+
+Chạy `npm.cmd --prefix web-preview run m2:check` để kiểm [khóa r3](assets/animations/m2.json), hai GLB đầu vào và chứng cứ đã duyệt. Lệnh chỉ đọc, in đường dẫn mở cảnh khi thành công. Khi chuyển máy, sao lưu và khôi phục cả thư mục `artifacts/m2/r3`, các nguồn và gói 6E, Mã nêu dưới đây. Tệp lớn nằm ngoài Git.
+
+Dựng từ gốc kho sau [thiết lập](#setup), có FFmpeg, Chrome, Hậu Front M2, [6E](#queen-m2) tại `artifacts/6e/m2`, [Mã r6 48k](#knight-runtime), nguồn M3B và `$HOME/Downloads/horse.glb`. Để dựng `demo`, đặt hai tệp gốc `Queen_Move.wav` và `Queen_Impact.wav` của chủ dự án trong `$HOME/Downloads`. Script kiểm SHA-256 trước khi phối. Dùng tên lượt mới. Giữ nguyên r3. Nếu chỉ xem, mở trực tiếp trang ngoại tuyến, giữ `demo.js` cạnh `index.html`.
+
+~~~powershell
+$take = 'review01'
+if (Test-Path "artifacts/m2/$take") { throw 'Chọn lượt mới' }
+npm.cmd --prefix web-preview run queen:m2
+if ($LASTEXITCODE) { throw 'Khóa Hậu' }
+function Invoke-M2Blender($tool) {
+    blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P "blender/tools/m2_$tool.py" -- $take
+    if ($LASTEXITCODE) { throw $tool }
+}
+function Invoke-M2Preview($mode, $capture) {
+    node web-preview/scripts/m2.mjs $take $mode
+    if ($LASTEXITCODE) { throw $mode }
+    node web-preview/tests/m2.mjs $take $mode $capture
+    if ($LASTEXITCODE) { throw $mode }
+}
+Invoke-M2Blender contact
+Invoke-M2Preview contact video
+Invoke-M2Blender fracture
+Invoke-M2Preview 16 test
+Invoke-M2Preview 24 test
+Invoke-M2Blender recovery
+Invoke-M2Blender review
+Invoke-M2Preview demo video
+npm.cmd --prefix web-preview run m2:check -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng khác khóa r3' }
+node web-preview/tests/m2-playback.mjs $take
+if ($LASTEXITCODE) { throw 'Phát Chrome' }
+~~~
+
+Mỗi chế độ có thư mục riêng trong `artifacts/m2/<lượt>`. Xem `contact/touch.jpg` ngay trước thay, `16/after.jpg` và `24/after.jpg` để so vỡ, `recovery/views` để kiểm rig, `demo/qa.json` và `demo/playback.json` để so phát theo bước và thời gian thật. Kiểm thêm [đồng bộ và hồi quy Hậu](#3f) khi sửa điều khiển.

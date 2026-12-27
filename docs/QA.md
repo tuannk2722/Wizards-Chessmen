@@ -1,5 +1,7 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
+Với [cảnh M2 đã duyệt](validation/m2.md), chạy [kiểm khóa r3](../README.md#m2). Dùng lượt mới để dựng, ghi ảnh và chạy 20 lần phát. So cùng lúc mốc va, quãng trượt, âm thanh, bán kính văng và tài nguyên sau mỗi lượt. Giữ nguyên chứng cứ r3.
+
 Với Vua M2, chạy [kiểm tư thế mặc định, 6C và 6D](../README.md#king-m2). So cả chín lớp sau khi nạp lại GLB với F0 của Blender, đối chiếu từng khung của 63 xương, kiểm nối đi và quay hai bên. Dùng khóa 4D riêng cho kiểm thử 20k.
 
 Với Hậu M2, chạy [kiểm khóa, 6C, 6D và 6E](../README.md#queen-m2) theo phần đổi. Kiểm cả hai vật liệu, ngai và clip. Giữ kiểm tra 3F với khóa 3B.5 riêng.

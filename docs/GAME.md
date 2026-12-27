@@ -8,9 +8,11 @@ Hậu Crimson ăn Mã Ivory. Dùng thế cờ riêng có hai Vua trong logic. Kh
 
 | Dữ liệu | Giá trị |
 |---|---|
-| FEN đầu | `6k1/8/3q4/4N3/8/8/8/6K1 b - - 0 1` |
-| Nước | `d6e5`, SAN dự kiến `Qxe5` |
+| FEN đầu | `1q4k1/8/8/4N3/8/8/8/6K1 b - - 0 1` |
+| Nước | `b8e5`, SAN dự kiến `Qxe5` |
 | FEN sau | `6k1/8/8/4q3/8/8/8/6K1 w - - 0 2` |
+
+[Cảnh chuẩn r3 đã duyệt](validation/m2.md) chạy ở 30 khung/giây. Hậu trượt b8 → c7 → d6, tiến thêm 10 mm rồi đánh Mã e5 ở F114,437. Ngai hất mảnh khi quét qua, hạ xuống ở F175. Hậu ngồi và trượt tới e5 ở F236, giữ tới F251. Giữ d6 làm gốc đo đòn. Cảnh gần d6e5 là đối chứng lịch sử.
 
 Phân biệt các phiên bản theo [ADR-005 và 010](decisions/README.md).
 
@@ -43,7 +45,7 @@ Phân biệt các phiên bản theo [ADR-005 và 010](decisions/README.md).
 - **Nối.** Chọn pha và chân trụ tương thích. Căn Root và hướng, kiểm cả vận tốc hai phía. Giữ grip trong hệ của đạo cụ và điểm trụ trong thế giới. Chỉ trộn khi không phá tiếp xúc. Kiểm dừng, đổi lệnh và lặp. Trọng số trộn tự nó không khóa chân.
 - **Đồng hồ.** Một thời gian trình diễn cho clip, camera, âm thanh và hiệu ứng. Mô phỏng bước cố định, giới hạn bước bù và đo tải. Dừng, đổi tốc độ và nhấn nhịp va chạm phải đồng bộ. Không dùng bộ hẹn giờ thực để kích Impact.
 - **Sự kiện.** Phân biệt phiên, giao dịch, lần phát, clip, marker và vòng lặp nếu được phép. Khi phát thuận xử lý `t_trước < t_marker ≤ t_sau`, mốc 0 xử lý lúc vào. Sắp theo thời gian và ưu tiên, va chạm trước hoàn tất. Lấy biến đổi tại đúng thời điểm sự kiện kể cả khi rớt khung. Impact một lần. Kéo thanh thời gian chỉ lấy mẫu, không tạo vật lý hay âm thanh lặp. Phát lại dùng lần phát mới.
-- **Vỡ và âm thanh.** Theo ADR-010, mẫu Mã lab dùng 15–25 mảnh Voronoi và Rapier. Kiểm ghép ngược đúng tư thế rồi chuyển sang mảnh tại Impact. Có vật liệu mặt gãy, xung theo hướng đòn, trọng lực và ma sát phù hợp tỉ lệ. Giới hạn số mảnh và thu hồi khi ngủ, hết hạn hoặc reset. Mảnh không làm đổi thế cờ. Bụi, mảnh vụn, tiếng nhấc, quét, va, vỡ và lắng đúng nhịp. Mở âm bằng thao tác người dùng, hỗ trợ tắt âm và lỗi âm thanh.
+- **Vỡ và âm thanh.** [ADR-042](decisions/042-m2.md) chọn 16 mảnh Voronoi và Rapier cho M2. Kiểm ghép ngược đúng tư thế rồi chuyển sang mảnh tại Impact. Có vật liệu mặt gãy, xung theo hướng đòn, trọng lực và ma sát phù hợp tỉ lệ. Giới hạn số mảnh và thu hồi khi ngủ, hết hạn hoặc reset. Mảnh không làm đổi thế cờ. Đồng bộ bụi và mảnh với tiếng va. M2 chỉ dùng `Queen_Move.wav` và `Queen_Impact.wav`. Mở âm bằng thao tác người dùng, hỗ trợ tắt âm và lỗi âm thanh.
 - **Camera.** Góc chơi, từ trên, xoay, thu phóng, đặt lại và bật tắt điện ảnh. Lấy khung theo cả hai quân. Nếu che điểm chạm hoặc cắt gần, đổi góc cao. Giữ quyền bỏ qua, giảm chuyển động, chỉnh camera và tạm dừng ngoại tuyến trong lúc khóa nước đi. Kết thúc trả đúng góc.
 
 ## Sau MVP

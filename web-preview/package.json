@@ -8,6 +8,7 @@
     "queen:check": "npm run build && npm test && npm run smoke && npm run support:smoke && npm run motion:smoke && npm run posture:smoke && npm run runtime:check && npm run grip:smoke && npm run gait:smoke && npm run lift:smoke",
     "king:m2": "node scripts/king-m2.mjs",
     "queen:m2": "node scripts/queen-m2.mjs",
+    "m2:check": "node scripts/m2-lock.mjs",
     "lift": "node scripts/runtime.mjs --lift",
     "lift:smoke": "node tests/lift.mjs",
     "gait": "node scripts/runtime.mjs --gait",
@@ -32,6 +33,7 @@
     "test": "node --test tests/contract.test.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
     "three": "0.187.0"
   },
   "devDependencies": {

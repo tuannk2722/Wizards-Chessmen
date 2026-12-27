@@ -28,6 +28,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 | Mã | [039 · Ngân sách toàn cụm và vật liệu hai phe](039-knight-runtime.md) |
 | Hậu M2 | [040 · Bề mặt và bản hiển thị Hậu](040-queen-m2.md) |
 | Vua M2 | [041 · Bề mặt và tư thế đứng Vua](041-king-m2.md) |
+| Cảnh M2 | [042 · Hậu ăn Mã từ b8 đến e5](042-m2.md) |
 | Nguồn và nghỉ | [011 · Nền](011-foundation.md), [012 · So T/A](012-queen-bind-study.md), [013 · Cập nhật Front thay nền T](013-queen-master.md), [014 · Điểm tựa lịch sử](014-queen-support.md) |
 | Hậu | [015 · Vận động](015-queen-motion.md), [016 · Ngai](016-throne.md), [017 · Ngồi đứng](017-queen-posture.md), [018 · 20k](018-queen-runtime.md), [019 · Tay](019-queen-grip.md), [020 · Đi xoay](020-queen-gait.md), [021 · Nâng](021-queen-lift.md), [022 · Đồng bộ](022-queen-sync.md) |
 | Vua | [023 · Hình thể](023-king-form.md), [024 · Rig](024-king-master.md), [025 · Chuyển động](025-king-motion.md), [026 · Ngai](026-king-seat.md), [027 · 20k](027-king-runtime.md) |
