@@ -1,6 +1,6 @@
 # Giai đoạn 6 · Chọn phương pháp và hoàn thiện diễn xuất
 
-Từ ngày 27/12/2026, [Hậu M2](validation/queen-m2.md) là mặc định khi xem 6C, ghép 6D và dựng đòn 6E. Các kết quả 20k trong biên bản trước đó vẫn dùng để đối chiếu. Vua giữ nguyên.
+Từ ngày 27/12/2026, [Hậu M2](validation/queen-m2.md) là mặc định khi xem 6C, ghép 6D và dựng đòn 6E. Các kết quả 20k trong biên bản trước đó vẫn dùng để đối chiếu. Dùng [Vua M2](validation/king-m2.md) ở 6C và 6D. Sáu clip Vua gồm đứng, đi, quay hai bên, ngồi rồi đứng và nắm chuôi.
 
 [ADR-032](decisions/032-animation-workflow.md) ghi phương hướng. Luôn tra [phạm vi được giao](SPEC.md). Mỗi mục dưới đây mô tả kết quả cần chứng minh khi được mở. Chưa có kết quả thử các công cụ ngoài trên hai rig. Dùng [ANIMATION](ANIMATION.md) và [QA](QA.md) xuyên suốt.
 

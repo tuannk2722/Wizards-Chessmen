@@ -16,7 +16,7 @@ for (const name of ['queen', 'king']) {
   assert.equal(hash(bytes), report.sha256)
   assert.equal(hash(await read(name + '.blend')), report.blend)
   const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
-  const lock = JSON.parse(await readFile(new URL('../assets/characters/' + name + (name === 'queen' ? '/runtime-3b5.json' : '/runtime.json'), root)))
+  const lock = JSON.parse(await readFile(new URL('../assets/characters/' + name + (name === 'queen' ? '/runtime-3b5.json' : '/runtime-4d.json'), root)))
   const counts = Object.fromEntries(doc.meshes.map(mesh => [
     mesh.name, mesh.primitives.reduce((n, p) => n + doc.accessors[p.indices].count / 3, 0)
   ]))

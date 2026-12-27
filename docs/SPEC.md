@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 27/12/2026 sau khi chủ dự án duyệt Hậu M2 và yêu cầu giữ nguyên bản thử Vua. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 27/12/2026 sau khi chủ dự án chốt Hậu và Vua M2. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -19,7 +19,7 @@ Cập nhật ngày 27/12/2026 sau khi chủ dự án duyệt Hậu M2 và yêu c
 | Đã đóng chuyển động Mã ngày 27/12/2026 | Chủ dự án duyệt [r12](validation/knight-motion.md#r12) thay r11. Giữ K01–K05 và Mane_Toss, đồng nhất tư thế khom sớm, thu và nhả tay kỵ sĩ ở K02–K05. Giữ phiên bản này cùng hình thể và rig đã duyệt trước đó. Phần Mã của ASSET-03, ASSET-07, ANIM-02, ANIM-05, ANIM-06, RISK-04 và T-19. Giữ các [giới hạn khi tự kiểm](validation/knight-motion.md#limits). Chưa mở mốc tiếp theo. |
 | Đã đóng Mã runtime ngày 27/12/2026 | [Mã runtime và PBR](validation/knight-runtime.md) cho M2 theo [ADR-039](decisions/039-knight-runtime.md). Đo ngân sách toàn cụm, UV, normal map, ngà và đá đỏ mòn nhẹ, giữ hình thể r6b, rig và sáu clip r12. VIS-03, VIS-06, ASSET-04, ASSET-07, ADR-008. Chủ dự án duyệt [48.000 tam giác](../assets/characters/knight/runtime.json) và cả hai vật liệu, áp dụng mặc định cho Mã M2. Chưa mở mốc tiếp theo. |
 | Đã đóng Hậu runtime ngày 27/12/2026 | Chủ dự án duyệt [Hậu r2](validation/queen-m2.md) cho VIS-03. Theo [ADR-040](decisions/040-queen-m2.md), dùng Hậu M2 cho thư viện 6C, ghép 6D, đòn 6E và phép đo với Mã. Giữ Front, 3F, 16 clip và đạo cụ. |
-| Đang mở · Vua chờ chỉnh | [Bản thử Vua M2](validation/royal-m2.md) giữ riêng. Giữ nguyên mặc định Vua 20k, khóa 4D và toàn bộ dữ liệu Vua. |
+| Đã đóng Vua runtime ngày 27/12/2026 | Chủ dự án chốt [Vua M2](validation/king-m2.md) với tay khép và hơi gập khi đứng. Áp dụng [ADR-041](decisions/041-king-m2.md) cho VIS-03, 6C và 6D. Giữ khóa 4D để đối chiếu. |
 | Chưa mở qua yêu cầu này | Phần còn lại của M2, vỡ, ghép d6e5, hồi phục Hậu, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
@@ -61,7 +61,7 @@ M0–M5 là các kết quả sản phẩm. 0–6 là các đợt làm kỹ thu�
 | Quân | Cấu tạo và kiểm tra riêng |
 |---|---|
 | Hậu | Front, 8 lớp, 62 xương biến dạng, [47.522 tam giác](../assets/characters/queen/runtime.json), ngai riêng 6.900. Normal 2K, Ivory và Crimson. Kiểm tay, cằm, khăn, ống, váy, trọng tâm khi đứng, hai tay nắm tựa lưng. |
-| Vua | 9 lưới, 63 xương biến dạng, [20.000 tam giác](../assets/characters/king/runtime.json). Kiểm râu, tóc, choàng, tay vịn, kiếm, bao và ngai. Bản thử 1K chỉ áp dụng phạm vi ADR-031. |
+| Vua | 9 lưới, 63 xương biến dạng, [54.442 tam giác M2](../assets/characters/king/runtime.json), [20.000 ở 4D](../assets/characters/king/runtime-4d.json). Kiểm râu, tóc, choàng, tay vịn, kiếm, bao và ngai. Bản thử 1K chỉ áp dụng phạm vi ADR-031. |
 | Tượng | Áo lễ, trượng, sách. Kiểm mốc từ cảnh áo choàng, hai vạt, tay ôm sách, hướng cầm trượng. |
 | Xe | Chiến binh mang kiếm và khiên. Kiểm quai khiên, cổ tay, khoảng xoay hẹp và quân kề. |
 | Mã | [48.000 tam giác](validation/knight-runtime.md) cho cả cụm. Ngựa dài theo chiều sâu khoảng 55 mm, kỵ sĩ, yên, bàn đạp, giáo, khiên. Cùng gốc chuyển động, kiểm tì yên, chân, tay và khoảng vượt chướng ngại. |

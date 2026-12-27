@@ -76,6 +76,7 @@ class Pose:
         self.fold = 0.0
         self.gather = 0.0
         self.flex = 0.0
+        self.mantle = {}
 
     def angle(self, name, x=0, y=0, z=0):
         self.channels[name, "rotation_euler"] = tuple(map(radians, (x, y, z)))
@@ -144,7 +145,25 @@ def mobility(clip, t, q):
     return p
 
 
-def locomotion(rig, clip, t, soles):
+def relaxed_arm(p, side, swing=0, elbow=0, wrist=0, weight=1):
+    """M2 neutral is mid-stride without swing. Yield to armrest contact."""
+    sign = SIDES[side]
+    arm = Pose()
+    arm.angle("UpperArm_" + side, swing, sign * 9.5)
+    arm.angle("Forearm_" + side, -19 + 0.49 * elbow, sign * 2)
+    arm.angle("Cuff_" + side, 2.2 - 0.1 * wrist)
+    arm.angle("Hand_" + side, 3.2 - 0.37 * wrist, 0, sign * 2)
+    arm.hand(side, tuple(v * (0.29 - 0.004 * wrist) for v in FIST))
+    for key, angles in arm.channels.items():
+        p.channels[key] = mix(p.channels.get(key, (0, 0, 0)), angles, weight)
+    p.mantle["Fall_" + side] = weight * 0.36 * ease(9.5, 1, 11)
+    forward = p.channels["UpperArm_" + side, "rotation_euler"][0]
+    p.mantle["Cap_" + side] = (1 - weight) * ease(
+        -forward, radians(7), radians(24)
+    ) + weight * 0.29 * ease(-swing, 0, 10)
+
+
+def locomotion(rig, clip, t, soles, *, m2=False):
     p = Pose()
     turn, u, active, shift, stride, root, heading, lead, look, lag = phase(clip, t)
     sway = (2.7 if turn else 2.4) * shift
@@ -179,9 +198,19 @@ def locomotion(rig, clip, t, soles):
     p.angle("Head", -1.15 * active, -1.1 * shift, 8 * look + 0.48 * twist)
     for side, s in SIDES.items():
         swing = s * (-8.8 * stride - 18 * lead)
-        p.angle("UpperArm_" + side, swing, -s * 1.6 * active)
-        p.angle("Forearm_" + side, -4 * active + 0.22 * swing)
-        p.angle("Hand_" + side, 1.7 * active + s * 1.8 * shift)
+        if not m2:
+            p.angle("UpperArm_" + side, swing, -s * 1.6 * active)
+            p.angle("Forearm_" + side, -4 * active + 0.22 * swing)
+            p.angle("Hand_" + side, 1.7 * active + s * 1.8 * shift)
+            continue
+
+        # Keep the shared planted steps. Delay the arm chain, tapering
+        # the follow-through at both stationary clip boundaries.
+        def trailing(delay, sign=s):
+            _, _, _, _, step, _, _, anticipation, _, _ = phase(clip, t - delay)
+            return sign * (-8.8 * step - 18 * anticipation)
+
+        relaxed_arm(p, side, swing, trailing(3) * active, trailing(5) * active)
     p.move("SkirtKnee", (-0.45 * sway, -0.95 * max(0, advance - 5), drop))
     p.move("SkirtHem", (0.3 * sway, -0.96 * active, 0.55 * active + 0.26 * shift**2))
     p.angle("SkirtHem", -0.95 * active, 0.6 * shift, lag * 45 - 0.3 * twist)
@@ -198,7 +227,7 @@ REACH = 23.15
 THRONE_Y = 6.1 - BACK
 
 
-def posture(rig, t):
+def posture(rig, t, *, m2=False):
     p = Pose()
     clock, rise, advance, bow, lean, steps, heights = rise_cycle(t, 196, STRIDE)
     spread = abs(steps[0] - steps[1]) / STRIDE
@@ -240,6 +269,8 @@ def posture(rig, t):
             -19.1 * s * rest,
         )
         p.angle("Hand_" + side, 42 * reach, 13 * s * rest, -38.5 * s * rest)
+        if m2:
+            relaxed_arm(p, side, weight=1 - reach)
     return p
 
 
@@ -282,7 +313,7 @@ def handle(t):
     return p
 
 
-def samples(rig):
+def samples(rig, *, m2=False):
     rest = positions(rig.users_scene[0].objects["Body"]) * 1000
     soles = {}
     for side, sign in SIDES.items():
@@ -297,13 +328,17 @@ def samples(rig):
         for f in range(start, end + 1):
             t = f - start
             if name == "Posture":
-                p = posture(rig, t)
+                p = posture(rig, t, m2=m2)
             elif name in ("Walk", "TurnLeft", "TurnRight"):
-                p = locomotion(rig, name, t, soles)
+                p = locomotion(rig, name, t, soles, m2=m2)
             elif name == "Handle":
                 p = handle(t)
             else:
                 p = mobility(name, t, blocks[t][2] if blocks else {})
+            if m2 and name in ("Idle", "Handle"):
+                relaxed_arm(p, "L")
+                if name == "Idle":
+                    relaxed_arm(p, "R")
             yield f, name, p
 
 
@@ -322,6 +357,7 @@ def apply(rig, p, keys, frame=None):
             )
             channels["Fall_" + side] = ease(sign * inward, radians(9), radians(25))
             channels["Cap_" + side] = ease(-forward, radians(7), radians(24))
+        channels.update(p.mantle)
         for key in list(blocks)[1:]:
             key.value = channels[key.name]
             if frame is not None:

@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**Vua · M2 đã chốt.** Mở `artifacts/royal-m2/r2/index.html` và chọn **Vua**, hoặc mở `assets/characters/king/runtime.blend` tại F0. [Kiểm khóa và tư thế](#king-m2) · [Kết quả](docs/validation/king-m2.md).
+
 **Hậu · M2 đã duyệt.** Chạy `npm.cmd --prefix web-preview run runtime` rồi mở [trang ghép trực tiếp](http://127.0.0.1:8770/) hoặc mở trang 6D ngoại tuyến bên dưới. Chọn **Ivory** hoặc **Crimson**. [Khóa và cách dựng](#queen-m2) · [Biên bản áp dụng](docs/validation/queen-m2.md).
 
 **6E · Hậu M2.** Mở `artifacts/6e/m2/index.html` để xem đòn thử hoặc `artifacts/6e/combat-live/index.html` để kiểm camera.
@@ -31,7 +33,7 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 **6D · Ghép runtime.** Mở `artifacts/6d/queen-m2/index.html` bằng Chrome. Chọn quân, hướng, số ô rồi nhấn **Phát**. [Cách dựng](#assembly6d) · [Bằng chứng gốc](docs/validation/stage-6d.md).
 
-**6C · Thư viện chuyển động.** Mở `artifacts/6c/m2/index.html` bằng Chrome. Chọn Hậu M2, Hậu 20k hoặc Vua 20k, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
+**6C · Thư viện chuyển động.** Mở `artifacts/6c/m2/index.html` bằng Chrome. Chọn Hậu hoặc Vua ở M2 hoặc 20k, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
 
 **6B · Cảnh làm việc Hậu.** Mở `artifacts/6b/r3/index.html` bằng Chrome để xem A01 hoặc B02 trên 20k và Master. [Cách dựng và chỉnh tư thế](#work6b) · [Biên bản kiểm tra](docs/validation/stage-6b.md).
 
@@ -195,11 +197,31 @@ if ($LASTEXITCODE) { throw 'Knight Chrome' }
 
 Mở `knight.blend` để xem lưới đầy đủ và `index.html` để xem bản giảm lưới ngoại tuyến. Đối chiếu `audit.json`, `blender/contacts.json`, `blender/armor.json`, `blender/legs.json`, `validator.json` và `chrome/checks.json`. Khi chưa có thư mục ảnh nguồn, chạy lệnh Blender thứ hai với `-- source` để dựng ảnh đối chứng.
 
+<a id="king-m2"></a>
+
+## Vua M2 · Tư thế đứng và chuyển động
+
+Dùng [gói cục bộ đã chốt](docs/validation/king-m2.md). Chạy ở gốc kho. Lệnh Blender xác minh GLB chưa phát clip với F0 của BLEND và ghi mẫu đối chiếu cho bài kiểm Chrome 6C. Dùng tên lượt mới khi dựng lại trang. Bài kiểm cần Chrome, FFmpeg và báo cáo 6C r2.
+
+~~~powershell
+npm.cmd --prefix web-preview run king:m2
+if ($LASTEXITCODE) { throw 'Khóa Vua M2' }
+blender -b -t 4 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/check_king_m2.py
+if ($LASTEXITCODE) { throw 'Dáng đứng Vua' }
+$take = 'king01'
+node web-preview/scripts/library.mjs $take --runtime
+if ($LASTEXITCODE) { throw 'Thư viện M2' }
+node web-preview/tests/library.mjs $take
+if ($LASTEXITCODE) { throw '6C Chrome' }
+~~~
+
+Kiểm [ghép 6D](#assembly6d) cho cả hai quân. Trên máy có đúng thư viện 6C gốc và gói Vua r2 đã chốt, `node web-preview/scripts/king-m2.mjs --publish r2` cài một lần và giữ bản gốc ở `king/20/`. Trên máy mới cần khôi phục các tệp ngoài Git đúng khóa. Giữ `runtime-4d.json` cho các bài cũ.
+
 <a id="queen-m2"></a>
 
 ## Hậu M2 · Runtime và vật liệu
 
-Dùng [bộ dữ liệu cục bộ](docs/ASSETS.md#hậu-m2--bản-hiển-thị-hiện-hành) đúng [khóa M2](assets/characters/queen/runtime.json). Lệnh `runtime` đóng gói từ thư viện trên đĩa khi khởi động. Lệnh `runtime:3b5` mở bài đối chứng 20k. Chọn tên lượt mới cho từng lần dựng. Cần Chrome, FFmpeg, [môi trường](#setup) và báo cáo 6C r2 nếu kiểm từng khung trang `--runtime`.
+Dùng [bộ dữ liệu cục bộ](docs/ASSETS.md#hậu-m2--bản-hiển-thị-hiện-hành) đúng [khóa M2](assets/characters/queen/runtime.json). Lệnh `runtime` đóng gói từ thư viện trên đĩa khi khởi động. Lệnh `runtime:3b5` mở bài đối chứng 20k. Chọn tên lượt mới cho từng lần dựng. Cần Chrome, FFmpeg, [môi trường](#setup) và báo cáo 6C r2 nếu kiểm từng khung trang `--runtime`. Tạo mẫu [Vua M2](#king-m2) trước khi kiểm 6C.
 
 ~~~powershell
 $take = 'queen01'
@@ -233,13 +255,13 @@ node web-preview/tests/assembly.mjs $take
 if ($LASTEXITCODE) { throw '6D Chrome' }
 ~~~
 
-Mở `artifacts/6d/<tên lượt>/index.html`. Khi đi thẳng, chọn **Thêm 1 ô** trước pha hãm hoặc cho Hậu rẽ tại tâm gần nhất còn kịp hãm. Đổi bài để đặt lại dàn cảnh. Tốc độ âm dùng để xem ngược. **Thử thiếu clip** chuyển nhanh tới đích, bỏ chọn để thử lại. Đây là lệnh thử độc lập với luật cờ.
+Mở `artifacts/6d/<tên lượt>/index.html`. Khi đi thẳng, chọn **Thêm 1 ô** trước pha hãm hoặc cho Hậu hay Vua rẽ tại tâm gần nhất còn kịp hãm. Đổi bài để đặt lại dàn cảnh. Tốc độ âm dùng để xem ngược. **Thử thiếu clip** chuyển nhanh tới đích, bỏ chọn để thử lại. Đây là lệnh thử độc lập với luật cờ.
 
 <a id="library6c"></a>
 
 ## 6C · Thư viện chuyển động humanoid
 
-Dùng [môi trường](#setup), nguồn Front, ngai, rig và đạo cụ Vua đã khóa. Bài kiểm Chrome gọi `ffmpeg` từ PATH. Dùng [lệnh M2](#queen-m2) để xem thư viện đã cài. Muốn so thêm Master, chọn tên lượt mới và dựng bốn bộ dưới đây. Bước đóng gói mặc định nạp thêm Hậu M2 từ thư viện đã cài, ghi trang ngoại tuyến và báo cáo dưới `artifacts/6c/<lượt>/`.
+Dùng [môi trường](#setup), nguồn Front, ngai, rig và đạo cụ Vua đã khóa. Bài kiểm Chrome gọi `ffmpeg` từ PATH. Dùng [lệnh M2](#queen-m2) để xem thư viện đã cài. Muốn so thêm Master, chọn tên lượt mới và dựng bốn bộ dưới đây. Bước đóng gói mặc định nạp thêm Hậu M2 và Vua M2 từ thư viện đã cài, ghi trang ngoại tuyến và báo cáo dưới `artifacts/6c/<lượt>/`.
 
 ~~~powershell
 $take = 'library01'
@@ -255,7 +277,7 @@ node web-preview/tests/library.mjs $take
 if ($LASTEXITCODE) { throw '6C Chrome' }
 ~~~
 
-**Tạo lần đầu ở máy chưa có thư viện.** Kiểm trước hai đích `assets/characters/{queen,king}/animation.blend` và `assets/animations/humanoid/` đều chưa tồn tại. Thêm `--author` sau `$level` **chỉ trong hai lệnh Master** và sau `$take` trong lệnh đóng gói `scripts/library.mjs`. Master được lưu trực tiếp ở đích nhân vật. Mỗi quân có `model.glb` 20k, `manifest.json` và clip `.json.gz` theo nhóm dưới `humanoid`. Đây là tệp cục bộ ngoài Git. Nếu đã có đích, dùng lượt mặc định ở trên để đối chiếu, giữ bản chỉnh tay riêng.
+**Tạo lần đầu ở máy chưa có thư viện.** Kiểm trước hai đích `assets/characters/{queen,king}/animation.blend` và `assets/animations/humanoid/` đều chưa tồn tại. Thêm `--author` sau `$level` **chỉ trong hai lệnh Master** và sau `$take` trong lệnh đóng gói `scripts/library.mjs`. Master được lưu trực tiếp ở đích nhân vật. Trước khi áp dụng M2, mỗi quân có `model.glb` 20k, `manifest.json` và clip `.json.gz` theo nhóm dưới `humanoid`. Đây là tệp cục bộ ngoài Git. Nếu đã có đích, dùng lượt mặc định ở trên để đối chiếu, giữ bản chỉnh tay riêng.
 
 **Duyệt.** Trong Blender đặt Preview Range theo [bảng 6C](docs/validation/stage-6c.md) trước khi phát. Mỗi đoạn có gốc riêng. Chỉ phát liền các đoạn cùng dàn cảnh được ghi rõ. Trong Chrome chọn mốc để tua, dùng tốc độ âm để kiểm chiều ngược và kéo trên hình để xoay. Chỉ ba tư thế giữ cho phép lặp. Bản xem đọc clip đã nén, không chạy lệnh ghép của game.
 
@@ -382,7 +404,7 @@ blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P ble
 
 ## 4E · Mã dùng chung cho Vua và Hậu
 
-Chủ dự án đã duyệt [Vua 20k](assets/characters/king/runtime.json) cho bản thử. Chín lớp nhân vật có 20.000 tam giác. Kiếm, bao và ngai tính riêng. Giữ Master Rig 4B để tạo dáng và làm chuyển động. Xem [phân chia mã](docs/decisions/028-shared-pipeline.md) và [biên bản hồi quy](docs/validation/king-pipeline.md).
+Chủ dự án đã duyệt [Vua 20k](assets/characters/king/runtime-4d.json) cho bản thử. Chín lớp nhân vật có 20.000 tam giác. Kiếm, bao và ngai tính riêng. Giữ Master Rig 4B để tạo dáng và làm chuyển động. Xem [phân chia mã](docs/decisions/028-shared-pipeline.md) và [biên bản hồi quy](docs/validation/king-pipeline.md).
 
 Khi đã có các cảnh đã duyệt, chạy kiểm tra nhanh Hậu trong phần 3F và các lệnh sau từ gốc kho. Các lệnh thay bản thử 20k cục bộ. Dừng khi có lỗi. Nếu đổi `standing.py`, trước khi kiểm tra web cần xuất lại danh mục tĩnh bằng lệnh đầu và dựng lại 3A, 3B cùng các bản GLB theo hướng dẫn từng mục. Khi thay hình thể hoặc rig, chạy quy trình 3F trong thư mục mới.
 

@@ -26,7 +26,7 @@ try {
   for (const name of ['queen', 'king']) {
     const data = await json(new URL(name + '.json', dir))
     const dirName = 'assets/characters/' + name + '/'
-    const locks = (await json(new URL(dirName + (name === 'queen' ? 'runtime-3b5.json' : 'runtime.json'), root))).sha256
+    const locks = (await json(new URL(dirName + (name === 'queen' ? 'runtime-3b5.json' : 'runtime-4d.json'), root))).sha256
     if (name === 'queen') Object.assign(locks, await json(new URL(dirName + 'studies.json', root)))
     const files = name === 'queen' ? ['queen-runtime/20-seat.glb', 'queen-gait/20-gait.glb'] : ['king-4d/20/motion.glb']
     for (const file of files) {

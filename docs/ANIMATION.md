@@ -2,6 +2,8 @@
 
 Dựng chuyển động Hậu trên Master Rig Front. Duyệt hiển thị mới ở [Hậu M2](decisions/040-queen-m2.md) với 16 clip 6C gốc. Dùng 20k cho hồi quy các bài đã khóa.
 
+Với [Vua M2](decisions/041-king-m2.md), dùng tư thế tay khép 9,5° và khuỷu gập 19° làm nền. Chỉ cộng dao động và trễ pha khi di chuyển. Chuyển dần về tư thế này sau khi nhả tay vịn, giữ tay phải theo chuôi trong Handle. Tư thế gắn xương ở 4B vẫn dùng để tính trọng số. Khi kiểm dáng mặc định, xem F0 trong runtime.blend và mở GLB riêng khi chưa phát clip.
+
 Áp dụng [ADR-032](decisions/032-animation-workflow.md) trong phạm vi [SPEC](SPEC.md). Đọc [hợp đồng tài sản](ASSETS.md) và ADR riêng của quân trước khi mở cảnh. Ghi kết quả theo [QA](QA.md). Hậu Front có [cảnh làm việc 6B](../README.md#work6b). Xem [giới hạn đã thử](validation/stage-6b.md) trước khi dùng.
 
 ## 1. Chốt ý đồ và giới hạn của clip

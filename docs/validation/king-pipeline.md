@@ -13,7 +13,7 @@ Dùng Blender 5.3.0 `02f0899d78e3`, Chrome 159.0.8154.108 và Node 24.22.3 trên
 | Phép thử | Kết quả |
 | --- | --- |
 | Dựng lại hai rig từ `assets/characters/*/model.blend` trong bản sao tạm bằng `probe.py`, lưu rồi mở lại | Vua 63 xương biến dạng, sai số IK lớn nhất 0,001085 mm. GLB tĩnh trùng 4B. Hậu 62 xương biến dạng, 72 điều khiển, sai số IK lớn nhất 0,000798 mm. Khớp cả dấu xương và trọng số Front. Dáng ngồi có đủ ba điểm tì. |
-| `runtime_king.py` và `check_king_motion.py` mức 20, hai luồng | GLB 2.373.180 byte, 1.056 khung, trùng [khóa 4D](../../assets/characters/king/runtime.json). Nhập lại sai số lớn nhất 0,000103 mm. `contacts.json` trùng 4D. |
+| `runtime_king.py` và `check_king_motion.py` mức 20, hai luồng | GLB 2.373.180 byte, 1.056 khung, trùng [khóa 4D](../../assets/characters/king/runtime-4d.json). Nhập lại sai số lớn nhất 0,000103 mm. `contacts.json` trùng 4D. |
 | `runtime_king.py` mức 12 và 16 trong thư mục tạm | Cả hai GLB và hai bảng `triangles.json` trùng từng byte với 4D. Chỉ dùng để đối chiếu. |
 | `runtime_queen.py` mức 20, ba luồng | Khớp [khóa 3B.5](../../assets/characters/queen/runtime-3b5.json) trên 20.148 tam giác, ba GLB 908, 151, 197 khung và `normal.png`. |
 | `grip_queen.py`, `gait_queen.py`, `lift_queen.py` mức 20, ba luồng | Dựng trong thư mục riêng từ model, kiểm tra nhập lại. Ba GLB trùng [khóa 3F](../../assets/characters/queen/studies.json). |

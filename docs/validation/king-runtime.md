@@ -4,7 +4,7 @@
 
 Ngày 22/12/2026 · `feat/king-4d` từ `44a8405`. Chủ dự án duyệt [4C](king-motion.md) và mở bước kế tiếp trong *tài liệu 2.md*. [ADR-027](../decisions/027-king-runtime.md) ghi phạm vi và phương pháp. Codex triển khai, thử và tự rà soát tại máy cục bộ. Chưa có đánh giá độc lập. Không dùng dịch vụ trả phí.
 
-**Ngày 22/12/2026, chủ dự án duyệt 4D tại `0719d57`, chọn Vua 20k và mở 4E.** [Hồ sơ khóa](../../assets/characters/king/runtime.json) giữ chuẩn này. Giữ số đo, ảnh đối chiếu, BLEND và nhật ký. Đã so byte rồi dọn ba GLB cùng ba `triangles.json` trùng bản chính trong `artifacts/king-4d/fresh/`.
+**Ngày 22/12/2026, chủ dự án duyệt 4D tại `0719d57`, chọn Vua 20k và mở 4E.** [Hồ sơ khóa](../../assets/characters/king/runtime-4d.json) giữ chuẩn này. Giữ số đo, ảnh đối chiếu, BLEND và nhật ký. Đã so byte rồi dọn ba GLB cùng ba `triangles.json` trùng bản chính trong `artifacts/king-4d/fresh/`.
 
 **Đề xuất để chủ dự án xem xét là Vua 20k, đồ họa Vừa.** Trên máy đo, hai rig cùng bàn 32 quân cho 59,8 FPS khi nhìn cận và 60,0 FPS khi nhìn toàn bàn. p95 lần lượt 17,1 và 17,0 ms. 20k giữ nếp tà trên gối rõ hơn và chỉ tăng 177.128 byte so với 16k. Bản 4C đã duyệt vẫn là đối chứng hình thể.
 

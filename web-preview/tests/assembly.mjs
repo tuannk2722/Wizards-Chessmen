@@ -66,6 +66,7 @@ function measure() {
     if (cells === 2) join(() => a.seek(74 - 1e-6), () => a.seek(74))
   }
   const cases = [[['Walk', 2]]]
+  if (!throne) for (const side of ['Left','Right']) cases.push(['Stand','Walk','Turn' + side,'Walk','Stand'])
   if (throne) {
     for (const side of ['Left', 'Right']) {
       cases.push(['Reach', 'Grip', 'Hold', 'Lift' + side, 'Release' + side])
@@ -161,17 +162,15 @@ try {
   await open()
   for (const id of ['queen', 'king']) {
     await select('piece', id)
-    if (id === 'queen') {
-      for (const faction of ['Crimson', 'Ivory']) {
-        await select('faction', faction)
-        assert.equal(await page.evaluate(() => {
-          const { model } = joinQA.actor
-          const { material } = model.getObjectByName('Body')
-          if (!material.map || !material.roughnessMap || !material.normalMap ||
-              material.normalScale.x !== 1 || !model.getObjectByName('ThroneMesh')) return null
-          return material.name
-        }), faction)
-      }
+    for (const faction of ['Crimson', 'Ivory']) {
+      await select('faction', faction)
+      assert.equal(await page.evaluate(() => {
+        const { model } = joinQA.actor
+        const { material } = model.getObjectByName('Body')
+        if (!material.map || !material.roughnessMap || !material.normalMap ||
+            material.normalScale.x !== 1 || (model.getObjectByName('QueenRoot') && !model.getObjectByName('ThroneMesh'))) return null
+        return material.name
+      }), faction)
     }
     result[id] = await page.evaluate(measure)
     console.log(id, result[id])
@@ -179,7 +178,7 @@ try {
     await page.locator('#time').evaluate(el => { el.value = 53; el.dispatchEvent(new Event('input')) })
     await click('extend')
     assert.equal(await page.inputValue('#cells'), '3')
-    if (id === 'queen') await click('left')
+    await click('left')
     await click('skip')
     await click('play')
     await page.waitForTimeout(280)

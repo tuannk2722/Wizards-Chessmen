@@ -8,7 +8,7 @@ const selected = () => library[$('lod').value][$('task').value]
 if (library) {
   $('lod').replaceChildren(...Object.keys(library).map(id =>
     new Option((id.startsWith('queen') ? 'Hậu · ' : 'Vua · ') +
-      (id === 'queen_M2' ? 'M2' : id.endsWith('20') ? '20k' : 'Master'), id)))
+      (id.endsWith('_M2') ? 'M2' : id.endsWith('20') ? '20k' : 'Master'), id)))
   $('zoom').add(new Option('Hai tay','hands'))
   $('labels').style.cssText = 'position:static; margin-left:auto; color:#b5d2cd'
   $('marks').after($('labels'))
@@ -57,8 +57,13 @@ async function read(id) {
     const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '')
     const { scene: root, animations } = gltf
     let faction
-    if (id === 'queen_M2') {
-      await attachThrone(root, Uint8Array.fromBase64(data.throne))
+    if (id.endsWith('_M2')) {
+      if (data.throne) await attachThrone(root, Uint8Array.fromBase64(data.throne))
+      if (data.stage) {
+        const { scene } = await new GLTFLoader().parseAsync(Uint8Array.fromBase64(data.stage).buffer, '')
+        root.add(scene.getObjectByName('KingThroneMesh'))
+        root.getObjectByName('Hand_R').add(scene.getObjectByName('Socket_Palm_R'))
+      }
       faction = await queenMaterials(gltf)
       faction($('faction').value)
     }
@@ -66,7 +71,7 @@ async function read(id) {
     root.traverse(o => {
       if (!o.isMesh) return
       o.frustumCulled = false
-      if (id === 'queen_M2') return
+      if (id.endsWith('_M2')) return
       o.material.color.set(o.isSkinnedMesh ? 0xf6dbac : 0x70a9a8)
       o.material.roughness = .7
       if (o.material.normalMap) o.material.normalScale.setScalar(.66)
@@ -102,7 +107,14 @@ async function load() {
         clip = T.AnimationClip.parse(await new Response(stream).json())
       }
       if (version !== serial) return dispose(actor.root)
-      if (actor.action) actor.mixer.uncacheClip(actor.action.getClip())
+      if (actor.action) {
+        actor.action.stop()
+        actor.mixer.uncacheClip(actor.action.getClip())
+      }
+      if (id === 'king_M2') {
+        actor.root.getObjectByName('KingThroneMesh').visible = $('task').value === 'Posture'
+        actor.root.getObjectByName('Socket_Palm_R').visible = $('task').value === 'Handle'
+      }
       actor.action = actor.mixer.clipAction(clip)
       actor.action.clampWhenFinished = true
       actor.action.setLoop(T.LoopOnce, 1).play()
@@ -184,7 +196,7 @@ function setup() {
   load()
 }
 function chooseClip() {
-  $('faction').hidden = $('lod').value !== 'queen_M2'
+  $('faction').hidden = !$('lod').value.endsWith('_M2')
   const clips = library[$('lod').value]
   const name = clips[$('task').value] ? $('task').value : clips.StandUp ? 'StandUp' : 'Walk'
   const groups = new Map()
@@ -204,7 +216,7 @@ function chooseClip() {
   $('time').max = end()
   $('zoom').value = 'full'
   $('layer').selectedIndex = 0
-  const states = {Seated:'Ngồi', Stand:'Đứng', AtRail:'Sau tựa', Touch:'Chạm mép', Grip:'Nắm', Landed:'Đã đặt'}
+  const states = {Handle:'Cầm kiếm',Seated:'Ngồi', Stand:'Đứng', AtRail:'Sau tựa', Touch:'Chạm mép', Grip:'Nắm', Landed:'Đã đặt'}
   $('labels').textContent = name + '  ·  ' + states[c.entry] + ' → ' + states[c.exit]
   $('layer').options[1].disabled = $('lod').value.startsWith('king')
   const markers = document.createElement('select')

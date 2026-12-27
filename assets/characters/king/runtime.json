@@ -1,24 +1,38 @@
 {
-  "stage": "4D",
-  "level": 20,
-  "geometry": "974df7faee013c3b1524426d1d5b0fababf185a474c7dee7487b765f5f5fe306",
+  "stage": "M2",
+  "level": "M2",
+  "status": "approved",
+  "geometry": "c3573975d64d7376bcccba456839955aea12f4d0360e9480259bc1128927c5c1",
   "triangles": {
-    "Body": 6312,
-    "HairBeard": 1800,
-    "Crown": 1400,
-    "Tunic": 1000,
-    "Belt": 400,
-    "Sleeve_L": 1008,
-    "Sleeve_R": 1008,
-    "Robe": 3072,
-    "Cloak": 4000
+    "Belt": 800,
+    "Body": 14500,
+    "Cloak": 9000,
+    "Crown": 4900,
+    "HairBeard": 7498,
+    "Robe": 6528,
+    "Sleeve_L": 4608,
+    "Sleeve_R": 4608,
+    "Tunic": 2000
   },
-  "props": {
-    "SwordMesh": 4800,
-    "ScabbardMesh": 3200,
-    "KingThroneMesh": 12000
-  },
+  "bones": 63,
+  "variants": [
+    "Ivory",
+    "Crimson"
+  ],
+  "source": "e54aab9a23ec9a0c3bed9d2919d6a05f96ac5c174fe5189aa0b64f2540019e56",
+  "author": "08343689b39bb8d83c594a56eda908fba9c32ba191e8c7768ac93c9fa6b679b7",
   "sha256": {
-    "motion.glb": "8fc418473531500364eb7c15728bbcea79011dbf7c33ecd4994170051314467e"
+    "runtime.blend": "718dd10253fdf8b28044a4ef1cfa0224aea1a0a08156071820552177388789dc",
+    "model.glb": "e78a71e61b4b54b9d9b78f27501283c0f0e4361fb4c4f66bc11acf5409b505c4",
+    "stage.glb": "9bbd47d847ec16c8b7d185ed587762896e2e9c6c676ba57a9ddfc2a0c140a184",
+    "ivory.png": "ca45109dbaf05a4d5a87bf16c741e7844323f34da3f582a9fbf8b8a3372e6e92",
+    "normal.png": "18505a380a1c18066b4511d913f928863f1bd884456b2f7b30b6dc402a7a7239",
+    "roughness.png": "6584a83cb143852315e401c699057969a80b989237a9b3b3c814bcf626ed1da9",
+    "manifest.json": "a3d63df0b8114ccbc4567e18e0a3f6b55a750f5d6bf0c8f28040d8b5a4a52c58"
+  },
+  "reference": {
+    "model.glb": "676da062fb66e7bcc16e84c8c3b34bdd925e4229707cb737ed9a7413f772db66",
+    "manifest.json": "0c27a6cd021b48b044d6692f1af045881dff32e4b134bb33f7b37c9274cd2684",
+    "Locomotion/Walk.json.gz": "2b71d2d571a5f3ae93cca89f2a94a6f894865dfcdeda646d50a1ac21fb18aa62"
   }
 }

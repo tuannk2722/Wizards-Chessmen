@@ -59,7 +59,7 @@ def review(name):
             ASSETS
             / "characters"
             / name
-            / ("runtime-3b5.json" if name == "queen" else "runtime.json")
+            / ("runtime-3b5.json" if name == "queen" else "runtime-4d.json")
         ).read_text()
     )["sha256"]
     if name == "queen":

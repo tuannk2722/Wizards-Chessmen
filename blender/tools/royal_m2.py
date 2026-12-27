@@ -14,7 +14,7 @@ import motion_king
 import runtime_king
 import runtime_knight
 import runtime_queen
-from characters.king import drape
+from characters.king import drape, garments, motion
 from characters.knight import atlas
 from characters.queen import master, posture
 from pipeline.export.motion import export_skinned
@@ -22,9 +22,10 @@ from pipeline.geometry.inspect_mesh import positions, triangle_indices, values
 from pipeline.geometry.reduction import check_closed, collapse
 from pipeline.rigging.skin import check_weights
 from pipeline.sources import ASSETS, ROOT, digest, verify
+from pipeline.sources import master as scan
 from rig_king import open_scene as open_king
 
-# Authoring scenes from 6C, never the comparison builds.
+# Original 6C scenes. The King study authors its own actions on 4B.
 LIBRARY = {
     "queen": "ae5d3344bd95e2930d3dd3a1d78b58751369ef433a24c8f94846f3887bdfa21c",
     "king": "08343689b39bb8d83c594a56eda908fba9c32ba191e8c7768ac93c9fa6b679b7",
@@ -40,12 +41,27 @@ def reduce_queen(scene):
     master.extend(rig)
 
 
+def tailor(scene, source):
+    spec = json.loads(source.with_name("character.json").read_text(encoding="utf8"))
+    with bpy.data.libraries.load(str(scan(spec["source"]))) as (_, data):
+        data.objects = ["king_body.sleeveL", "king_body.sleeveR"]
+    for obj in data.objects:
+        scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    for (side, sign), obj in zip(motion.SIDES.items(), data.objects, strict=True):
+        xyz, _ = garments.sleeve(obj, sign, m2=True)
+        mesh = scene.objects["Sleeve_" + side].data
+        mesh.vertices.foreach_set("co", (xyz * 0.001).astype(np.float32).ravel())
+        mesh.update()
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+
 def reduce_king(scene):
     rig = scene.objects["ARM_King"]
     bpy.ops.object.mode_set(mode="OBJECT")
     for name in ("Robe", "Sleeve_L", "Sleeve_R"):
         runtime_king.garment(
-            scene.objects[name], rig, (24, 68) if name == "Robe" else (20, 26)
+            scene.objects[name], rig, (24, 68) if name == "Robe" else (32, 36)
         )
     for name, budget in {
         "Body": 14500,
@@ -69,6 +85,9 @@ def bake(piece, dest, source):
         )
         scene = open_king(rig)
         verify(source, scene.objects["ARM_King"]["source_sha256"])
+        tailor(scene, source)
+        source = dest / "tailored.blend"
+        bpy.ops.wm.save_as_mainfile(filepath=str(source), compress=True)
     names = sorted(o.name for o in scene.objects if o.type == "MESH")
     samples = {}
     for name in names:
@@ -85,8 +104,8 @@ def bake(piece, dest, source):
         for uv in list(obj.data.uv_layers):
             obj.data.uv_layers.remove(uv)
     bpy.ops.object.select_all(action="DESELECT")
-    if piece == "queen":
-        bpy.ops.wm.save_as_mainfile(filepath=str(dest / "reduced.blend"), compress=True)
+    # Blender cannot link the high-resolution meshes from the open file.
+    bpy.ops.wm.save_as_mainfile(filepath=str(dest / "reduced.blend"), compress=True)
     report = atlas.bake(parts, source, dest, {n: n for n in names})
     uv = []
     for obj in parts:
@@ -144,6 +163,82 @@ def transfer(obj, mesh, rig):
         raise ValueError("Unknown bone: " + obj.name)
 
 
+def king_actions(dest):
+    scene, rig = motion_king.prepare()
+    groups = {
+        name: []
+        for name in ("Walk", "TurnLeft", "TurnRight", "Posture", "Handle", "Idle")
+    }
+    for _, name, pose in motion.samples(rig, m2=True):
+        if name in groups:
+            groups[name].append(pose)
+    channels = sorted(
+        set().union(*(p.channels for poses in groups.values() for p in poses))
+    )
+    ranges = {}
+    frame = 0
+    for name, poses in groups.items():
+        scene.timeline_markers.new(name, frame=frame)
+        ranges[name] = [frame, frame + len(poses) - 1]
+        for pose in poses:
+            motion.apply(rig, pose, channels, frame)
+            frame += 1
+    for name in motion_king.PROPS:
+        obj = scene.objects[name]
+        start, end = ranges["Posture" if name == motion_king.PROPS[0] else "Handle"]
+        for f, hide in [(0, True), (start, False), (end + 1, True)]:
+            for prop in ("hide_render", "hide_viewport"):
+                setattr(obj, prop, hide)
+                obj.keyframe_insert(data_path=prop, frame=f)
+    scene.frame_end = frame - 1
+    scene.render.fps = 30
+    scene.frame_set(0)
+    scene.name = "King_M2"
+    bpy.ops.wm.save_as_mainfile(filepath=str(dest / "actions.blend"), compress=True)
+    return ranges
+
+
+def apply_standing_pose(glb, stage):
+    """Use the first Walk sample as glTF defaults, preserving inverse binds and BIN."""
+    import struct
+
+    def read(path):
+        data = path.read_bytes()
+        end = 20 + int.from_bytes(data[12:16], "little")
+        return json.loads(data[20:end]), data[end:]
+
+    doc, binary = read(glb)
+    source, samples = read(stage)
+    nodes = {n["name"]: n for n in doc["nodes"]}
+    (animation,) = source["animations"]
+    for channel in animation["channels"]:
+        target = channel["target"]
+        name = source["nodes"][target["node"]]["name"]
+        path = target["path"]
+        sampler = animation["samplers"][channel["sampler"]]
+        acc = source["accessors"][sampler["output"]]
+        view = source["bufferViews"][acc["bufferView"]]
+        if acc["componentType"] != 5126 or "sparse" in acc or "byteStride" in view:
+            raise ValueError(name)
+        node = nodes[name]
+        if path == "weights":
+            node = doc["meshes"][node["mesh"]]
+            width = len(node["weights"])
+        else:
+            width = 4 if path == "rotation" else 3
+        offset = 8 + view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        node[path] = struct.unpack_from(f"<{width}f", samples, offset)
+    header = json.dumps(doc, separators=(",", ":")).encode()
+    header += b" " * (-len(header) % 4)
+    glb.write_bytes(
+        b"glTF"
+        + struct.pack("<III", 2, 20 + len(header) + len(binary), len(header))
+        + b"JSON"
+        + header
+        + binary
+    )
+
+
 def package(piece, dest, author):
     info = json.loads((dest / "uv.json").read_text())
     surface = verify(dest / "surface.blend", info["surface"])
@@ -151,6 +246,9 @@ def package(piece, dest, author):
     glb = dest / "model.glb"
     if path.exists() or glb.exists():
         raise FileExistsError(dest)
+    if piece == "king":
+        info["ranges"] = king_actions(dest)
+        author = dest / "actions.blend"
     scene = runtime_queen.open_scene(author)
     bpy.ops.object.mode_set(mode="OBJECT")
     rig = scene.objects["ARM_" + piece.title()]
@@ -160,6 +258,14 @@ def package(piece, dest, author):
     for name, mesh in zip(names, data.meshes, strict=True):
         transfer(scene.objects[name], mesh, rig)
     bpy.data.orphans_purge(do_recursive=True)
+    if piece == "king":
+        # Keep props and sampled motion out of the standalone character GLB.
+        stage = dest / "stage.glb"
+        bpy.ops.wm.save_as_mainfile(filepath=str(dest / "stage.blend"), compress=True)
+        motion_king.bake(scene, ["Robe", "Cloak"], stage)
+        info["stage"] = digest(stage)
+        scene = runtime_queen.open_scene(dest / "stage.blend")
+        rig = scene.objects["ARM_King"]
     # The Knight shader builder assigns all meshes in the current scene.
     # Restore the original props on this copy, and exclude them from the GLB.
     other = {
@@ -209,6 +315,8 @@ def package(piece, dest, author):
         export_tangents=True,
     )
     runtime_knight.variants(glb)
+    if piece == "king":
+        apply_standing_pose(glb, stage)
     info.update(
         author=digest(author),
         glb=digest(glb),
@@ -229,10 +337,12 @@ def review(piece, dest, author):
     meta = json.loads((dest / "preview.json").read_text())
     path = verify(dest / "preview.blend", meta["blend"])
     queen = piece == "queen"
+    if not queen:
+        author = verify(dest / "actions.blend", meta["author"])
     frames = (
         [0, 48, 82, 90, 105, 120, 210, 302, 348, 528, 850, 869, 932, 993, 1025, 1323]
         if queen
-        else [0, 18, 46, 74, 88, 120]
+        else [0, 18, 46, 74, 88, 120, 166, 256, 301, 338, 399, 460, 497, 498, 558, 618]
     )
 
     def poses(scene):
@@ -279,12 +389,29 @@ def review(piece, dest, author):
             )
         rig = scene.objects["ARM_" + piece.title()]
         angles = [0, "face"] if before else [0, "face", 45, 90, 180, 270, "red", "step"]
+        details = {
+            "cuff": (0, 315),
+            "swing": (25, 300),
+            "turn-l": (166, 30),
+            "turn-r": (256, 255),
+            "rest": (301, 315),
+            "release": (319, 315),
+            "return": (479, 315),
+            "grip": (498, 315),
+            "lift": (558, 315),
+            "lower": (602, 315),
+            "lining": (0, 270),
+        }
+        if not queen and not before:
+            angles.extend(details)
         for angle in angles:
             frame = 90 if queen else 0
             if angle == "step":
                 frame = 348 if queen else 46
                 if queen:
                     scene.objects["ThroneMesh"].hide_render = True
+            if angle in details:
+                frame, angle_deg = details[angle]
             scene.frame_set(frame)
             face = angle in ("face", "red")
             target = (
@@ -294,11 +421,18 @@ def review(piece, dest, author):
                 target.z += 0.009
             else:
                 target.z = 0.051
-            yaw = radians(-20 if face else 315 if angle == "step" else angle)
+            if angle in details:
+                target = rig.matrix_world @ rig.pose.bones["Forearm_R"].tail
+                target.z += 0.004
+            else:
+                angle_deg = -20 if face else 315 if angle == "step" else angle
+            yaw = radians(angle_deg)
             axis = Vector((sin(yaw), -cos(yaw), 0.105))
+            if angle == "lining":
+                axis.z = -1.65
             cam.location = target + axis * 0.25
             cam.rotation_euler = (-axis).to_track_quat("-Z", "Y").to_euler()
-            cam.data.ortho_scale = 0.048 if face else 0.122
+            cam.data.ortho_scale = 0.048 if face or angle in details else 0.122
             if not before:
                 for name in meta["layers"]:
                     scene.objects[name].data.materials[0] = bpy.data.materials[

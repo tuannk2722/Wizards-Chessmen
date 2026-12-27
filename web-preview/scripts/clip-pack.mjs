@@ -52,8 +52,8 @@ export function extract({ doc, view }, name, first, last) {
     const key = doc.nodes[target.node].name + '.' + property
     if (s.interpolation === 'STEP') {
       assert.equal(times.length, 2)
-      assert.ok(times[0] === 0 && times[1] >= last / 30)
-      if (times[1] === last / 30) return new Track(key, [0, duration], values, InterpolateDiscrete)
+      assert.ok(times[0] === 0 && times[1] >= Math.fround(last / 30))
+      if (times[1] === Math.fround(last / 30)) return new Track(key, [0, duration], values, InterpolateDiscrete)
       return new Track(key, [0], values.slice(0, width), InterpolateDiscrete)
     }
     assert.equal(s.interpolation, 'LINEAR')
@@ -87,7 +87,7 @@ export function extract({ doc, view }, name, first, last) {
     assert.equal(values.length, width * floats(s.input).length)
     for (let f = first; f <= last; f++) {
       const actual = sample.evaluate(Math.fround((f - first) / 30))
-      const start = s.interpolation === 'STEP' ? (f / 30 === times[1] ? width : 0) : f * width
+      const start = s.interpolation === 'STEP' ? (Math.fround(f / 30) === times[1] ? width : 0) : f * width
       for (let j = 0; j < width; j++) {
         const expected = linear ? values[j] + (values[j + width] - values[j]) * f / last : values[start + j]
         error = Math.max(error, Math.abs(actual[j] - expected))

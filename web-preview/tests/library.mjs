@@ -166,17 +166,20 @@ try {
   await ready()
   const ids = await page.locator('#lod option').evaluateAll(options => options.map(o => o.value))
   const runtime = !ids.includes('queen_Master')
-  if (runtime) assert.deepEqual(ids, ['queen_M2','queen_20','king_20'])
-  else assert.deepEqual(ids.filter(id => id !== 'queen_M2'), ['queen_20','queen_Master','king_20','king_Master'])
+  if (runtime) assert.deepEqual(ids, ['queen_M2','king_M2','queen_20','king_20'])
+  else assert.deepEqual(ids.filter(id => !id.endsWith('_M2')), ['queen_20','queen_Master','king_20','king_Master'])
   for (const id of ids) {
     const reference = id === 'queen_M2' ? 'queen_20' : id
     const tracksDir = runtime ? new URL('../r2/', dir) : dir
-    const { clips, tracks } = JSON.parse(await readFile(new URL(reference.replace('_', '/') + '/result.json', tracksDir)))
+    const { clips, tracks } = id === 'king_M2'
+      ? { clips:await page.evaluate(() => window.library6c.king_M2),
+          tracks:JSON.parse(await readFile(new URL('../../king-m2/tracks.json',dir))) }
+      : JSON.parse(await readFile(new URL(reference.replace('_', '/') + '/result.json', tracksDir)))
     if (await page.inputValue('#lod') !== id) await select('lod', id)
     await ready()
     assert.deepEqual((await page.locator('#task option').evaluateAll(opts => opts.map(o => o.value))).sort(), Object.keys(clips).sort())
-    assert.equal(await page.isVisible('#faction'), id === 'queen_M2')
-    if (id === 'queen_M2') for (const name of ['Crimson','Ivory']) {
+    assert.equal(await page.isVisible('#faction'), id.endsWith('_M2'))
+    if (id.endsWith('_M2')) for (const name of ['Crimson','Ivory']) {
       await select('faction', name)
       assert.deepEqual(await page.evaluate(() => {
         const materials = []
@@ -185,7 +188,7 @@ try {
             materials.push(m.material.name)
         })
         return materials
-      }), Array(8).fill(name))
+      }), Array(id === 'king_M2' ? 9 : 8).fill(name))
     }
     result[id] = {}
     for (const [name, c] of Object.entries(clips)) {

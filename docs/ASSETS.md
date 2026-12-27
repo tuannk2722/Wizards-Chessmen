@@ -90,6 +90,10 @@ Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài
 
 Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime-3b5.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
 
+## Vua M2 · Bản hiển thị hiện hành
+
+Theo [ADR-041](decisions/041-king-m2.md), dùng [khóa Vua M2](../assets/characters/king/runtime.json). Thư mục `assets/characters/king/` có `runtime.blend` và `textures/`. Trong `assets/animations/humanoid/king/`, dùng `manifest.json`, `model.glb` và sáu clip rời. 6C dùng thêm `stage.glb` cho đạo cụ. Thư mục con `20/` giữ nguyên model, manifest và Walk 6C trước khi áp dụng. Không dùng cảnh kiểm thử để tạo lại nguồn. [Lệnh kiểm](../README.md#king-m2).
+
 ## 4A · Kiểm toán và hình thể Vua
 
 Theo [ADR-023](decisions/023-king-form.md), dùng [dáng đứng M3B](validation/king-form.md) và [cấu hình Vua](../assets/characters/king/character.json). `KingRoot` chứa chín lưới. Khi ẩn trang phục, giữ cơ thể liên tục đến tay, các ngón và hai đế giày, cùng tóc, râu và vương miện có thể ẩn riêng. Kiểm tra khoang áo, hai ống tay và gấu dưới trong Blender và Chrome. Kiếm, bao và ngai có gốc cục bộ riêng. Kiểm tra lắp kiếm trong bao bằng phép đặt lại về cụm ngồi. Đã duyệt hình thể lượt 6.
@@ -106,7 +110,7 @@ Theo [ADR-025](decisions/025-king-motion.md), kiểm chứng trên một rig v�
 
 ## 4D · Ngân sách Vua và thử tải hai rig
 
-Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chủ dự án đã duyệt 4D, chốt [Vua 20k](../assets/characters/king/runtime.json) và mở 4E ngày 22/12/2026. Giữ nguyên Master Rig 4B để làm chuyển động. 12k và 16k chỉ dùng đối chiếu.
+Theo [ADR-027](decisions/027-king-runtime.md), đối chiếu ba bản Vua 12k, 16k và 20k với hình thể và chuyển động đã duyệt. Tính riêng kiếm, bao, ngai. Dùng Hậu 20k đúng [ADR-018](decisions/018-queen-runtime.md). Đo một Vua, hai rig, bàn 32 quân, nhiều quân nghỉ và đổi giữa nghỉ với vận động ở góc gần và xa. Theo dõi 60 FPS trên desktop, dự phòng 30 FPS và p95 tối đa 33,3 ms trên thiết bị yếu ở cấu hình phù hợp. Xem [kết quả và giới hạn](validation/king-runtime.md). Chủ dự án đã duyệt 4D, chốt [Vua 20k](../assets/characters/king/runtime-4d.json) và mở 4E ngày 22/12/2026. Giữ nguyên Master Rig 4B để làm chuyển động. 12k và 16k chỉ dùng đối chiếu.
 
 ## 4E · Kiến trúc dùng chung của Vua và Hậu
 

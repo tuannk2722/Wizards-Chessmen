@@ -459,7 +459,7 @@ def main():
             ASSETS
             / "characters"
             / piece
-            / ("runtime-3b5.json" if piece == "queen" else "runtime.json")
+            / ("runtime-3b5.json" if piece == "queen" else "runtime-4d.json")
         ).read_text()
     )
     path = (ASSETS / "characters" / piece if flags else out) / "animation.blend"

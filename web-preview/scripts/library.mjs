@@ -6,6 +6,7 @@ import validator from 'gltf-validator'
 import { build } from 'vite'
 import { extract, model } from './clip-pack.mjs'
 import { hash, unpack } from './glb.mjs'
+import { kingRuntime } from './king-m2.mjs'
 import { queenRuntime } from './queen-m2.mjs'
 
 const [, , take, flag] = process.argv
@@ -35,7 +36,7 @@ async function pack(piece, level) {
   const { doc } = glb
   assert.equal(doc.skins[0].joints.length, piece === 'queen' ? 62 : 63)
   if (level === '20') {
-    const { triangles } = JSON.parse(await readFile(new URL(piece === 'queen' ? 'runtime-3b5.json' : 'runtime.json', source)))
+    const { triangles } = JSON.parse(await readFile(new URL(piece === 'queen' ? 'runtime-3b5.json' : 'runtime-4d.json', source)))
     if (piece === 'queen') triangles.ThroneMesh = 6900
     assert.deepEqual(Object.fromEntries(doc.meshes.map(m => [m.name,
       m.primitives.reduce((n,p) => n + doc.accessors[p.indices].count / 3, 0)])), triangles)
@@ -65,9 +66,9 @@ async function pack(piece, level) {
 }
 
 // The installed library is independent of Blender's historical QA takes.
-async function installed(id, manifest, model, clips, throne) {
+async function installed(id, manifest, model, clips, throne, stage) {
   library[id] = manifest.clips
-  const payload = { model, clips, throne }
+  const payload = { model, clips, throne, stage }
   await writeFile(new URL(id+'.js',dir), 'window.' + id + '=' + JSON.stringify(payload), {flag:'wx'})
 }
 
@@ -75,11 +76,14 @@ if (flag === '--runtime') await mkdir(dir, { recursive:false })
 if (flag !== '--author') {
   const { manifest, data: { model, throne, ...clips } } = await queenRuntime()
   await installed('queen_M2', manifest, model, clips, throne)
+  const king = await kingRuntime({ props:true })
+  const { model: body, stage, ...actions } = king.data
+  await installed('king_M2', king.manifest, body, actions, undefined, stage)
   if (flag === '--runtime') {
     const base = new URL('../assets/animations/humanoid/',web)
     for (const piece of ['queen','king']) {
       const suffix = piece === 'queen' ? '-20' : ''
-      const read = file => readFile(new URL(piece + '/' + file, base))
+      const read = file => readFile(new URL(piece + (piece === 'king' ? '/20/' : '/') + file, base))
       const meta = JSON.parse(await read('manifest' + suffix + '.json'))
       const bytes = await read('model' + suffix + '.glb')
       assert.equal(hash(bytes), meta.model.sha256)

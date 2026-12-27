@@ -14,7 +14,7 @@ const read = name => readFile(new URL(name, dir))
 const report = JSON.parse(await read('motion.json'))
 const bytes = await read('motion.glb')
 const lock = tier === '20'
-  ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime.json', root)))
+  ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime-4d.json', root)))
   : null
 const counts = tier === '20' ? JSON.parse(await read('triangles.json')) : null
 const doc = checkKingMotion(bytes, report, trial ? undefined : tier, counts, lock)

@@ -1,5 +1,7 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
+Với Vua M2, chạy [kiểm tư thế mặc định, 6C và 6D](../README.md#king-m2). So cả chín lớp sau khi nạp lại GLB với F0 của Blender, đối chiếu từng khung của 63 xương, kiểm nối đi và quay hai bên. Dùng khóa 4D riêng cho kiểm thử 20k.
+
 Với Hậu M2, chạy [kiểm khóa, 6C, 6D và 6E](../README.md#queen-m2) theo phần đổi. Kiểm cả hai vật liệu, ngai và clip. Giữ kiểm tra 3F với khóa 3B.5 riêng.
 
 Dùng [README](../README.md) cho lệnh PowerShell, [yêu cầu](REQUIREMENTS.md) cho mã và [SPEC](SPEC.md) cho phạm vi. Chỉ chạy nhóm liên quan, ghi rõ điều kiện thiếu. Phân biệt kết quả quan sát ở lượt này với bằng chứng kế thừa.

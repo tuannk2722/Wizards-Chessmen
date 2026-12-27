@@ -105,7 +105,7 @@ def run(level, *, inputs=LOCKS):
     if level != 20:
         build_level(level, out, inputs=inputs)
         return
-    lock = json.loads((KING / "runtime.json").read_text(encoding="utf8"))
+    lock = json.loads((KING / "runtime-4d.json").read_text(encoding="utf8"))
     out.mkdir(parents=True, exist_ok=True)
     # motion_king derives the exported scene name from the tier directory.
     with TemporaryDirectory(dir=OUT) as temp:
@@ -135,7 +135,7 @@ if __name__ == "__main__":
         folder = ROOT / "artifacts/step0/normal/20"
         folder.mkdir(parents=True, exist_ok=False)
         counts = build_level(20, folder, normal_trial=True)
-        lock = json.loads((KING / "runtime.json").read_text())
+        lock = json.loads((KING / "runtime-4d.json").read_text())
         if counts != lock["triangles"] | lock["props"]:
             raise ValueError("Changed geometry budget")
     else:

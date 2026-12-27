@@ -39,20 +39,10 @@ async function load(id) {
   }
   const gltf = await new GLTFLoader().parseAsync((await read('model', manifest.model)).buffer, '')
   const model = gltf.scene
-  if (id === 'queen') {
-    await attachThrone(model, await read('throne', manifest.throne))
-    const apply = await queenMaterials(gltf)
-    $('faction').onchange = () => { apply($('faction').value); draw() }
-    apply($('faction').value)
-  }
-  model.traverse(o => {
-    if (!o.isMesh) return
-    o.frustumCulled = false
-    if (id === 'queen') return
-    o.material.color.set(o.isSkinnedMesh ? 0xf6dbac : 0x70a9a8)
-    o.material.roughness = .7
-    if (o.material.normalMap) o.material.normalScale.setScalar(.66)
-  })
+  if (id === 'queen') await attachThrone(model, await read('throne', manifest.throne))
+  const apply = await queenMaterials(gltf)
+  apply($('faction').value)
+  model.traverse(o => { if (o.isMesh) o.frustumCulled = false })
   model.visible = false
   scene.add(model)
   const clips = {}, errors = {}
@@ -67,7 +57,7 @@ async function load(id) {
       clips[name] = clip
     } catch (e) { errors[name] = e.message }
   }
-  actors[id] = Object.assign(player(model, clips), { clips, errors, meta: manifest.clips })
+  actors[id] = Object.assign(player(model, clips), { apply, clips, errors, meta: manifest.clips })
 }
 
 function route() {
@@ -89,7 +79,8 @@ function reset() {
   pause()
   turn = null
   actor = actors[piece()]
-  $('faction').hidden = piece() !== 'queen'
+  $('faction').onchange = () => { actor.apply($('faction').value); draw() }
+  actor.apply($('faction').value)
   for (const a of Object.values(actors)) a.model.visible = a === actor
   for (const opt of $('task').options) opt.disabled = piece() === 'king' && opt.value !== 'walk'
   if (piece() === 'king') $('task').value = 'walk'
@@ -150,7 +141,7 @@ function draw() {
   renderer.render(scene, camera)
   const change = !fallback && walk() && !turn && !diagonal() && actor.frame < plan.end - 46
   $('extend').disabled = !change || Number($('cells').value) === 7
-  $('left').disabled = $('right').disabled = !change || piece() === 'king' ||
+  $('left').disabled = $('right').disabled = !change ||
     !actor.clips.TurnLeft || !actor.clips.TurnRight
   $('time').max = fallback ? 1 : plan.end
   $('time').value = fallback ? 1 : actor.frame

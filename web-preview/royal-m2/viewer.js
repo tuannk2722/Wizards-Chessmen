@@ -66,8 +66,22 @@ async function read(bytes, variants) {
   return { root, meshes, mixer: new T.AnimationMixer(root), materials, animations: gltf.animations }
 }
 
+// Sample both boundaries even if glTF optimization removed held keys.
+function section(source, name, [start, end]) {
+  const tracks = source.tracks.map(track => {
+    const sampler = track.createInterpolant()
+    const times = [], values = []
+    for (let f = start; f <= end; f++) {
+      times.push((f - start) / 30)
+      values.push(...sampler.evaluate(f / 30))
+    }
+    return new track.constructor(track.name, times, values)
+  })
+  return new T.AnimationClip(name, (end - start) / 30, tracks)
+}
+
 async function load(piece) {
-  const { model, old, clips } = window.royal[piece]
+  const { model, old, clips, stage, ranges } = window.royal[piece]
   const current = await read(model, true)
   const actors = [current]
   if (old) {
@@ -78,6 +92,22 @@ async function load(piece) {
       current.root.getObjectByName('ThroneRoot').add(chair)
       current.meshes.push(chair)
     }
+  }
+  if (stage) {
+    const study = await read(stage, false)
+    const source = study.animations[0]
+    for (const actor of actors) {
+      for (const name of ['KingThroneMesh', 'Socket_Palm_R']) {
+        const node = study.root.getObjectByName(name)
+        const parent = node.parent === study.root ? actor.root : actor.root.getObjectByName(node.parent.name)
+        parent.add(node.clone())
+      }
+      for (const track of source.tracks) {
+        if (!actor.root.getObjectByName(track.name.split('.')[0])) throw new Error(track.name)
+      }
+    }
+    return { actors, clips: Object.fromEntries(Object.entries(ranges).map(([name, range]) =>
+      [name, section(source, name, range)])) }
   }
   return {
     actors,
@@ -94,6 +124,10 @@ function surface() {
   if ($('view').value === 'back' || /^(Stand|Walk|Look|TurnLeft|TurnRight)$/.test($('clip').value))
     hidden.add('ThroneMesh')
   for (const actor of actors) {
+    if (window.royal[piece].stage) {
+      actor.root.getObjectByName('KingThroneMesh').visible = $('clip').value === 'Posture'
+      actor.root.getObjectByName('Socket_Palm_R').visible = $('clip').value === 'Handle'
+    }
     for (const mesh of actor.meshes) {
       mesh.visible = !hidden.has(meshName(mesh))
       const choices = actor.materials.get(mesh)

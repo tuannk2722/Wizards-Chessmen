@@ -109,7 +109,7 @@ def belt():
     )
 
 
-def sleeve(obj, s):
+def sleeve(obj, s, *, m2=False):
     a = circle(112)
     # Work in a local plane normal to the forearm. Fade the fitted surface
     # into a rounded shoulder cap inside the cloak.
@@ -129,13 +129,55 @@ def sleeve(obj, s):
     axis = grid(s * x, y, z)
     spoke = grid(s * sin(tilt) * cos(a), sin(a), cos(tilt) * cos(a))
     measured = cast(obj, axis, spoke)
-    fitted = np.clip(np.where(np.isfinite(measured), measured, r), r - 0.87, r + 0.88)
-    for _ in range(3):
-        fitted[1:-1] = (fitted[2:] + fitted[:-2] + 2 * fitted[1:-1]) / 4
-    radius = r + (fitted - r) * ramp(t, 0.67, 0.55) * ramp(t, 0.025, 0.18)
-    radius += 0.11 * np.exp(-(((t - 0.035) / 0.013) ** 2)) + 0.12 * np.exp(
-        -(((t - 0.102) / 0.009) ** 2)
-    )
+    if m2:
+        # Separate the relief from the scan's broad cylindrical envelope.
+        residual = np.where(np.isfinite(measured), measured - r, 0)
+        relief = np.clip(
+            residual - np.median(residual, axis=1, keepdims=True), -1.24, 1.24
+        )
+        relief[1:-1] = (relief[2:] + relief[:-2] + 4 * relief[1:-1]) / 6
+        (profile,) = curves(
+            t,
+            [
+                (0, 4.29),
+                (0.06, 4.21),
+                (0.16, 3.94),
+                (0.28, 4.16),
+                (0.37, 4.08),
+                (0.43, 3.94),
+                (0.49, 4.23),
+                (0.61, 4.68),
+                (0.74, 4.54),
+            ],
+        )
+        blend = ramp(t, 0.59, 0.76)
+        radius = profile * (1 - blend) + r * blend
+        elbow = np.exp(-(((t - 0.43) / 0.19) ** 2))
+        axis = grid(s * x, y + 0.48 * elbow - 0.19 * ramp(t, 0.25, 0.04), z)
+        fabric = ramp(t, 0.11, 0.18) * ramp(t, 0.68, 0.55)
+        radius = radius + fabric * (
+            0.42 * relief + 0.15 * cos(6 * a + 3 * t) + 0.085 * sin(9 * a - 5 * t)
+        )
+        # Anterior compression fans out towards the sides of the elbow.
+        crease = t - 0.43 + 0.045 * cos(a)
+        radius += (0.5 - 0.5 * sin(a)) ** 2 * (
+            0.29 * np.exp(-(((crease + 0.045) / 0.028) ** 2))
+            - 0.31 * np.exp(-((crease / 0.023) ** 2))
+            + 0.24 * np.exp(-(((crease - 0.048) / 0.026) ** 2))
+        )
+        radius += 0.38 * np.exp(-(((t - 0.03) / 0.017) ** 2)) + 0.31 * np.exp(
+            -(((t - 0.10) / 0.015) ** 2)
+        )
+    else:
+        fitted = np.clip(
+            np.where(np.isfinite(measured), measured, r), r - 0.87, r + 0.88
+        )
+        for _ in range(3):
+            fitted[1:-1] = (fitted[2:] + fitted[:-2] + 2 * fitted[1:-1]) / 4
+        radius = r + (fitted - r) * ramp(t, 0.67, 0.55) * ramp(t, 0.025, 0.18)
+        radius += 0.11 * np.exp(-(((t - 0.035) / 0.013) ** 2)) + 0.12 * np.exp(
+            -(((t - 0.102) / 0.009) ** 2)
+        )
     radius[0] -= 0.08
     outer = axis + spoke * radius[..., None]
     inner = axis + spoke * (radius - 0.24)[..., None]

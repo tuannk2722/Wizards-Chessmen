@@ -23,7 +23,7 @@ for (const tier of [12, 16, 20]) {
   const counts = JSON.parse(await read('triangles.json'))
   const king = await read('motion.glb')
   const lock = tier === 20
-    ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime.json', root)))
+    ? JSON.parse(await readFile(new URL('../assets/characters/king/runtime-4d.json', root)))
     : null
   const doc = checkKingMotion(king, report, tier, counts, lock)
   const sizes = {}

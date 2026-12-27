@@ -1,4 +1,4 @@
-// Package the material review with original 6C tracks. No changes to the library.
+// Package the material review with separate King motion when available. No changes to the library.
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -32,7 +32,7 @@ function skeleton({ doc, view }) {
 
 async function pack(piece) {
   const dir = new URL(piece + '/', dest)
-  const library = new URL('assets/animations/humanoid/' + piece + '/', root)
+  const library = new URL('assets/animations/humanoid/' + piece + (piece === 'king' ? '/20/' : '/'), root)
   const baseline = piece === 'queen' ? '-20' : ''
   const manifest = await json('manifest' + baseline + '.json', library)
   const meta = await json('preview.json', dir)
@@ -44,7 +44,12 @@ async function pack(piece) {
   const model = unpack(bytes)
   const { doc, view } = model
   const skin = skeleton(model)
-  assert.deepEqual(skin, skeleton(original))
+  const baselineSkin = skeleton(original)
+  if (meta.stage) {
+    const hierarchy = s => s.bones.map(({ name, children }) => [name, children])
+    assert.deepEqual(hierarchy(skin), hierarchy(baselineSkin))
+    assert.equal(skin.bind, baselineSkin.bind)
+  } else assert.deepEqual(skin, baselineSkin)
   assert.equal(skin.bones.length, piece === 'queen' ? 62 : 63)
   assert.equal(doc.meshes.length, piece === 'queen' ? 8 : 9)
   const key = 'KHR_materials_variants'
@@ -91,10 +96,16 @@ async function pack(piece) {
     labels[name] = entry.label
   }
   assert.equal(Object.keys(clips).length, piece === 'queen' ? 16 : 1)
+  let stage
+  if (piece === 'king' && meta.stage) {
+    stage = (await checked('stage.glb', meta.stage, dir)).toString('base64')
+    Object.assign(labels, { Walk: 'Đi bộ', TurnLeft: 'Quay trái', TurnRight: 'Quay phải',
+      Idle: 'Đứng nghỉ', Posture: 'Ngồi và đứng lên', Handle: 'Nắm chuôi kiếm' })
+  }
   console.log(piece, triangles, bytes.length, skin.bind)
   await writeFile(new URL('validator.json', dir), JSON.stringify({ issues, triangles,
-    bytes: bytes.length, bind: skin.bind, clips: Object.keys(clips) }, null, 2))
-  return { model: bytes.toString('base64'), old: old.toString('base64'), clips, labels, triangles }
+    bytes: bytes.length, bind: skin.bind, clips: Object.keys(meta.ranges || clips) }, null, 2))
+  return { stage, ranges: meta.ranges, model: bytes.toString('base64'), old: old.toString('base64'), clips, labels, triangles }
 }
 
 const lock = await json('assets/characters/knight/runtime.json')

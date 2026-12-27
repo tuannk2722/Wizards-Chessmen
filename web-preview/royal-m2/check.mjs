@@ -76,7 +76,8 @@ try {
     await select('faction','Ivory')
     for (const [name, samples] of Object.entries(piece === 'queen'
       ? { SeatedCheek:[48,82,105,120], Grip:[0,13,19], LiftLeft:[60], ReleaseLeft:[0,32], Walk:[46] }
-      : { Walk:[18,46,88] })) {
+      : { Idle:[0,45,90], TurnLeft:[18,45,74], TurnRight:[18,45,74], Posture:[0,18,46,98,178,196],
+          Handle:[0,35,60,104,120], Walk:[18,25,46,88] })) {
       await select('clip',name)
       await select('view', name === 'SeatedCheek' ? 'face' : '45')
       for (const f of samples) {

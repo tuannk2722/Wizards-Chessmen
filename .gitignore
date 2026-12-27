@@ -6,6 +6,7 @@
 /assets/game-ready/
 /assets/animations/humanoid/*/manifest.json
 /assets/animations/humanoid/queen/manifest-20.json
+/assets/animations/humanoid/king/20/
 /assets/animations/humanoid/*/*/*.json.gz
 /assets/characters/*/textures/
 /assets/props/*/textures/

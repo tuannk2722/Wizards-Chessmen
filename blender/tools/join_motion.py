@@ -120,7 +120,7 @@ def run(name):
             ASSETS
             / "characters"
             / name
-            / ("runtime-3b5.json" if name == "queen" else "runtime.json")
+            / ("runtime-3b5.json" if name == "queen" else "runtime-4d.json")
         ).read_text()
     )
     scene, rig, throne = queen() if name == "queen" else king(lock)
