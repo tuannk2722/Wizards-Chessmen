@@ -93,8 +93,8 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 | ANIM-01 | MUST M1 | Thử phát, lặp, dừng, tua. Đồng bộ xương với đạo cụ và thu hồi tài nguyên. |
 | ANIM-02 | MUST M2 | Bake liền mạch các pha nghỉ, xoay, tiến, đứng, nắm, nâng, lấy đà, đánh, hồi phục và ổn định. |
 | ANIM-03 | MUST M3 | Mỗi loại có dáng nghỉ, cách đi, ăn và bị ăn đặc trưng cho hai phe. Vua không bị ăn theo GAME-03. |
-| ANIM-04 | MUST M3 | Đi 1–7 ô đúng độ dài kể cả đường chéo, xoay theo hướng đi, dừng tại tâm. |
-| ANIM-05 | MUST M3 | Mã vượt quân khác đủ khoảng, đến đúng ô luật cho phép. |
+| ANIM-04 | MUST M3 | Theo [ADR-044](decisions/044-board-motion.md), trượt trên ô 70 mm, dừng tại tâm. Khi đi chéo, mọi quân sát góc nhường rồi về. Hướng theo phe, quay về Vua đối phương khi đang chiếu hoặc ở hàng cuối. |
+| ANIM-05 | MUST M3 | Mã trượt theo chữ L, thử cả hai lối. Chỉ nhảy khi cả hai bị chặn, vượt đủ cao và hạ đúng ô luật cho phép. |
 | ANIM-06 | MUST M2 | Đo được điểm nắm, chân trụ và tiếp xúc. Không xuyên nghiêm trọng hay nhảy tư thế. |
 | ANIM-07 | MUST M2 | Marker theo thời gian phát, đúng một lần khi rớt khung hoặc đổi tốc độ. Không dùng hẹn giờ thực để kích Impact. |
 | ANIM-08 | MUST M3 | Trộn trạng thái tương thích, giữ tiếp xúc và tư thế cuối đúng ô. |
@@ -177,7 +177,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 | T-11 | M3 | Chiếu hết, pat, thiếu vật chất, lặp thế, hòa 50 nước. Kiểm ưu tiên chiếu hết. |
 | T-12 | M3 | Thử đi, bỏ qua, chơi lại ở từng pha, dừng, tiếp tục, ẩn tab và lỗi hiển thị. Lịch sử đúng một lần, cảnh khớp trạng thái. |
 | T-13 | M3 | Sáu loại tấn công × năm loại có thể bị ăn. Sinh thế hợp lệ, thử gần, xa, chéo, cạnh, góc và ô chật. |
-| T-14 | M3 | Mã vượt ô bị chặn, đủ khoảng cao, đích hợp lệ và hạ đúng tâm. |
+| T-14 | M3 | Thử Mã đi hai ô trước, đổi sang một ô trước khi bị chặn, nhảy khi cả hai lối đều bị chặn. Kiểm khoảng cao, đích hợp lệ và hạ đúng tâm. |
 | T-15 | M3 | Lỗi tải, thiếu clip. Đường dự phòng xác định, không sai luật hay kẹt điều khiển. |
 | T-16 | M3 | Đo cả bàn, ăn quân liên tiếp, tải và đặt lại nhiều lần ở mức cao và thấp, ghi môi trường và số đo. |
 | T-17 | M4 | Worker Stockfish trả muộn, sai luật hoặc lỗi. Loại phản hồi cũ, xác thực nước, giao diện vẫn đáp ứng. |

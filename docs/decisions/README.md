@@ -19,13 +19,13 @@ Tóm lược theo `docs/decisions/baseline.md` và `docs/SPEC.md` v0.1.1 ở com
 | ADR-009 | Chủ dự án xem phác thảo rồi chốt phòng. Duyệt mục tiêu, phạm vi và cách chơi từng chế độ mở rộng riêng. |
 | ADR-010 | Hậu nắm mép trên tựa lưng bằng hai tay, quét theo chiều kim đồng hồ nhìn từ trên. Đoạn lab M2 3,2 giây kết thúc đứng giữ ngai. Không kế thừa khung Impact 70 của proxy M1 cho clip khác. |
 
-Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../validation/audit.md) ghi số đo các mẫu hiện có.
+Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../validation/audit.md) ghi số đo nguồn. [ADR-044](044-board-motion.md) thay riêng kích thước ô trong ván sau r5.
 
 ## Quyết định trong kho này
 
 | Phạm vi | Đọc theo công việc |
 |---|---|
-| Game M3.1 | [043 · Luật, góc nhìn và bản chuẩn r5](043-game.md) |
+| Game M3.1 | [044 · R6b hiện hành, ô 70 mm, hướng và đường đi](044-board-motion.md) · [043 · Luật, góc nhìn và đối chiếu r5](043-game.md) |
 | Mã | [039 · Ngân sách toàn cụm và vật liệu hai phe](039-knight-runtime.md) |
 | Hậu M2 | [040 · Bề mặt và bản hiển thị Hậu](040-queen-m2.md) |
 | Vua M2 | [041 · Bề mặt và tư thế đứng Vua](041-king-m2.md) |

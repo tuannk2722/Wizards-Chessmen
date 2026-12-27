@@ -23,9 +23,11 @@ function snapshot(chess: Chess, ids: Map<Square, string>, history: readonly Entr
   const fen = chess.fen()
   const key = fen.split(' ', 4).join(' ')
   const occurrences = (seen.get(key) ?? 0) + 1
+  const check = chess.isCheck() ? men.find(m => m.type === 'k' && m.color === turn)!.square : null
   const position = Object.freeze({
     turn, fen, men: Object.freeze(men), history: Object.freeze(history),
-    check: chess.isCheck() ? men.find(m => m.type === 'k' && m.color === turn)!.square : null,
+    check,
+    checkers: Object.freeze(check ? chess.attackers(check, turn === 'w' ? 'b' : 'w') : []),
     result: outcome(chess, occurrences),
   })
   seen.set(key, occurrences)

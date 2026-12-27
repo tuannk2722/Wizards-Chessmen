@@ -1,6 +1,6 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
-Với [M3.1 r5](validation/m31.md#r5), chạy [kiểm khóa](../README.md#m31) trên bản đã duyệt. Dựng vào thư mục mới, so lại với khóa rồi thao tác Chrome trên bản dựng mới. Giữ nguyên ảnh và số đo gốc. Khi thử lại, so hành vi và bố cục, không yêu cầu thời gian tải hoặc từng điểm ảnh giống giữa các máy.
+Với [M3.1 r6b](validation/m31-70.md), chạy [kiểm khóa](../README.md#m31) để xác minh cả bản 70 mm và [đối chiếu r5](validation/m31.md#r5). Giữ nguyên ảnh và số đo gốc. Dựng vào thư mục mới, so bảy tệp với r6b, đo 81 đỉnh và bao hình thể, thử hướng, đường đi, chuyển lượt và thao tác Chrome trên bản dựng mới. Khi thử lại, so hành vi và bố cục, không yêu cầu thời gian tải hoặc từng điểm ảnh giống giữa các máy.
 
 Với [cảnh M2 đã duyệt](validation/m2.md), chạy [kiểm khóa r3](../README.md#m2). Dùng lượt mới để dựng, ghi ảnh và chạy 20 lần phát. So cùng lúc mốc va, quãng trượt, âm thanh, bán kính văng và tài nguyên sau mỗi lượt. Giữ nguyên chứng cứ r3.
 

@@ -4,7 +4,9 @@
 
 ## Ranh giới sản xuất
 
-Ván hai người dùng [khóa M3.1 r5](../assets/m31.json). Tại `artifacts/m31/`, giữ `board/board.glb`, mười tệp quân và tư thế ở `pieces/`, gói và chứng cứ trong `r5/`. Bản đồ và khung bàn là tệp trung gian có thể dựng lại từ [mẫu gốc và lệnh Blender](validation/m31.md#assets). Thư mục `qa/` chỉ phục vụ kiểm tra. Nguồn nhân vật, rig và khóa M2 giữ nguyên.
+Ván hai người dùng [khóa M3.1 r6b](../assets/m31-70.json) theo [ADR-044](decisions/044-board-motion.md). Dựng `board70.glb` bằng cách nhân ba nút gốc của bàn 60 mm với 7/6. Trong ván, Mã dùng tỷ lệ đồng đều 0,87 và phát K03 khi cả hai lối bị chặn. Giữ chuẩn 60 mm trong hợp đồng nguồn và các kết quả lịch sử bên dưới.
+
+Tại `artifacts/m31/`, giữ `board/board.glb` và mười tệp quân, tư thế ở `pieces/` theo [khóa nguồn r5](../assets/m31.json), hai thư mục `r5/`, `r6b/` cùng các phép đo `measure70/`. Bản đồ và khung bàn là tệp trung gian có thể dựng lại từ [mẫu gốc và lệnh Blender](validation/m31.md#assets). Thư mục `qa/` chỉ phục vụ kiểm tra. Nguồn nhân vật, rig và khóa M2 giữ nguyên.
 
 | Nơi lưu | Trách nhiệm | Được đọc khi dựng model |
 |---|---|---|

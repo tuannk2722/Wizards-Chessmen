@@ -1,6 +1,6 @@
 # Thiết kế game và hệ thống trình diễn
 
-Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.1](validation/m31.md) dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Phạm vi này dùng các quân ở tư thế nghỉ. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
+Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.1 r6b](validation/m31-70.md) dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Quân trượt ở tư thế nghỉ, riêng Mã có động tác nhảy K03 khi bị chặn cả hai lối. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
 
 ## Điều khiển hai người M3.1
 
@@ -11,6 +11,14 @@ Theo yêu cầu mới cho CAM-01 ở M3.1, **Góc chơi** lấy lại khung toà
 Vùng biểu tượng giữ chiều cao theo kích thước màn hình khi chọn, đổi quân và bỏ chọn. Khi không có quân được chọn, chỉ hiện họa tiết mờ, thông báo chiếu hoặc kết quả tùy trạng thái ván.
 
 Biểu tượng quân đang chọn dùng ký tự cờ vua theo màu phe. Từng thẻ phe ghi các quân bắt được trong lịch sử, xuống dòng khi hết chỗ. Chỉ phe hơn quân hiện điểm chênh tính trên bàn hiện tại, kể cả sau phong cấp. Nhãn **Đến lượt** tách khỏi thông báo chiếu và kết quả. Mỗi hàng lịch sử gồm số nước, Ivory, Crimson. Giữ SAN gốc trong mô-đun luật và hiển thị hình quân thay chữ cái trên giao diện.
+
+## Bàn 70 mm đã chốt ở r6b
+
+Theo [ADR-044](decisions/044-board-motion.md), bàn mới có biên ±280 mm. Tâm a1 ở (−245, 0, 245) mm, h8 ở (245, 0, −245) mm. Vùng ưu tiên chọn tâm ô khi bị che có bán kính 14 mm. R5 và M2 vẫn có ô 60 mm.
+
+- Ivory nhìn −Z, Crimson nhìn +Z. Quân đang chiếu và quân đang ở hàng 8 của Ivory hoặc hàng 1 của Crimson nhìn về Vua bên kia. Tính lại cả quân đứng yên. Khi hết ngoại lệ, quân trở về hướng phe.
+- [Bộ lập đường đi](../web-preview/game/motion.ts) lấy một giao dịch hợp lệ. Quân trượt, dừng tại tâm. Trước khi đi chéo, mọi quân nằm sát góc sẽ dịch về góc đối diện trong ô của mình, chờ quân đi qua rồi về. Nhập thành dùng hai làn trượt và dành khoảng trống cho Xe.
+- Mã thử lần lượt hai ô rồi một ô, một ô rồi hai ô. Nếu cả hai lối bị chặn, dùng một rig chung cho cú nhảy K03 kết hợp quỹ đạo bàn. Khi chưa phóng lớn thủ công, camera tự lấy thêm khoảng trống nếu cần rồi trả về mức đã chọn. [Kiểm kích thước và chuyển động](validation/m31-70.md).
 
 ## Cảnh mẫu M2
 
@@ -50,7 +58,7 @@ Phân biệt các phiên bản theo [ADR-005 và 010](decisions/README.md).
 
 ## Điều phối 3D
 
-- **Không gian.** Ô `s = 0,06 m`. Blender Z lên, trước −Y. glTF Y lên, trước +Z. Không xoay bù hai lần. Đề xuất ánh xạ chỉ số cột và hàng 0–7 sang tâm ô `((fileIndex−3,5)×s, 0, (3,5−rankIndex)×s)`. Kiểm a1, h8 và hai hướng phe. Quãng đi thẳng hoặc chéo là `s × √(Δfile² + Δrank²)`. Không nhân quãng đường hai lần.
+- **Không gian.** [Ô hiện hành](../web-preview/game/dimensions.ts) trong ván mới có `s = 0,07 m`. Blender Z lên, trước −Y. glTF Y lên, trước +Z. Không xoay bù hai lần. Ánh xạ chỉ số cột và hàng 0–7 sang tâm ô `((fileIndex−3,5)×s, 0, (3,5−rankIndex)×s)`. Kiểm a1, h8 và hai hướng phe. Quãng đi thẳng hoặc chéo là `s × √(Δfile² + Δrank²)`. Không nhân quãng đường hai lần.
 - **Bố trí.** Mỗi quân giữ gốc, bộ xương nếu có, trạng thái phát và đạo cụ độc lập. Chia sẻ hình học, ảnh, clip khi an toàn. Kiểm 1–7 ô, biên, góc, ô chật, hai phe và mục tiêu lớn nhỏ. Mã vượt quân hợp lệ, kiểm cả thể tích quét của người, ngựa và vũ khí. Trước Impact, chọn điểm đứng theo tầm với và vùng va, tránh đặt chồng hai tâm. Không kéo giãn quân để đánh tới.
 - **Nối.** Chọn pha và chân trụ tương thích. Căn Root và hướng, kiểm cả vận tốc hai phía. Giữ grip trong hệ của đạo cụ và điểm trụ trong thế giới. Chỉ trộn khi không phá tiếp xúc. Kiểm dừng, đổi lệnh và lặp. Trọng số trộn tự nó không khóa chân.
 - **Đồng hồ.** Một thời gian trình diễn cho clip, camera, âm thanh và hiệu ứng. Mô phỏng bước cố định, giới hạn bước bù và đo tải. Dừng, đổi tốc độ và nhấn nhịp va chạm phải đồng bộ. Không dùng bộ hẹn giờ thực để kích Impact.

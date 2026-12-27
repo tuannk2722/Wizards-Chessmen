@@ -21,11 +21,11 @@ export async function loadModels() {
     const array = Uint8Array.fromBase64(models[name])
     return array.buffer
   }
-  const [gltf, create] = await Promise.all([
+  const [gltf, pieces] = await Promise.all([
     load('board.glb').then(buffer => new GLTFLoader().parseAsync(buffer, '')),
     loadPieces(load),
   ])
   gltf.scene.traverse(node => { node.receiveShadow = true })
-  return { board:gltf.scene, create }
+  return { board:gltf.scene, ...pieces }
 }
 export type Models = Awaited<ReturnType<typeof loadModels>>

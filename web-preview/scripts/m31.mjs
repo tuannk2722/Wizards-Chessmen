@@ -4,23 +4,41 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import validator from 'gltf-validator'
 import { hash, unpack } from './glb.mjs'
-import { lock, workDir } from './m31-lock.mjs'
+import { source as sourceLock, lock, workDir } from './m31-lock.mjs'
+import { boardScale } from '../game/dimensions.ts'
+
+// Repackage the approved board without resampling geometry, UVs or textures.
+// Only the JSON chunk changes. All three meshes are identity root nodes in r5.
+function resizeBoard(source) {
+  const { doc } = unpack(source)
+  assert.deepEqual(doc.nodes.map(n=>n.name), ['Board64','Border','Ruins'])
+  for (const node of doc.nodes) node.scale = [boardScale,boardScale,boardScale]
+  const json = Buffer.from(JSON.stringify(doc))
+  const padded = Buffer.alloc(Math.ceil(json.length/4)*4, 32)
+  json.copy(padded)
+  const bytes = Buffer.concat([source.subarray(0,20),padded,source.subarray(20+source.readUInt32LE(12))])
+  bytes.writeUInt32LE(bytes.length,8)
+  bytes.writeUInt32LE(padded.length,12)
+  return bytes
+}
 
 const web = new URL('../', import.meta.url)
 const base = new URL('../artifacts/m31/', web)
-const [take='play-'+Date.now(), boardDir=lock.board, piecesDir=lock.pieces] = process.argv.slice(2)
+const [take='play-'+Date.now(), boardDir=sourceLock.board, piecesDir=sourceLock.pieces] = process.argv.slice(2)
 const out = workDir(take)
 for(const name of [boardDir,piecesDir]) assert.match(name, /^[a-z0-9][a-z0-9_-]{0,40}$/i)
 const data = {}, manifest = {}
-for(const [name,expected] of Object.entries(lock.inputs)){
+for(const [name,expected] of Object.entries(sourceLock.inputs)){
   const board = name==='board.glb'
-  const bytes = await readFile(new URL((board?boardDir:piecesDir)+'/'+name, base))
+  const source = await readFile(new URL((board?boardDir:piecesDir)+'/'+name, base))
+  assert.equal(hash(source),expected,name)
+  const bytes = board ? resizeBoard(source) : source
   const sha256 = hash(bytes)
-  assert.equal(sha256,expected,name)
   if(name.endsWith('.glb')) {
     const { doc } = unpack(bytes)
     assert.ok(doc.images?.every(image => !image.uri) ?? true)
     if(board) {
+      assert.equal(sha256,lock.sha256['board70.glb'],'board70.glb')
       assert.ok(doc.nodes.some(n=>n.name==='Board64'))
       const { issues } = await validator.validateBytes(bytes)
       assert.equal(issues.numErrors + issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
@@ -36,6 +54,7 @@ const [bundle] = await build({
   build:{ write:false, target:'es2022', lib:{entry:'game/main.tsx',formats:['iife'],name:'Chessmen'} }
 })
 await mkdir(out)
+await writeFile(new URL('board70.glb',out),Buffer.from(data['board.glb'],'base64'))
 const script = bundle.output.find(o=>o.type==='chunk')
 await writeFile(new URL('game.js',out),script.code)
 await writeFile(new URL('manifest.json',out),JSON.stringify(manifest,null,2))

@@ -26,8 +26,15 @@ if not take.isidentifier() or mode not in (
     )
 folder = root / "artifacts/m31" / take
 if mode != "check":
-    lock = json.loads((root / "assets/m31.json").read_text(encoding="utf-8"))
-    if take.lower() in (lock["take"], lock["board"], lock["pieces"]):
+    source_lock = json.loads((root / "assets/m31.json").read_text(encoding="utf-8"))
+    lock = json.loads((root / "assets/m31-70.json").read_text(encoding="utf-8"))
+    if take.lower() in (
+        source_lock["take"],
+        source_lock["board"],
+        source_lock["pieces"],
+        lock["take"],
+        lock["measurements"],
+    ):
         raise ValueError("M3.1 đã khóa. Dùng tên lượt mới.")
     output = {"frame": "frame.blend", "build": "board.glb"}.get(mode, f"{mode}-*.png")
     if any(folder.glob(output)):

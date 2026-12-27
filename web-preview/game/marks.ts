@@ -1,16 +1,18 @@
 import * as T from 'three'
+import { cell, halfBoard } from './dimensions.ts'
 import type { Square } from './match.ts'
 
 export const squares = Array.from({length:64}, (_, i) =>
   ('abcdefgh'[i%8] + (8 - Math.floor(i/8))) as Square)
 
 export function center(square: Square) {
-  return new T.Vector3((square.charCodeAt(0)-100.5)*.06, 0, (4.5-Number(square[1]))*.06)
+  return new T.Vector3((square.charCodeAt(0)-100.5)*cell, 0, (4.5-Number(square[1]))*cell)
 }
 
 export function squareAt(point: T.Vector3) {
-  if (Math.abs(point.x) >= .24 || Math.abs(point.z) >= .24) return null
-  return squares[Math.floor(point.x/.06 + 4) + Math.floor(point.z/.06 + 4)*8]
+  if (Math.abs(point.x) >= halfBoard || Math.abs(point.z) >= halfBoard) return null
+  const index=(n:number)=>Math.min(7,Math.floor(n/cell + 4))
+  return squares[index(point.x) + index(point.z)*8]
 }
 
 function paint(size:number, draw:(c:CanvasRenderingContext2D)=>void) {

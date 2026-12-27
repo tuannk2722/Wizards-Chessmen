@@ -1,10 +1,12 @@
 # Wizard’s Chessmen
 
-Game cờ vua 3D cho hai người trên cùng máy. M3.1 chơi được từ khai cuộc đến kết quả với mô hình ở tư thế nghỉ. Các cảnh chiến đấu và thử chuyển động có trang riêng.
+Game cờ vua 3D cho hai người trên cùng máy. M3.1 chơi được từ khai cuộc đến kết quả. Các cảnh chiến đấu và thử chuyển động có trang riêng.
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
-**M3.1 · Đã chốt r5.** Mở `artifacts/m31/r5/index.html` bằng Chrome trên máy có dữ liệu. Giữ các tệp cùng thư mục. [Điều khiển và kiểm khóa](#m31) · [Bản duyệt nội bộ](docs/validation/m31.md#r5)
+**M3.1 · Đã chốt r6b, ô 70 mm.** Mở `artifacts/m31/r6b/index.html` bằng Chrome, tắt **Đi tức thì** để xem chuyển động. Cùng thư mục có `board70.glb` và video `chess70.mp4` ở 1× và 0,25×. [Điều khiển và kiểm khóa](#m31) · [Kết quả và giới hạn](docs/validation/m31-70.md)
+
+**Đối chiếu M3.1 r5.** Giữ `artifacts/m31/r5/index.html` cùng các tệp của [bản 60 mm](docs/validation/m31.md#r5).
 
 **M2 đã chốt · Hậu ăn Mã từ b8 đến e5.** Mở `artifacts/m2/r3/demo/index.html` trong Chrome, bấm **Phát**. Kéo chuột để xoay, cuộn để thu phóng. Cùng thư mục có `normal.mp4`, `slow.mp4` và `contact.jpg`. [Kết quả và giới hạn](docs/validation/m2.md) · [Kiểm khóa và dựng lại](#m2)
 
@@ -22,22 +24,28 @@ Game cờ vua 3D cho hai người trên cùng máy. M3.1 chơi được từ kha
 <a id="m31"></a>
 ## M3.1 · Ván cờ trên bàn đá
 
+Trong bản 70 mm, quân nhìn về phe đối diện. Quân đang chiếu và quân ở hàng cuối nhìn thẳng Vua đối phương. Các quân sát góc đường chéo nhường rồi trở về. Mã thử trượt hai ô rồi một ô, sau đó thử thứ tự ngược lại. Khi cả hai lối đều bị chắn, Mã nhảy. Xem [quy tắc và ngoại lệ](docs/decisions/044-board-motion.md).
+
 Ivory đi trước. Bấm quân để xem biểu tượng, rồi bấm đích có vòng tròn hoặc góc màu cam. Bấm lại hoặc Esc để hủy. Nhập thành bằng cách chọn Vua và ô đến của Vua. Khi Tốt đến hàng cuối, chọn Hậu, Xe, Tượng hoặc Mã. Dấu **+** cạnh quân đã bắt cho biết số điểm hơn quân. Cuộn trong lịch sử để xem các nước trước.
 
 Sau mỗi nước, bàn tự hướng về người tiếp theo và khôi phục góc xoay, độ nghiêng và độ phóng của người đó. Kéo để xoay trong phạm vi ±45° về hai bên, cuộn để thu phóng. Bấm **Góc chơi** để chuyển từ chính diện qua cận, cận thấp, từ trên và trở lại chính diện. Hai góc cận dùng phối cảnh để nhìn rõ quân nhà. Nếu quân cao che đích, bấm vào tâm ô hoặc chuyển sang góc từ trên. Mỗi lần bấm sẽ lấy lại khung toàn bàn. **Đi tức thì** tắt đoạn di chuyển. **Chơi lại** cần xác nhận giữa ván và đặt lại góc của hai người. Làm mới trang sẽ mất ván.
 
-Kiểm [khóa r5](assets/m31.json) bằng `npm.cmd --prefix web-preview run game:check`. Lệnh chỉ đọc, đối chiếu 11 đầu vào, 6 tệp chơi ngoại tuyến và 31 tệp chứng cứ gốc. Khi chuyển máy, giữ cả `artifacts/m31/board`, `pieces`, `r5` cùng các nguồn và bằng chứng nêu trong [biên bản](docs/validation/m31.md). Git không lưu tệp lớn. Chỉ để chơi, cần sáu tệp trong `r5` được liệt kê ở mục `sha256` của khóa.
+Kiểm [khóa hiện hành r6b](assets/m31-70.json) và [khóa đối chiếu r5](assets/m31.json) bằng `npm.cmd --prefix web-preview run game:check`. Lệnh chỉ đọc. Kiểm 11 đầu vào chung, cả hai gói, chứng cứ gốc và phép đo hình thể. Để chơi ngoại tuyến, giữ sáu tệp `index.html`, `game.css`, `game.js`, `models.js`, `manifest.json`, `chess.js-LICENSE.txt` trong cùng thư mục. Bàn đã được nhúng vào `models.js`.
 
-Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. Để dựng lại từ `board` và `pieces`, chọn tên lượt còn trống. Giữ nguyên r5.
+Git không lưu tệp lớn. Khi chuyển máy, giữ các thư mục `board`, `pieces`, `r5`, `r6b`, `measure70` ở `artifacts/m31/` cùng nguồn và chứng cứ của [r5](docs/validation/m31.md) và [r6b](docs/validation/m31-70.md).
+
+Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. Lệnh `game` dựng bàn 70 mm từ đầu vào r5 vào một lượt trống. Lệnh `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Khi cần dựng lại r5, dùng mã ở commit `4216138` trong bản làm việc riêng.
 
 ~~~powershell
 $take = 'play01'
+npm.cmd --prefix web-preview run game:check
+if ($LASTEXITCODE) { throw 'Khóa M3.1' }
 npm.cmd --prefix web-preview run game:test
 if ($LASTEXITCODE) { throw 'Luật' }
 npm.cmd --prefix web-preview run game -- $take
 if ($LASTEXITCODE) { throw 'Bản dựng' }
 npm.cmd --prefix web-preview run game:check -- $take
-if ($LASTEXITCODE) { throw 'Bản dựng khác khóa r5' }
+if ($LASTEXITCODE) { throw 'Bản dựng khác khóa r6b' }
 npm.cmd --prefix web-preview run game:smoke -- $take
 if ($LASTEXITCODE) { throw 'Chrome' }
 ~~~

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { workDir } from '../scripts/m31-lock.mjs'
+import { bounds } from '../game/motion.ts'
 
 const [take,run='qa'] = process.argv.slice(2)
 const dir=workDir(take)
@@ -48,7 +49,7 @@ async function square(s) {
   const [x,y]=await page.evaluate(s=>{
     const {renderer,cam,scene}=window.inspect
     const {x,y,width,height}=renderer.domElement.getBoundingClientRect()
-    const v=scene.position.clone().set((s.charCodeAt(0)-100.5)*.06,0,(4.5-Number(s[1]))*.06).project(cam)
+    const v=scene.position.clone().set((s.charCodeAt(0)-100.5)*.07,0,(4.5-Number(s[1]))*.07).project(cam)
     return [x+(1+v.x)*width/2,y+(1-v.y)*height/2]
   },s)
   await page.mouse.click(x,y)
@@ -61,6 +62,21 @@ async function verify(){
     JSON.stringify(window.inspect.men())===JSON.stringify(expected),{expected,side:chess.turn()==='w'?1:-1},{timeout:4000})
   assert.deepEqual(await page.locator('.player strong').allTextContents(),chess.isGameOver()?[]:['Đến lượt'])
   if(!chess.isGameOver()) assert.equal(await page.locator('.player.'+chess.turn()+' strong').count(),1)
+  const poses=await page.evaluate(()=>{
+    const men=[]
+    inspect.scene.traverse(node=>{
+      if (node.userData.square) men.push([node.userData.square,node.rotation.y])
+    })
+    return men
+  })
+  const all=chess.board().flat().filter(Boolean)
+  for(const [square,yaw] of poses){
+    const {color}=chess.get(square)
+    const king=all.find(p=>p.type==='k' && p.color!==color).square
+    const aim=chess.attackers(king,color).includes(square) || square[1]===(color==='w'?'8':'1')
+    const angle=aim ? Math.atan2(king.charCodeAt(0)-square.charCodeAt(0),square[1]-king[1]) : color==='w'?Math.PI:0
+    assert.ok(Math.cos(yaw-angle)>1-1e-9,square+' heading')
+  }
 }
 async function play(...steps){
   for(const m of steps){
@@ -87,13 +103,13 @@ try{
     window.__THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
       if(!r.isWebGLRenderer) return
       const orig=r.render
-      window.inspect={renderer:r,frames:[],men(){
+      window.inspect={renderer:r,frames:[],motion:[],men(){
         const men=[]
         this.scene?.traverse(node=>{
           if(!node.userData.square || !node.visible) return
           const {x,y,z}=node.position
-          const file=Math.round(x/.06+3.5), rank=Math.round(4.5-z/.06)
-          if(Math.abs(x-(file-3.5)*.06)+Math.abs(y)+Math.abs(z-(4.5-rank)*.06)>.000001) men.push('moving')
+          const file=Math.round(x/.07+3.5), rank=Math.round(4.5-z/.07)
+          if(Math.abs(x-(file-3.5)*.07)+Math.abs(y)+Math.abs(z-(4.5-rank)*.07)>.000001) men.push('moving')
           else men.push(node.name+'abcdefgh'[file]+rank)
         })
         return men.sort()
@@ -102,12 +118,76 @@ try{
         orig.call(this,scene,cam)
         Object.assign(window.inspect,{scene,cam})
         window.inspect.frames.push(performance.now())
+        if(window.inspect.record){
+          const frame={}
+          scene.traverse(n=>{
+            if(n.userData.square && n.visible){
+              const rig=n.getObjectByName('KnightRoot')
+              const pose=frame[n.userData.square]=[...n.position.toArray(),!!rig]
+              if(rig){
+                const point=n.position.clone()
+                let lowRadius=0,bottom=Infinity,top=0,radius=0
+                n.traverse(mesh=>{
+                  if(!mesh.isSkinnedMesh)return
+                  for(let i=0;i<mesh.geometry.attributes.position.count;i++){
+                    mesh.getVertexPosition(i,point).applyMatrix4(mesh.matrixWorld)
+                    const r=Math.hypot(point.x-n.position.x,point.z-n.position.z)
+                    if(point.y<=.097)lowRadius=Math.max(lowRadius,r)
+                    radius=Math.max(radius,r)
+                    bottom=Math.min(bottom,point.y)
+                    top=Math.max(top,point.y)
+                  }
+                })
+                pose.push({lowRadius,bottom,top,radius,advance:rig.position.z})
+              }
+            }
+          })
+          window.inspect.motion.push(frame)
+        }
       }
     })
   })
   await page.goto(url)
   await ready()
   await verify()
+  results.dimensions=await page.evaluate(()=>{
+    const {scene}=inspect
+    const grid=scene.getObjectByName('Board64')
+    const a=grid.geometry.attributes.position, v=scene.position.clone()
+    const points=new Set()
+    for(let i=0;i<a.count;i++){
+      v.fromBufferAttribute(a,i).applyMatrix4(grid.matrixWorld)
+      const x=Math.round(v.x/.07),z=Math.round(v.z/.07)
+      if(Math.abs(v.x-x*.07)+Math.abs(v.z-z*.07)>1e-7 || v.y!==0 || Math.max(Math.abs(x),Math.abs(z))>4)
+        throw Error('Sai lưới bàn')
+      points.add([x,z].join())
+    }
+    const pieces={}
+    for(const type of 'pnbrqk'){
+      const man=scene.getObjectByName('w'+type)
+      let x=0,z=0,d=0,r=0,h=0,base=Infinity
+      for(const mesh of man.children){
+        const a=mesh.geometry.attributes.position
+        for(let i=0;i<a.count;i++){
+          v.fromBufferAttribute(a,i).applyMatrix4(mesh.matrix).multiplyScalar(1000)
+          x=Math.max(x,Math.abs(v.x))
+          z=Math.max(z,Math.abs(v.z))
+          d=Math.max(d,Math.abs(v.x)+Math.abs(v.z))
+          r=Math.max(r,Math.hypot(v.x,v.z))
+          h=Math.max(h,v.y)
+          base=Math.min(base,v.y)
+        }
+      }
+      pieces[type]={x,z,d,r,h,base}
+    }
+    return {points:points.size,pieces}
+  })
+  assert.equal(results.dimensions.points,81)
+  for(const [type,p] of Object.entries(results.dimensions.pieces)){
+    const b=bounds[type]
+    assert.ok(p.x<=b.x && p.z<=b.z && p.d<=b.d && p.r<35 && p.h<97 && Math.abs(p.base)<.001,
+      type+JSON.stringify(p))
+  }
   results.initial=await page.evaluate(()=>{
     const {renderer,frames}=window.inspect
     const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
@@ -167,6 +247,32 @@ try{
   await click('Tiếp tục')
   chess.move('b8c6')
   await verify()
+  await restart()
+  async function record(step){
+    await page.evaluate(()=>{inspect.motion=[];inspect.record=true})
+    await play(step)
+    return page.evaluate(()=>{inspect.record=false;return inspect.motion})
+  }
+  const jump=await record('g1f3')
+  const air=jump.flatMap(f=>f.g1?.[4]?[f.g1[4]]:[])
+  assert.ok(air.some(p=>p.bottom>.125)) // K03 folds the legs above the root's 121 mm peak.
+  assert.ok(air.every(p=>p.advance===0 && p.bottom>-.000001 && p.lowRadius<.035 && p.radius<.046 && p.top<.216))
+  await restart()
+  await play('g2g4','e7e5')
+  const elbow=await record('g1f3')
+  assert.ok(elbow.some(f=>f.g1 && Math.abs(f.g1[2]-.105)<.002 && Math.abs(f.g1[0]-.175)<.01))
+  assert.ok(elbow.every(f=>Object.values(f).every(p=>p[1]===0&&!p[3])))
+  await restart()
+  await play('e2e4','e7e5','f1c4','b8c6','f2f4','a7a6')
+  const short=await record('g1f3')
+  assert.ok(short.some(f=>f.g1 && Math.abs(f.g1[0]-.105)<.01 && Math.abs(f.g1[2]-.245)<.01))
+  assert.ok(short.every(f=>Object.values(f).every(p=>p[1]===0&&!p[3])))
+  await restart()
+  await play('e2e4','e7e5')
+  const diagonal=await record('f1b5')
+  assert.ok(diagonal.some(f=>f.e1[0]<.029 && f.f2[0]>.108 && f.d2[0]<-.038))
+  assert.ok(diagonal.every(f=>Object.values(f).every(p=>!p[1])))
+  results.motion={jump,elbow,short,diagonal}
   await restart()
   await square('b1')
   await square('c3')
@@ -230,11 +336,11 @@ try{
     const view=await page.evaluate(()=>{
       const {cam,scene,renderer}=inspect
       const project=(x,y,z)=>scene.position.clone().set(x,y,z).project(cam)
-      const edge=Math.max(...[-.24,.24].flatMap(x=>[-.24,.24].flatMap(z=>[0,.098].flatMap(y=>{
+      const edge=Math.max(...[-.28,.28].flatMap(x=>[-.28,.28].flatMap(z=>[0,.098].flatMap(y=>{
         const p=project(x,y,z)
         return [Math.abs(p.x),Math.abs(p.y)]
       }))))
-      return {edge,near:renderer.domElement.clientWidth*project(.21,.05,.21).x}
+      return {edge,near:renderer.domElement.clientWidth*project(.245,.05,.245).x}
     })
     assert.ok(view.edge<1)
     results.views.push({name,...view})

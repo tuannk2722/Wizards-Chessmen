@@ -1,5 +1,7 @@
 # ADR-043 · Luật, góc nhìn và bản chuẩn M3.1
 
+Cập nhật sau r5. [ADR-044](044-board-motion.md) chốt r6b cho ván hiện hành. Phần bên dưới ghi quyết định luật, điều khiển và bản đối chiếu 60 mm.
+
 Ngày 27/12/2026, chủ dự án mở M3.1 và chọn **chess.js** bọc trong mô-đun độc lập theo đề xuất của SPEC cũ. Quyết định bổ sung phần chọn thư viện luật còn mở của ADR-001. Giữ Vite, TypeScript, React, Three.js và React Three Fiber cho game, giữ nguyên các trang lab.
 
 Tự viết lại luật sẽ phải duy trì riêng các ngoại lệ của nhập thành, bắt qua đường và ký hiệu SAN. Dùng chess.js cho những phép tính này. Theo ADR-006, tự kết thúc ở ba lần lặp hoặc 100 nửa nước không đi Tốt và không ăn quân, ưu tiên chiếu hết. Đếm lặp theo bốn trường đầu của FEN mặc định do chess.js trả về để bỏ quyền bắt qua đường khi Tốt bị ghim và không được phép bắt. Xem [ca hồi quy](../validation/m31.md).

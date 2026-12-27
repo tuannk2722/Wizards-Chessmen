@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import { Chess } from 'chess.js'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { Match } from '../game/match.ts'
-import { perspectiveFit, presets } from '../game/view.ts'
+import { perspectiveFit, presets, jumpFit } from '../game/view.ts'
 import { workDir } from '../scripts/m31-lock.mjs'
+import { center, squareAt, squares } from '../game/marks.ts'
+import { bounds, facing, planMotion } from '../game/motion.ts'
 
 test('T-19 · Keep approved M3.1 outputs and inputs read-only',()=>{
-  for (const name of ['r5','R5','BOARD','pieces','../r5','r5.','r5/final'])
+  for (const name of ['r5','R5','r6b','R6B','measure70','BOARD','pieces','../r5','r6b.','r6b/final'])
     assert.throws(()=>workDir(name))
   assert.ok(workDir('play01').pathname.endsWith('/m31/play01/'))
 })
@@ -24,11 +26,22 @@ test('CAM-01 · Both close presets keep the board and ranks inside the viewport'
         camera.position.setFromSphericalCoords(p.distance,Math.PI/2-e,a)
         camera.lookAt(0,0,0)
         camera.updateMatrixWorld()
-        for(const [extent,height] of [[.24,0],[.24,.097],[.29,-.0882],[.29,.0171]]){
+        for(const [extent,height] of [[.28,0],[.28,.097],[.359,-.103],[.359,.020]]){
           for(const x of [-extent,extent]) for(const z of [-extent,extent]){
             const point=new Vector3(x,height,z).project(camera)
             assert.ok(Math.max(Math.abs(point.x),Math.abs(point.y),Math.abs(point.z))<1,p.name)
           }
+        }
+        for(const file of [-1,1]) for(const rank of [-1,1]){
+          const points=[new Vector3(.245*file,0,.245*rank),new Vector3(.105*file,0,.175*rank)]
+          camera.zoom=jumpFit(camera,points)
+          camera.updateProjectionMatrix()
+          for(const p of points) for(const dx of [-.046,.046]) for(const dz of [-.046,.046]){
+            const v=new Vector3(p.x+dx,.216,p.z+dz).project(camera)
+            assert.ok(Math.max(Math.abs(v.x),Math.abs(v.y))<1,p.name)
+          }
+          camera.zoom=1
+          camera.updateProjectionMatrix()
         }
       }
     }
@@ -83,7 +96,20 @@ test('T-08 · Both colors, both castles, check and attacked transit', () => {
     for(const [dest,rook,end,san] of [['g','h','f','O-O'],['c','a','d','O-O-O']]){
       const game = new Match('r3k2r/8/8/8/8/8/8/R3K2R '+color+' KQkq - 0 1')
       const id = at(game,rook+rank).id
-      assert.equal(play(game,'e'+rank+dest+rank).move.san,san)
+      const tx=play(game,'e'+rank+dest+rank)
+      assert.equal(tx.move.san,san)
+      const plan=planMotion(tx)
+      assert.equal(plan.route,'castle')
+      for(let i=0;i<=60;i++){
+        const poses=plan.sample(plan.duration*i/60)
+        const kingPos=poses.find(p=>p.man.id==='e'+rank).position
+        const rookPos=poses.find(p=>p.man.id===id).position
+        assert.ok(poses.every(p=>p.position.y===0))
+        assert.ok(Math.abs(kingPos.z)*1000+bounds.k.z<280)
+        assert.ok(Math.abs(kingPos.x-rookPos.x)*1000>bounds.k.x+bounds.r.x ||
+          Math.abs(kingPos.z-rookPos.z)*1000>bounds.k.z+bounds.r.z)
+      }
+      checkEnd(tx,plan)
       assert.equal(at(game,end+rank).id,id)
       assert.equal(at(game,dest+rank).type,'k')
     }
@@ -161,5 +187,135 @@ test('T-13 · All 30 attacker and victim pairs keep identity', () => {
     assert.equal(tx.move.captured,victim)
     assert.equal(at(game,to).id,'d4')
     assert.equal(tx.after.men.length,tx.before.men.length-1)
+    const plan=planMotion(tx)
+    assert.ok(!plan.sample(plan.duration/2).find(p=>p.man.square===to).visible)
+    checkEnd(tx,plan)
   }
+})
+
+function checkEnd(tx,plan=planMotion(tx)) {
+  const end=plan.sample(plan.duration).filter(p=>p.visible)
+  assert.equal(end.length,tx.after.men.length)
+  for(const p of end){
+    const man=tx.after.men.find(m=>m.id===p.man.id)
+    assert.ok(p.position.distanceTo(center(man.square))<1e-10)
+    assert.ok(Math.cos(p.yaw-facing(tx.after,man))>1-1e-10)
+  }
+}
+
+test('VIS-04 · 64 centres, corners, boundaries and picking on a 560 mm plane',()=>{
+  for (const square of squares) {
+    const c=center(square)
+    assert.equal(c.y,0)
+    for (const x of [-.034999,0,.034999]) for(const z of [-.034999,0,.034999])
+      assert.equal(squareAt(c.clone().add(new Vector3(x,0,z))),square)
+  }
+  for(const sign of [-1,1]){
+    assert.equal(squareAt(new Vector3(.28*sign,0,0)),null)
+    assert.equal(squareAt(new Vector3(0,0,.28*sign)),null)
+  }
+  assert.ok(center('a1').distanceTo(new Vector3(-.245,0,.245))<1e-10)
+  assert.ok(center('h8').distanceTo(new Vector3(.245,0,-.245))<1e-10)
+})
+
+test('ANIM-04 · Discovered double check, evasion, last rank and promotion',()=>{
+  const game=new Match('4k3/8/8/8/8/8/4B3/K3R3 w - - 0 1')
+  const double=play(game,'e2b5')
+  assert.deepEqual([...double.after.checkers].sort(),['b5','e1'])
+  const looksAt=(g,square,target)=>{
+    const yaw=facing(g.position,at(g,square))
+    const delta=center(target).sub(center(square)).normalize()
+    assert.ok(new Vector3(Math.sin(yaw),0,Math.cos(yaw)).distanceTo(delta)<1e-10)
+  }
+  looksAt(game,'b5','e8')
+  checkEnd(double)
+  checkEnd(play(game,'e8f8'))
+  looksAt(game,'b5','b6')
+  const back=new Match('8/6k1/8/8/8/8/8/R6K w - - 0 1')
+  checkEnd(play(back,'a1a8'))
+  assert.equal(back.position.check,null)
+  looksAt(back,'a8','g7')
+  checkEnd(play(back,'g7f6'))
+  looksAt(back,'a8','f6')
+  checkEnd(play(back,'a8a5'))
+  looksAt(back,'a5','a6')
+  for (const choice of 'qrbn') {
+    const g=new Match('1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1')
+    checkEnd(play(g,'a7b8'+choice))
+    looksAt(g,'b8','e8')
+  }
+  const ep=play(new Match(),'e2e4','a7a6','e4e5','d7d5','e5d6')
+  assert.ok(!planMotion(ep).shifts.has('d7'))
+  checkEnd(ep)
+})
+
+test('ANIM-04 · All crossed corners, both colours, both flanks and every F0 footprint',()=>{
+  const tx=play(new Match(),'e2e4','e7e5','f1b5')
+  const plan=planMotion(tx)
+  assert.deepEqual([...plan.shifts.keys()].sort(),['d2','e1','f2'])
+  for(let i=0;i<=60;i++) for(const p of plan.sample(plan.duration*i/60)) assert.equal(p.position.y,0)
+  checkEnd(tx)
+  for (const type of 'pkbq') for (const flank of 'prnbqk') {
+    for (const [from,to] of [['a1','h8'],['a8','h1'],['h1','a8'],['h8','a1']]) {
+      // Stress geometry independently of move legality with fourteen occupied flanks.
+      const color=from[1]==='1'?'w':'b'
+      const mover={square:from,id:from,type,color}
+      const others=squares.filter(s=>{
+        const x=Math.abs(s.charCodeAt(0)-from.charCodeAt(0)),z=Math.abs(s[1]-from[1])
+        return Math.abs(x-z)===1
+      }).map(square=>({square,id:square,type:flank,color}))
+      const king={square:'b4',type:'k',color:color==='w'?'b':'w',id:'enemy'}
+      const pos=square=>({checkers:[],men:[{...mover,square},...others,king]})
+      const route=planMotion({before:pos(from),after:pos(to),move:{from,to}})
+      assert.ok(others.every(p=>route.shifts.has(p.id)))
+      const normal=center(to).sub(center(from)).normalize().applyAxisAngle(new Vector3(0,1,0),Math.PI/2)
+      const b=bounds[flank]
+      for(const p of others){
+        const {offset}=route.shifts.get(p.id)
+        assert.ok(Math.abs(offset.x)*1000+b.x<35 && Math.abs(offset.z)*1000+b.z<35)
+        const separation=Math.abs(center(p.square).add(offset).sub(center(from)).dot(normal))
+        assert.ok(separation*1000>(bounds[type].d+b.d)/Math.SQRT2+.69)
+      }
+    }
+  }
+})
+
+test('T-14 · All 336 knight displacements × 16 blocker masks, with captures at destination',()=>{
+  let cases=0
+  for(const from of squares) for(const to of squares){
+    const dx=to.charCodeAt(0)-from.charCodeAt(0), dz=Number(to[1])-Number(from[1])
+    if(Math.abs(dx*dz)!==2)continue
+    const file=from.charCodeAt(0), rank=Number(from[1])
+    const at=(x,z)=>String.fromCharCode(file+x)+(rank+z)
+    const [x,z]=Math.abs(dx)===2?[Math.sign(dx),0]:[0,Math.sign(dz)]
+    const route=[at(x,z),at(2*x,2*z),at(dx-2*x,dz-2*z),at(dx-x,dz-z)]
+    for(let mask=0;mask<16;mask++){
+      const man={id:from,type:'n',square:from,color:'w'}
+      const others=route.flatMap((square,i)=>mask&(1<<i)?[{id:square,type:'p',square,color:'w'}]:[])
+      // Keep both kings outside the swept rectangle.
+      const row=Math.max(rank,Number(to[1]))<7?'7':'2'
+      others.push({square:'a'+row,id:'black',type:'k',color:'b'},
+        {square:'h'+row,id:'white',type:'k',color:'w'})
+      const before={men:[man,...others,{id:to,square:to,type:'r',color:'b'}],checkers:[]}
+      const after={men:[{...man,square:to},...others],checkers:[]}
+      const plan=planMotion({before,after,move:{from,to}})
+      const expected=!(mask&3)?'long-first':!(mask&12)?'short-first':'jump'
+      assert.equal(plan.route,expected)
+      const sample=t=>plan.sample(t)[0].position
+      if(expected==='jump'){
+        assert.ok(sample(.36).y>.12)
+        for(let i=1;i<20;i++){
+          const point=sample(.72*i/20)
+          if(point.y<.098) assert.ok([center(from),center(to)].some(c=>Math.hypot(c.x-point.x,c.z-point.z)<1e-10))
+        }
+      }else{
+        const turn=expected==='long-first'?1:2
+        assert.ok(sample(.42*(turn===1?2:1)/3).distanceTo(center(route[turn]))<1e-10)
+        for(let i=0;i<=12;i++)assert.equal(sample(.42*i/12).y,0)
+      }
+      checkEnd({after},plan)
+      cases++
+    }
+  }
+  assert.equal(cases,336*16)
 })
