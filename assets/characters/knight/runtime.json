@@ -1,0 +1,30 @@
+{
+  "stage": "M2",
+  "status": "approved",
+  "level": 48,
+  "source": "96177fd6fe0df7c7ec85498e84529405fd4544ab741d77b667026fd2eb7ae27c",
+  "horse": "8b40c54a8d692fac70c62854c2d6048daa2ab28a134318f6569fba749c71c73a",
+  "motion": "r12",
+  "triangles": {
+    "horse": 17888,
+    "knight_rider.figure": 14758,
+    "knight_rider.fabric": 2682,
+    "knight_rider.sleeveL": 1342,
+    "knight_rider.sleeveR": 1342,
+    "seat": 3578,
+    "frameL": 894,
+    "frameR": 894,
+    "strapL": 140,
+    "strapR": 140,
+    "knight_spear": 1342,
+    "knight_shield": 3000
+  },
+  "sha256": {
+    "knight.glb": "9db13e7036a3bbc902ee3249632b9869acbc2d3ea1684a69d281e8a055346c16"
+  },
+  "embedded": {
+    "normal": "6e580c4ce4408a8b17f7b6d2186eddf1b33809c54bf8bd1c62be0160fd9a517c",
+    "ivory": "867e05ff0e1ea53d99674b544a1bc11fbd19bd5d5e620e6ff53c0d957c722146",
+    "roughness": "affe68c589d8c6f7f16ae1e127658883ecc672fd5e092b28336fd4686e99d060"
+  }
+}

@@ -79,7 +79,17 @@ async function main() {
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   const bytes = Uint8Array.fromBase64($('model').textContent)
-  const { scene, animations } = await new GLTFLoader().parseAsync(bytes.buffer, '')
+  const { scene, animations, parser } = await new GLTFLoader().parseAsync(bytes.buffer, '')
+  const runtime = $('faction')
+  const variants = runtime && await parser.getDependencies('material')
+  if (runtime) {
+    views.face = ['Gương mặt', -18, 5, [-1, 0, 71], 33]
+    views.mount = ['Đầu ngựa', 50, 9, [-1, -19, 48], 32]
+    views.cuff = ['Lòng tay áo', -70, -28, [-12, 0, 54], 26, noShield]
+    views.horse = ['Riêng ngựa', 85, 4, [-1, 0, 30], 68, names.filter(n => n !== 'horse')]
+    views.jump = ['Toàn cảnh vượt rào', 95, 8, [0, -30, 45], 157]
+    views.action = ['Toàn cảnh động tác', -38, 10, [0, 0, 48], 124]
+  }
   const size = new T.Box3().setFromObject(scene, true).getSize(new T.Vector3()).multiplyScalar(1000)
   const mm = [size.x, size.z, size.y]
   $('stats').dataset.mm = JSON.stringify(mm)
@@ -89,7 +99,8 @@ async function main() {
   key.target.position.y = .043
   key.castShadow = true
   key.shadow.mapSize.set(2048, 2048)
-  key.shadow.camera = new T.OrthographicCamera(-.06, .06, .06, -.06, .08, .36)
+  const extent = runtime ? .125 : .06
+  key.shadow.camera = new T.OrthographicCamera(-extent, extent, extent, -extent, .08, .36)
   key.shadow.normalBias = .00008
   key.shadow.bias = -.0002
   key.shadow.intensity = .68
@@ -130,7 +141,13 @@ async function main() {
     $('layers').dataset.visible = visible.join(',')
     for (const [name, mesh] of meshes) {
       mesh.visible = $(name).checked
-      mesh.material.color.set(colors.checked ? layers[name][1] : '#e5cbaa')
+      if (runtime) {
+        const source = variants[runtime.selectedIndex]
+        mesh.material.color.copy(source.color)
+        if (colors.checked) mesh.material.color.set(layers[name][1])
+        mesh.material.normalScale.setScalar($('relief').checked ? 1 : 0)
+        mesh.material.wireframe = $('wire').checked
+      } else mesh.material.color.set(colors.checked ? layers[name][1] : '#e5cbaa')
     }
     renderer.shadowMap.needsUpdate = true
     draw()
@@ -138,6 +155,7 @@ async function main() {
   for (const [name, [label, color]] of Object.entries(layers)) {
     const mesh = meshes.get(name)
     mesh.material = mesh.material.clone()
+    if (runtime) mesh.frustumCulled = false
     mesh.castShadow = mesh.receiveShadow = true
     const row = document.createElement('label')
     row.style.setProperty('--tint', color)
@@ -173,7 +191,62 @@ async function main() {
     frame()
   }
   for (const el of [view, $('reset'), all, colors]) el.disabled = false
-  if ($('pose')) {
+  if (runtime) {
+    runtime.onchange = $('relief').onchange = $('wire').onchange = applyLayers
+    const mixer = new T.AnimationMixer(scene)
+    const clip = $('clip'), slider = $('pose')
+    for (const anim of animations) clip.add(new Option(anim.name))
+    let action, time = 0, last, raf
+    function show(f) {
+      time = f
+      action.reset().play()
+      mixer.setTime(f / 30)
+      slider.value = f
+      $('number').textContent = 'F' + slider.value + ' / ' + slider.max
+      renderer.shadowMap.needsUpdate = true
+      draw()
+    }
+    function stop() {
+      cancelAnimationFrame(raf)
+      raf = 0
+      $('play').textContent = 'Phát'
+    }
+    function tick(now) {
+      const end = Number(slider.max)
+      const delta = (now - last) * .03 * Number($('speed').value)
+      last = now
+      show(((time + delta) % end + end) % end)
+      raf = requestAnimationFrame(tick)
+    }
+    $('play').onclick = () => {
+      if (raf) return stop()
+      $('play').textContent = 'Dừng'
+      last = performance.now()
+      raf = requestAnimationFrame(tick)
+    }
+    slider.oninput = () => { stop(); show(Number(slider.value)) }
+    clip.onchange = () => {
+      stop()
+      mixer.stopAllAction()
+      const anim = animations[clip.selectedIndex]
+      action = mixer.clipAction(anim).setLoop(T.LoopOnce, 1)
+      action.clampWhenFinished = true
+      slider.max = Math.round(anim.duration * 30)
+      show(0)
+      view.value = clip.selectedIndex === 2 ? 'jump' : 'action'
+      frame()
+    }
+    $('reset').addEventListener('click', () => {
+      runtime.selectedIndex = clip.selectedIndex = 0
+      $('wire').checked = false
+      $('relief').checked = true
+      $('speed').value = '1'
+      clip.onchange()
+      view.value = '45'
+      frame()
+    })
+    $('stats').textContent = [...meshes.values()].reduce((s,m) => s + m.geometry.index.count / 3, 0).toLocaleString('vi') + ' tam giác · 42 xương · 30 Hz'
+  } else if ($('pose')) {
     views.horse = ['Riêng ngựa', 85, 4, [-1, 0, 30], 68, names.filter(n => n !== 'horse')]
     views.knees = ['Móng và khớp chân', -50, 3, [-1, 0, 13.5], 52, views.horse[5]]
     views.cuff = ['Khuỷu tay và cổ tay', -70, -28, [-12, 0, 54], 26, noShield]

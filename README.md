@@ -17,6 +17,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**Mã · Runtime 48k đã duyệt.** Mở `artifacts/knight-runtime/r6/48/index.html` trong Chrome. Dùng `knight.glb` cùng thư mục cho Mã M2. [Dựng và kiểm khóa](#knight-runtime).
+
 **Mã · K01–K05 và Mane_Toss đã duyệt.** Xem [phim duyệt r12](docs/validation/knight-motion.md#r12) ở `artifacts/knight-motion/r12/review.mp4` hoặc mở `artifacts/knight-motion/r12/index.html` trong Chrome. Mã ở trái, ngựa mẫu ở phải. Chọn **Cận · Nghiêng phải** hoặc **Cận · Sau vai** để xem riêng kỵ sĩ, khoảng cách hai khuỷu và góc thân trên. Chọn clip, **Phát**, tua nửa khung hoặc chọn tốc độ âm để xem ngược. [Dựng lại](#knight-motion) · [So sánh và giới hạn](docs/validation/knight-motion.md).
 
 **Mã · Rig ngựa và kỵ sĩ.** Mở `artifacts/knight-rig/mounted/index.html` trong Chrome. Chọn **Nghỉ**, **Tì**, **Xoay** hoặc kéo thanh khung. Bật **Hiện xương** để kiểm cả hai nhánh. [Lệnh dựng](#mounted) · [Phạm vi kiểm tra](docs/validation/knight-rig.md).
@@ -41,11 +43,52 @@ Chạy từ **gốc kho**. Chọn đúng mục theo công việc. Các mục bê
 | Dựng độc lập | [4F hai quân](#4f) hoặc [3F Hậu](#3f), dùng thư mục mới |
 | Hậu từ nguồn | [Master](#master) → [3A](#3a) → [3B](#3b) → [Đồng bộ](#sync) → [3B.5](#runtime) → [3C](#3c) → [3D](#3d) → [3E](#3e) → [3F](#3f) |
 | Vua | [4A](#4a) → [4B](#4b) → [4C](#4c) → [4D](#4d) → [4E](#4e) → [4F](#4f) |
-| Mã cho M2 | [Hình thể](#knight) → [Rig](#mounted) → [Chuyển động r12](#knight-motion) |
+| Mã cho M2 | [Hình thể](#knight) → [Rig](#mounted) → [Chuyển động r12](#knight-motion) → [Runtime và PBR](#knight-runtime) |
 | Chuyển động và hiệu năng | [5A–5E](#stage5) → [Bước 0](#step0) → [6B](#work6b) → [6C](#library6c) → [6D](#assembly6d) |
 | Đối chiếu lịch sử | [Nghiên cứu T/A](#bind) · [Đối chứng 20k](#baseline) |
 
 Các lệnh dưới đây phục vụ những mốc đã có mã. Kế hoạch tương lai chưa có lệnh chạy riêng.
+
+<a id="knight-runtime"></a>
+
+## Mã · Đo ngân sách toàn cụm và hai phe
+
+Mở `artifacts/knight-runtime/r6/48/index.html` bằng Chrome. Chọn **Ivory** hoặc **Crimson**, bật tắt **Normal map**, xem mặt, bờm, yên, bàn đạp, đổi clip và tốc độ. **Đặt lại** về K01 F0. Dùng góc **Toàn cảnh vượt rào** cho K03. Xem [biên bản](docs/validation/knight-runtime.md) và [ADR-039](docs/decisions/039-knight-runtime.md) trước khi dùng số đo.
+
+Ở gốc kho, dùng [môi trường](#setup), Python có NumPy, SciPy và Pillow, Node và các gói đã khóa trong web-preview. Dùng hai tên lượt mới. Lệnh đầu dựng Master riêng từ nguồn đã ghim, không dùng tệp duyệt làm đầu vào. Phép đo cần đối chứng QA Hậu `20-seat.glb` đúng khóa và bốn quân tĩnh ở `validation/latest/queen-runtime` theo [3B.5](docs/validation/queen-runtime.md).
+
+~~~powershell
+$base = 'mounted-source'
+$take = 'mounted-runtime'
+function Invoke-KnightBlender {
+    blender -b -t 6 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_knight.py -- $base $take @args
+    if ($LASTEXITCODE) { throw "Lỗi Blender $args" }
+}
+blender -b -t 6 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/animate_knight.py -- $base master "$HOME/Downloads/horse.glb"
+if ($LASTEXITCODE) { throw 'Lỗi dựng Master' }
+$levels = @((Get-Content -Raw assets/characters/knight/runtime.json | ConvertFrom-Json).level)
+Invoke-KnightBlender levels
+foreach ($level in $levels) {
+    Invoke-KnightBlender "uv$level"
+    python blender/tools/knight_patina.py $take $level
+    if ($LASTEXITCODE) { throw 'Lỗi tạo ảnh' }
+    Invoke-KnightBlender $level
+    node web-preview/scripts/knight-runtime.mjs $take $level
+    if ($LASTEXITCODE) { throw 'Lỗi kiểm bản xuất' }
+    Invoke-KnightBlender "check$level"
+    Invoke-KnightBlender "views$level"
+    node web-preview/tests/knight-runtime.mjs $take $level
+    if ($LASTEXITCODE) { throw 'Lỗi kiểm Chrome' }
+}
+foreach ($level in $levels) {
+    node web-preview/tests/knight-runtime.mjs $take $level budget
+    if ($LASTEXITCODE) { throw 'Lỗi đo tải' }
+}
+~~~
+
+Mỗi mức lưu `preview.blend` có ảnh đóng gói, `knight.glb` dùng chung hai phe, `manifest.json` ghi thời lượng và marker, `motion.json` ghi mẫu nửa khung. Trong Blender chọn vật liệu Crimson cho 12 lớp để xem phe đỏ. Trình đọc không hỗ trợ `KHR_materials_variants` sẽ thấy Ivory. Đo riêng từng mức khi máy rảnh, tra `metrics/results.json`. Dùng `soak` thay `budget` để đo 1.800 khung toàn bàn, lưu ở `soak/`. Giữ riêng `samples.npy`, các tệp trung gian và ảnh kiểm trong thư mục lượt.
+
+Đối chiếu gói đã duyệt bằng `node web-preview/scripts/knight-runtime.mjs` ở gốc kho. Lệnh không đối số chỉ đọc. Để tái hiện đối chứng, đổi lệnh `Invoke-KnightBlender levels` thành `Invoke-KnightBlender compare` và đặt `$levels = 48,36,24`. Nếu dựng mới khác dấu, so bản xuất và ảnh trước khi duyệt, giữ nguyên hồ sơ đối chứng.
 
 <a id="knight-motion"></a>
 
