@@ -1,10 +1,20 @@
 # Thiết kế game và hệ thống trình diễn
 
-Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). Chưa có game hoàn chỉnh trong kho. Tên thành phần dưới đây mô tả trách nhiệm, chưa chốt API, schema lưu trữ hay thêm phụ thuộc. [Bước 0](validation/step0.md) đã thử 10 clip, tải riêng, trộn 0,22 giây, rẽ trái 90° và gắn, nhả quả cầu. Chưa chứng minh khóa chân trụ, cầm kiếm, mọi hướng rẽ hay xử lý luật.
+Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.1](validation/m31.md) dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Phạm vi này dùng các quân ở tư thế nghỉ. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
+
+## Điều khiển hai người M3.1
+
+Sau khi trình diễn xong hoặc bỏ qua, máy quay hướng ngay về phe đến lượt. Trong lúc dừng, người vừa đi vẫn điều khiển máy quay của mình. Với **Đi tức thì**, bàn đổi hướng khi ghi nước. Khi bàn 3D gặp lỗi, thứ tự ô của bàn 2D cũng theo lượt. Hai [góc cá nhân](../web-preview/game/view.ts) tách khỏi luật và chỉ tồn tại trong ván. Không có thao tác lật bàn thủ công.
+
+Theo yêu cầu mới cho CAM-01 ở M3.1, **Góc chơi** lấy lại khung toàn bàn theo vòng chính diện 63°, cận 48°, cận thấp 30° và từ trên 89,99°. Hai góc cận dùng phối cảnh. Bốn góc đều đặt phương ngang về 0° theo phe đang nhìn. Kéo thủ công vẫn giới hạn ±45°. Xem [căn cứ và phép thử](validation/m31.md#r5).
+
+Vùng biểu tượng giữ chiều cao theo kích thước màn hình khi chọn, đổi quân và bỏ chọn. Khi không có quân được chọn, chỉ hiện họa tiết mờ, thông báo chiếu hoặc kết quả tùy trạng thái ván.
+
+Biểu tượng quân đang chọn dùng ký tự cờ vua theo màu phe. Từng thẻ phe ghi các quân bắt được trong lịch sử, xuống dòng khi hết chỗ. Chỉ phe hơn quân hiện điểm chênh tính trên bàn hiện tại, kể cả sau phong cấp. Nhãn **Đến lượt** tách khỏi thông báo chiếu và kết quả. Mỗi hàng lịch sử gồm số nước, Ivory, Crimson. Giữ SAN gốc trong mô-đun luật và hiển thị hình quân thay chữ cái trên giao diện.
 
 ## Cảnh mẫu M2
 
-Hậu Crimson ăn Mã Ivory. Dùng thế cờ riêng có hai Vua trong logic. Khi tích hợp, xác thực bằng bộ máy luật trước khi công bố đã đạt.
+Hậu Crimson ăn Mã Ivory. Dùng thế cờ riêng có hai Vua trong logic. [Kiểm luật M3.1](../web-preview/tests/m31.test.mjs) xác nhận nước đi, SAN và FEN bên dưới. Cảnh chiến đấu vẫn chạy riêng.
 
 | Dữ liệu | Giá trị |
 |---|---|

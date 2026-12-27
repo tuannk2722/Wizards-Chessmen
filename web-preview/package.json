@@ -5,6 +5,10 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "game": "tsc -p game && node scripts/m31.mjs",
+    "game:check": "node scripts/m31-lock.mjs",
+    "game:test": "node --test tests/m31.test.mjs",
+    "game:smoke": "node tests/m31.mjs",
     "queen:check": "npm run build && npm test && npm run smoke && npm run support:smoke && npm run motion:smoke && npm run posture:smoke && npm run runtime:check && npm run grip:smoke && npm run gait:smoke && npm run lift:smoke",
     "king:m2": "node scripts/king-m2.mjs",
     "queen:m2": "node scripts/queen-m2.mjs",
@@ -34,11 +38,19 @@
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.3",
+    "@react-three/fiber": "9.8.2",
+    "chess.js": "1.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
     "gltf-validator": "2.0.0-dev.3.10",
     "playwright-core": "1.65.2",
+    "typescript": "5.9.3",
     "vite": "7.3.8"
   }
 }

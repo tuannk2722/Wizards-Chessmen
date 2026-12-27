@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 27/12/2026 sau khi chủ dự án duyệt và đóng M2. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 27/12/2026 khi chủ dự án tạm duyệt và yêu cầu chốt M3.1 r5. Chưa mở mốc tiếp theo. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -21,7 +21,8 @@ Cập nhật ngày 27/12/2026 sau khi chủ dự án duyệt và đóng M2. Đâ
 | Đã đóng Hậu runtime ngày 27/12/2026 | Chủ dự án duyệt [Hậu r2](validation/queen-m2.md) cho VIS-03. Theo [ADR-040](decisions/040-queen-m2.md), dùng Hậu M2 cho thư viện 6C, ghép 6D, đòn 6E và phép đo với Mã. Giữ Front, 3F, 16 clip và đạo cụ. |
 | Đã đóng Vua runtime ngày 27/12/2026 | Chủ dự án chốt [Vua M2](validation/king-m2.md) với tay khép và hơi gập khi đứng. Áp dụng [ADR-041](decisions/041-king-m2.md) cho VIS-03, 6C và 6D. Giữ khóa 4D để đối chiếu. |
 | Đã đóng M2 ngày 27/12/2026 | Chủ dự án duyệt [b8e5 r3](validation/m2.md) làm cảnh chuẩn. M2.1 đo trên Mã nghỉ, M2.2 vỡ 16 mảnh với Rapier, M2.3 hồi phục, điều khiển, hai WAV và kiểm T-03–06, T-19. [ADR-042](decisions/042-m2.md) ghi thay đổi đường đi và FX-02. Giữ r12, combat2 và khóa nhân vật. [Khóa cảnh](../assets/animations/m2.json) dùng cho bản nội bộ. |
-| Chưa mở | M3, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, triển khai luật, chuyển game-ready và phát hành. |
+| Đã chốt M3.1 ngày 27/12/2026 | Chủ dự án tạm duyệt [r5](validation/m31.md#r5) làm [bản chuẩn nội bộ](../assets/m31.json). Hai người cùng máy, 32 quân Ivory và Crimson ở tư thế nghỉ, bàn đá phẳng 480 × 480 mm, ô 60 mm, GAME-01–07, UX-04, CAM-01 theo [ADR-043](decisions/043-game.md). Giữ luật độc lập, lịch sử, bảng cố định và bốn góc theo lượt. Giữ [giới hạn đã ghi](validation/m31.md). Chưa nghiệm thu toàn M3. |
+| Chưa mở | Phần còn lại của M3, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 

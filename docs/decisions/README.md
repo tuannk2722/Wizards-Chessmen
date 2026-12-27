@@ -25,6 +25,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 
 | Phạm vi | Đọc theo công việc |
 |---|---|
+| Game M3.1 | [043 · Luật, góc nhìn và bản chuẩn r5](043-game.md) |
 | Mã | [039 · Ngân sách toàn cụm và vật liệu hai phe](039-knight-runtime.md) |
 | Hậu M2 | [040 · Bề mặt và bản hiển thị Hậu](040-queen-m2.md) |
 | Vua M2 | [041 · Bề mặt và tư thế đứng Vua](041-king-m2.md) |

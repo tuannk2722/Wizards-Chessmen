@@ -4,6 +4,8 @@
 
 ## Ranh giới sản xuất
 
+Ván hai người dùng [khóa M3.1 r5](../assets/m31.json). Tại `artifacts/m31/`, giữ `board/board.glb`, mười tệp quân và tư thế ở `pieces/`, gói và chứng cứ trong `r5/`. Bản đồ và khung bàn là tệp trung gian có thể dựng lại từ [mẫu gốc và lệnh Blender](validation/m31.md#assets). Thư mục `qa/` chỉ phục vụ kiểm tra. Nguồn nhân vật, rig và khóa M2 giữ nguyên.
+
 | Nơi lưu | Trách nhiệm | Được đọc khi dựng model |
 |---|---|---|
 | `assets/originals` | Đầu vào Tốt trước hàn và mẫu đối chiếu Rig 05 | Không |

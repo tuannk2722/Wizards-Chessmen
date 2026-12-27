@@ -1,5 +1,7 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
+Với [M3.1 r5](validation/m31.md#r5), chạy [kiểm khóa](../README.md#m31) trên bản đã duyệt. Dựng vào thư mục mới, so lại với khóa rồi thao tác Chrome trên bản dựng mới. Giữ nguyên ảnh và số đo gốc. Khi thử lại, so hành vi và bố cục, không yêu cầu thời gian tải hoặc từng điểm ảnh giống giữa các máy.
+
 Với [cảnh M2 đã duyệt](validation/m2.md), chạy [kiểm khóa r3](../README.md#m2). Dùng lượt mới để dựng, ghi ảnh và chạy 20 lần phát. So cùng lúc mốc va, quãng trượt, âm thanh, bán kính văng và tài nguyên sau mỗi lượt. Giữ nguyên chứng cứ r3.
 
 Với Vua M2, chạy [kiểm tư thế mặc định, 6C và 6D](../README.md#king-m2). So cả chín lớp sau khi nạp lại GLB với F0 của Blender, đối chiếu từng khung của 63 xương, kiểm nối đi và quay hai bên. Dùng khóa 4D riêng cho kiểm thử 20k.
@@ -18,7 +20,7 @@ Dùng [README](../README.md) cho lệnh PowerShell, [yêu cầu](REQUIREMENTS.md
 | Vua | [4A–4D](../README.md#4a) theo phần đổi, kiểm cả ngai 4A và 4C, 20k và đạo cụ riêng. Kiểm [4E](../README.md#4e) và [4F](../README.md#4f) khi thay phần dùng chung |
 | Clip và tương tác | [5C–5D](../README.md#stage5), [Bước 0](../README.md#step0) theo dữ liệu bị ảnh hưởng. Kiểm chuyển tiếp, khung lẻ, clip thiếu, gắn và nhả. Kế hoạch 6A chỉ dùng các lệnh này đúng phạm vi đối chứng |
 | Web | Đọc [script hiện có](../web-preview/package.json). Chạy build, Node, smoke liên quan và tự thao tác Chrome. Thử tải lại, lỗi 404, khôi phục, đổi tốc độ, vòng lặp, bố cục và tài nguyên sau khi đặt lại |
-| Game tương lai | T-01–19 theo mốc. Kiểm logic riêng rồi thử cảnh tích hợp cả khi mất khung, ẩn tab, bỏ qua, phát lại, đổi phiên, tải thiếu và lỗi hiển thị. Không báo đã chạy khi chưa có mã |
+| Game | [M3.1](../README.md#m31) dùng `game:check`, `game:test`, `game` và `game:smoke`. T-01–19 theo mốc. Kiểm logic riêng rồi thử cảnh tích hợp cả khi mất khung, ẩn tab, bỏ qua, phát lại, đổi phiên, tải thiếu và lỗi hiển thị. Không báo đã chạy khi chưa có mã |
 
 ## Liên hệ giữa việc thử và yêu cầu sản phẩm
 

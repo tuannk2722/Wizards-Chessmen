@@ -1,8 +1,10 @@
 # Wizard’s Chessmen
 
-Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nước đi hợp lệ. Tượng chạm cổ tự di chuyển, sử dụng đạo cụ và làm vỡ quân bị ăn. Kho này đang xây dựng nhân vật và thử chuyển động trong Blender và Three.js. Các trang thử chưa phải game hoàn chỉnh.
+Game cờ vua 3D cho hai người trên cùng máy. M3.1 chơi được từ khai cuộc đến kết quả với mô hình ở tư thế nghỉ. Các cảnh chiến đấu và thử chuyển động có trang riêng.
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
+
+**M3.1 · Đã chốt r5.** Mở `artifacts/m31/r5/index.html` bằng Chrome trên máy có dữ liệu. Giữ các tệp cùng thư mục. [Điều khiển và kiểm khóa](#m31) · [Bản duyệt nội bộ](docs/validation/m31.md#r5)
 
 **M2 đã chốt · Hậu ăn Mã từ b8 đến e5.** Mở `artifacts/m2/r3/demo/index.html` trong Chrome, bấm **Phát**. Kéo chuột để xoay, cuộn để thu phóng. Cùng thư mục có `normal.mp4`, `slow.mp4` và `contact.jpg`. [Kết quả và giới hạn](docs/validation/m2.md) · [Kiểm khóa và dựng lại](#m2)
 
@@ -16,6 +18,31 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 | Làm sao tạo dáng, chuyển động và xử lý tiếp xúc? | [Sản xuất animation](docs/ANIMATION.md) · [Kế hoạch 6](docs/STAGE-6.md) |
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
+
+<a id="m31"></a>
+## M3.1 · Ván cờ trên bàn đá
+
+Ivory đi trước. Bấm quân để xem biểu tượng, rồi bấm đích có vòng tròn hoặc góc màu cam. Bấm lại hoặc Esc để hủy. Nhập thành bằng cách chọn Vua và ô đến của Vua. Khi Tốt đến hàng cuối, chọn Hậu, Xe, Tượng hoặc Mã. Dấu **+** cạnh quân đã bắt cho biết số điểm hơn quân. Cuộn trong lịch sử để xem các nước trước.
+
+Sau mỗi nước, bàn tự hướng về người tiếp theo và khôi phục góc xoay, độ nghiêng và độ phóng của người đó. Kéo để xoay trong phạm vi ±45° về hai bên, cuộn để thu phóng. Bấm **Góc chơi** để chuyển từ chính diện qua cận, cận thấp, từ trên và trở lại chính diện. Hai góc cận dùng phối cảnh để nhìn rõ quân nhà. Nếu quân cao che đích, bấm vào tâm ô hoặc chuyển sang góc từ trên. Mỗi lần bấm sẽ lấy lại khung toàn bàn. **Đi tức thì** tắt đoạn di chuyển. **Chơi lại** cần xác nhận giữa ván và đặt lại góc của hai người. Làm mới trang sẽ mất ván.
+
+Kiểm [khóa r5](assets/m31.json) bằng `npm.cmd --prefix web-preview run game:check`. Lệnh chỉ đọc, đối chiếu 11 đầu vào, 6 tệp chơi ngoại tuyến và 31 tệp chứng cứ gốc. Khi chuyển máy, giữ cả `artifacts/m31/board`, `pieces`, `r5` cùng các nguồn và bằng chứng nêu trong [biên bản](docs/validation/m31.md). Git không lưu tệp lớn. Chỉ để chơi, cần sáu tệp trong `r5` được liệt kê ở mục `sha256` của khóa.
+
+Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. Để dựng lại từ `board` và `pieces`, chọn tên lượt còn trống. Giữ nguyên r5.
+
+~~~powershell
+$take = 'play01'
+npm.cmd --prefix web-preview run game:test
+if ($LASTEXITCODE) { throw 'Luật' }
+npm.cmd --prefix web-preview run game -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng' }
+npm.cmd --prefix web-preview run game:check -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng khác khóa r5' }
+npm.cmd --prefix web-preview run game:smoke -- $take
+if ($LASTEXITCODE) { throw 'Chrome' }
+~~~
+
+Mở `artifacts/m31/<lượt>/index.html`. Chạy lại bài Chrome trên cùng gói bằng cách thêm tên thư mục kết quả mới sau tên lượt. Nếu cần dựng lại tài sản, xem [nguồn và lệnh Blender](docs/validation/m31.md#assets).
 
 ## Xem nhanh trên máy có dữ liệu
 

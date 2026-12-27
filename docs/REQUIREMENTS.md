@@ -126,7 +126,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 
 | Mã | Mức và mốc | Nội dung |
 |---|---|---|
-| CAM-01 | MUST M1 | Xoay, giới hạn thu phóng, đặt lại, góc chiến thuật từ trên và góc chéo mặc định. |
+| CAM-01 | MUST M1 | Xoay, giới hạn thu phóng, đặt lại và góc chiến thuật từ trên. Từ [M3.1 r5](decisions/043-game.md), mặc định chính diện. Chuyển qua hai góc cận rồi từ trên, giữ góc từng phe và tự đổi hướng theo lượt. |
 | CAM-02 | MUST M2 | Góc chiến đấu ôm hai quân, chuyển mượt, thấy điểm va và diễn biến sau đó. |
 | CAM-03 | MUST M3 | Lấy khung động theo trung điểm và biên hai quân trong thế giới, dùng được nhiều ô và hướng. |
 | CAM-04 | MUST M3 | Tránh bị che hoặc cắt gần. Trở về góc cao hoặc góc chơi khi cần. |
