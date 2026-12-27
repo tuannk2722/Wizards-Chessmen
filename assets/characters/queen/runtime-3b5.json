@@ -1,0 +1,21 @@
+{
+  "stage": "3B.5",
+  "level": 20,
+  "geometry": "1565ad793f97616da4883efccf4e59390253055c7599c081e55ef685e488f779",
+  "triangles": {
+    "Body": 7800,
+    "Veil": 1800,
+    "Sleeve_L": 1600,
+    "Sleeve_R": 1600,
+    "Crown": 1800,
+    "Skirt": 4020,
+    "Drape": 764,
+    "Fold": 764
+  },
+  "sha256": {
+    "20-motion.glb": "6b3d65ed2e0e25e6a813a5cf44b4bee6b1309f6e5b0ec6aa9259ccf596c84d96",
+    "20-arm.glb": "fe788b0a9eee55d867be6432a02feae0756598a7b7848989a3ea243d6ec6d0bf",
+    "20-seat.glb": "08b6827c7c92e5fb03881f7dc10188cbe5e6aad82f1755c9144a63acb29b53e7",
+    "normal.png": "a3ec720b8455e58b20876ea6b9a4db9ba9affd517c9d08b04fab7c955c75685a"
+  }
+}

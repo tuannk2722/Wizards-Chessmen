@@ -7,7 +7,7 @@ import validator from 'gltf-validator'
 import { hash, verifyApproval } from '../scripts/contract.mjs'
 import { dir, serve } from '../scripts/runtime.mjs'
 
-const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
+const lock = JSON.parse(await readFile('../assets/characters/queen/runtime-3b5.json'))
 assert.equal(lock.level, 20)
 const checkOnly = process.argv.includes('--locked')
 const compare = process.argv[2] === '--ab'

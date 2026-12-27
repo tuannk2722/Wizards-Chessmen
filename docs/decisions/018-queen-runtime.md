@@ -6,7 +6,7 @@ Ngày 20/12/2026, chủ dự án mở 3B.5 sau khi đồng bộ Front. Áp dụn
 
 Chủ dự án duyệt bản 20k có normal map làm chuẩn hiển thị cho giai đoạn kế tiếp và yêu cầu đóng 3B.5. Chọn mặc định Vừa trong trình xem theo phép đo trên máy phát triển. Giữ các mức khác để kiểm tra. Việc duyệt này không bao gồm phát hành game-ready, tự động đổi LOD hay mở 3C.
 
-[Hồ sơ khóa](../../assets/characters/queen/runtime.json) lưu trong Git. Dựng lại bằng nguồn hiện hành, xác nhận dấu Front, tám số tam giác và SHA-256 của ba GLB cùng normal map trong thư mục tạm trước khi thay kết quả 20k. Không khóa byte BLEND vì đường dẫn và thông tin lưu tệp thay đổi. Nếu có sai lệch, đối chiếu phiên bản công cụ và nguồn rồi xem lại khác biệt. Chỉ thay chuẩn khi có quyết định duyệt lại. Không dùng GLB hoặc BLEND trong validation để sản xuất.
+[Hồ sơ khóa](../../assets/characters/queen/runtime-3b5.json) lưu trong Git. Dựng lại bằng nguồn hiện hành, xác nhận dấu Front, tám số tam giác và SHA-256 của ba GLB cùng normal map trong thư mục tạm trước khi thay kết quả 20k. Không khóa byte BLEND vì đường dẫn và thông tin lưu tệp thay đổi. Nếu có sai lệch, đối chiếu phiên bản công cụ và nguồn rồi xem lại khác biệt. Chỉ thay chuẩn khi có quyết định duyệt lại. Không dùng GLB hoặc BLEND trong validation để sản xuất.
 
 ## Phạm vi thử ban đầu
 

@@ -174,7 +174,7 @@ def prepare_rig(tag, out):
         raise ValueError(tag)
     out.mkdir(parents=True, exist_ok=True)
     if tag == "20":
-        lock = json.loads((SOURCE.parent / "runtime.json").read_text())
+        lock = json.loads((SOURCE.parent / "runtime-3b5.json").read_text())
         path, report = prepare(20, out)
         if report["triangles"] != lock["triangles"]:
             raise ValueError("Unexpected reduction")
@@ -223,7 +223,7 @@ def run(level):
         return
     # Compare before replacing the approved review set. BLEND headers and
     # packed paths vary across rebuilds, so pin the exported payloads.
-    lock = json.loads((SOURCE.parent / "runtime.json").read_text(encoding="utf8"))
+    lock = json.loads((SOURCE.parent / "runtime-3b5.json").read_text(encoding="utf8"))
     OUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUT) as temp:
         folder = Path(temp)

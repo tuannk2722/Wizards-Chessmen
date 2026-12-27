@@ -62,9 +62,13 @@ Ngai dùng mặt chân đế mới theo [ADR-016](decisions/016-throne.md). Mã 
 
 Theo [ADR-017](decisions/017-queen-posture.md), `pipeline/animation/planar.py` giải khớp chân trên mặt phẳng. `characters/queen/posture.py` đặt nhịp, bước và điều khiển trang phục của Hậu. `posture_queen.py` dựng lại hình thể và rig từ nguồn 04 theo 3A, kiểm tra hình học đã chốt và ghép ngai cố định. Khung 92 phải trùng dáng đứng sau tịnh tiến. Hai đầu 0 và 196 phải trùng dáng ngồi và có đủ tiếp xúc của ngón phải với đùi, ống tay trái với tay vịn và váy với mặt ghế. Bản bake 3B giữ cả chuyển động xương và hiệu chỉnh hình dạng. [Bài kiểm tra](validation/queen-posture.md) nằm riêng ở `validation/latest/queen-posture`.
 
-## Hậu 20k · Đã đóng 3B.5
+## Hậu M2 · Bản hiển thị hiện hành
 
-Theo [ADR-018](decisions/018-queen-runtime.md), chủ dự án chốt bản 20.148 tam giác, tám lớp, 62 xương biến dạng và atlas pháp tuyến 1K làm chuẩn hiển thị Hậu cho bước kế tiếp. Ngai 6.900 tam giác tính riêng. [Bảng khóa](../assets/characters/queen/runtime.json) giữ dấu hình thể Front, số tam giác mỗi lớp và SHA-256 của ba GLB cùng normal map. Không tự cập nhật bảng khóa để vượt kiểm tra.
+Theo [ADR-040](decisions/040-queen-m2.md), dùng [khóa M2](../assets/characters/queen/runtime.json). Trong `assets/characters/queen/`, giữ nguyên `model.blend`, `rig.blend` và `animation.blend` cho sản xuất. Dùng `runtime.blend` và `textures/` khi xuất Hậu M2. Trong `assets/animations/humanoid/queen/`, dùng `manifest.json`, `model.glb`, `throne.glb` và 16 clip rời. Gắn ngai vào `ThroneRoot`. Đối chứng dùng `manifest-20.json` và `model-20.glb` có sẵn ngai. [Lệnh kiểm tra](../README.md#queen-m2).
+
+## Hậu 20k · Đối chứng 3B.5
+
+Theo [ADR-018](decisions/018-queen-runtime.md), chủ dự án chốt bản 20.148 tam giác, tám lớp, 62 xương biến dạng và atlas pháp tuyến 1K làm chuẩn hiển thị Hậu cho bước kế tiếp. Ngai 6.900 tam giác tính riêng. [Bảng khóa](../assets/characters/queen/runtime-3b5.json) giữ dấu hình thể Front, số tam giác mỗi lớp và SHA-256 của ba GLB cùng normal map. Không tự cập nhật bảng khóa để vượt kiểm tra.
 
 Master Rig tiếp tục là nơi làm diễn xuất. Kiểm tra chuyển động mới trên bản 20k được dựng từ nguồn, đối chiếu cả Master và chạy lại 3A, bài tay và 3B. Bản 10k và 40k là đối chứng. [Báo cáo](validation/queen-runtime.md) ghi các giới hạn còn mở.
 
@@ -84,7 +88,7 @@ Chủ dự án đã duyệt 3E theo [ADR-021](decisions/021-queen-lift.md). Bài
 
 [Bộ điều phối](../blender/tools/build.py) kiểm tra mã nhân vật và phiên bản cấu hình. [Lưu và mở lại cảnh](../blender/pipeline/export/authoring.py) và thao tác đọc tam giác thuộc phần dùng chung. [Ngai](../blender/props/throne.py) tự kiểm tra hình học, quan hệ cha con và vị trí điểm cầm sau khi Blender cập nhật cảnh. [Chuẩn bị Hậu](../blender/tools/rig_queen.py) và [kiểm tra rig](../blender/characters/queen/rig_checks.py) phụ thuộc hình thể đã duyệt. Phía web [dùng chung kiểm tra lớp, xương và kênh chuyển động](../web-preview/tests/samples.mjs) giữa các bài Hậu. Mỗi bài giữ kiểm tra tiếp xúc và góc xem riêng.
 
-Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
+Theo [ADR-022](decisions/022-queen-sync.md), giữ nguyên các bài đã duyệt. Dùng [khóa 3B.5](../assets/characters/queen/runtime-3b5.json) và [sáu GLB đối chứng 3C–3E](../assets/characters/queen/studies.json). Quy trình [kiểm tra 3F](../README.md) và [biên bản](validation/queen-sync.md) chỉ áp dụng cho Hậu. Mốc tiếp theo cần chủ dự án mở riêng.
 
 ## 4A · Kiểm toán và hình thể Vua
 

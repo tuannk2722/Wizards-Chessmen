@@ -2,7 +2,8 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { batch, budgets, freeze } from './runtime-board.js'
+import { batch, budgets } from './runtime-board.js'
+import { queenMaterials } from './queen-m2.js'
 
 const params = new URLSearchParams(location.search)
 const board = params.has('board')
@@ -76,7 +77,14 @@ async function main() {
   const rim = new T.DirectionalLight(0xffdebb, 1.55)
   rim.position.set(0.3, 0.12, -0.4)
   scene.add(key, rim, new T.HemisphereLight(0xf2faff, 0xc9aaa2, 1.47))
-  const [q, k] = await Promise.all(['20-seat', 'knight'].map(asset))
+  const [q, k, chair, stand] = await Promise.all([
+    asset('queen'), asset('knight'), asset('throne'), fetch('StandUp.json.gz')
+  ])
+  if (!stand.ok) throw Error('StandUp ' + stand.status)
+  q.scene.getObjectByName('ThroneRoot').add(chair.scene.getObjectByName('ThroneMesh'))
+  const json = await new Response(stand.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  q.animations = [T.AnimationClip.parse(json)]
+  const faction = await queenMaterials(q)
   const neutral = new T.MeshStandardMaterial({ roughness: 0.72 })
   const light = 0xe9d2ac,
     dark = 0x9e3440
@@ -92,9 +100,7 @@ async function main() {
   }
   const red = await k.parser.getDependency('material', 1)
   const ivory = await k.parser.getDependency('material', 0)
-  q.scene.traverse((m) => {
-    if (m.isMesh) m.material.color.set(dark)
-  })
+  faction('Ivory')
   if (board) {
     const resting = [],
       tiles = [],
@@ -119,14 +125,21 @@ async function main() {
               if (m.isMesh) m.material = red
             })
           place(idle, x, z, !!j)
-        } else if (type !== 'queen' || j) {
+        } else if (type === 'queen') {
+          if (!j) continue
+          const idle = clone(q.scene)
+          const mixer = new T.AnimationMixer(idle)
+          mixer.clipAction(q.animations[0]).play()
+          mixer.setTime(0)
+          place(idle, x, z, true)
+        } else {
           ;(others[type] ??= []).push([x, z, j > 1 ? Math.PI : 0, j > 1 ? light : dark])
         }
       }
     if (resting.length) batch(scene, restGeometry(k), ivory, resting)
     batch(scene, new T.BoxGeometry(0.0598, 0.008, 0.0598), neutral, tiles, false)
     for (const [type, spots] of Object.entries(others)) {
-      const geo = type === 'queen' ? freeze(q.scene) : (await asset(type)).scene.children[0].geometry
+      const geo = (await asset(type)).scene.children[0].geometry
       batch(scene, geo, neutral, spots)
     }
   } else
@@ -137,6 +150,7 @@ async function main() {
       [[0, 0, 0, 0x304144, -0.0026]],
       false
     )
+  faction('Crimson')
   place(q.scene, board ? -0.03 : -0.04, board ? -0.21 : -0.015)
   place(k.scene, board ? -0.15 : 0.04, board ? 0.21 : 0.015, true)
   const mixers = [q, k].map((g, i) => {

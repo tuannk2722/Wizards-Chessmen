@@ -1,5 +1,7 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
+Với Hậu M2, chạy [kiểm khóa, 6C, 6D và 6E](../README.md#queen-m2) theo phần đổi. Kiểm cả hai vật liệu, ngai và clip. Giữ kiểm tra 3F với khóa 3B.5 riêng.
+
 Dùng [README](../README.md) cho lệnh PowerShell, [yêu cầu](REQUIREMENTS.md) cho mã và [SPEC](SPEC.md) cho phạm vi. Chỉ chạy nhóm liên quan, ghi rõ điều kiện thiếu. Phân biệt kết quả quan sát ở lượt này với bằng chứng kế thừa.
 
 ## Chọn đường kiểm tra

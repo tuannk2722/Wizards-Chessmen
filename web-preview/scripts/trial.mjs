@@ -14,7 +14,7 @@ const bundle = await build({
 await writeFile(new URL('viewer.js',dir),bundle[0].output[0].code)
 const html = await readFile(new URL('study/trial.html',root),'utf8')
 await writeFile(new URL('index.html',dir),work ? html.replaceAll('6A','6B').replace('<html ', '<html data-work ') : html)
-const lock = JSON.parse(await readFile(new URL('../assets/characters/queen/runtime.json',root)))
+const lock = JSON.parse(await readFile(new URL('../assets/characters/queen/runtime-3b5.json',root)))
 for (const id of work ? ['A1','B2'] : ['A1','B2','B1','A2','A3']) {
   for (const level of ['20','Master']) {
     const prefix = id+'_'+level

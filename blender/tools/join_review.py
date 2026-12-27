@@ -54,9 +54,14 @@ def review(name):
     dst = OUT / ("blender-" + name)
     dst.mkdir(exist_ok=True)
     spec = json.loads((OUT / (name + ".json")).read_text())
-    locks = json.loads((ASSETS / "characters" / name / "runtime.json").read_text())[
-        "sha256"
-    ]
+    locks = json.loads(
+        (
+            ASSETS
+            / "characters"
+            / name
+            / ("runtime-3b5.json" if name == "queen" else "runtime.json")
+        ).read_text()
+    )["sha256"]
     if name == "queen":
         locks.update(json.loads((ASSETS / "characters/queen/studies.json").read_text()))
     for before in (False, True):

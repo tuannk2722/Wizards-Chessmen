@@ -15,7 +15,7 @@ const read = path => readFile(new URL(path, root))
 const json = async path => JSON.parse(await read(path))
 const cheek = process.argv.includes('--cheek')
 const clips = { Palm_L: [0, 180], Palm_R: [181, 361], Lewis_L: [362, 542], Lewis_R: [543, 723] }
-const runtime = await json('assets/characters/queen/runtime.json')
+const runtime = await json('assets/characters/queen/runtime-3b5.json')
 const studies = await json('assets/characters/queen/studies.json')
 const old = (await json('assets/sources/queen.json')).rig05
 const king = await json('assets/characters/king/runtime.json')

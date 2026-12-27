@@ -115,7 +115,14 @@ def run(name):
 
     out = OUT
     out.mkdir(parents=True, exist_ok=True)
-    lock = json.loads((ASSETS / f"characters/{name}/runtime.json").read_text())
+    lock = json.loads(
+        (
+            ASSETS
+            / "characters"
+            / name
+            / ("runtime-3b5.json" if name == "queen" else "runtime.json")
+        ).read_text()
+    )
     scene, rig, throne = queen() if name == "queen" else king(lock)
     parts = list(lock["triangles"])
     scene.timeline_markers.clear()

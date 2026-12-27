@@ -25,7 +25,7 @@ export async function serve(port, study = 'runtime') {
   return serveFiles(port, folder, runtime ? ref : {})
 }
 
-export async function serveFiles(port, folder, aliases = {}) {
+export async function serveFiles(port, folder, aliases = {}, memory = null) {
   const server = createServer(async (req, res) => {
     const path = req.url.split('?')[0].slice(1) || 'index.html'
     const type = {
@@ -38,7 +38,9 @@ export async function serveFiles(port, folder, aliases = {}) {
     }[path.split('.').pop()]
     try {
       if (!/^[\w-]+\.(glb|html|js|png|json|json\.gz)$/.test(path)) throw Error()
-      const bytes = await readFile(aliases[path] ? '../validation/latest/' + aliases[path] : folder + path)
+      const bytes = memory ? memory.get(path) :
+        await readFile(aliases[path] ? '../validation/latest/' + aliases[path] : folder + path)
+      if (bytes === undefined) throw Error()
       res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' })
       res.end(bytes)
     } catch {

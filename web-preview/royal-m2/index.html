@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vật liệu M2 · Wizard’s Chessmen</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark;--gold:#edcf98;--line:#35494a;--dim:#acbfbd}
+  body{margin:0;font:14px/1.4 "Segoe UI",sans-serif;color:#f8f0df;background:#112123;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;accent-color:var(--gold)}
+  header,footer,nav,label,.row{display:flex;align-items:center;gap:12px}
+  header,footer{padding:15px 22px}
+  header{border-bottom:1px solid var(--line)}
+  h1{font:22px Georgia,serif;margin:0}
+  svg{color:var(--gold)}
+  small,h2{font:bold 11px/1.4 "Segoe UI",sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold)}
+  header small{margin-left:auto}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 267px;min-height:0}
+  aside{padding:4px 20px 20px;overflow:auto;border-left:1px solid var(--line)}
+  h2{margin:20px 0 13px}
+  label,.row{justify-content:space-between;margin:10px 0}
+  select,button{border-radius:6px;background:#213638;border:1px solid #435859;color:inherit;font:inherit;padding:7px 9px;min-width:0}
+  select{max-width:100%}
+  button,input,select,summary{cursor:pointer}
+  button:hover,select:hover{border-color:var(--gold)}
+  button:disabled,input:disabled{cursor:default;opacity:.55}
+  #piece,#view{flex:1}
+  #faction{width:108px}
+  input[type=checkbox]{width:16px;height:16px;margin:0}
+  details{border-top:1px solid var(--line);padding-top:15px;margin-top:18px;color:var(--dim)}
+  #layers label{font-size:13px}
+  #stage{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 40%,#384e50,#1a3034 68%,#14272a)}
+  canvas{width:100%;height:100%;display:block;touch-action:none;position:absolute}
+  #captions{pointer-events:none;position:absolute;inset:0;display:flex}
+  #captions div{flex:1;padding:14px}
+  #captions div+div{border-left:1px solid #bfd6d445}
+  #captions span,#status{display:inline-block;background:#0c1b1ec9;padding:6px 11px;border-radius:5px;color:#f7e1b6;font-size:13px}
+  #status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  #status:empty{display:none}
+  p{color:var(--dim);font-size:13px;line-height:1.6}
+  footer{border-top:1px solid var(--line)}
+  #play{background:var(--gold);border-color:transparent;color:#102023;font-weight:600;width:80px}
+  #play:hover{background:#ffe4af}
+  #clip{width:230px}
+  #frame{margin:0;flex:1;min-width:36px}
+  output{font-variant-numeric:tabular-nums;min-width:92px;text-align:right}
+  @media(max-width:760px){
+    main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+    aside{max-height:25dvh;padding:4px 14px;border:solid var(--line);border-width:1px 0 0}
+    h2,header small,p{display:none}
+    .row,label{margin:6px 0}
+    footer,header{padding:8px 12px;gap:8px}
+    h1{font-size:18px}
+    footer{flex-wrap:wrap}
+    #clip{flex:1}
+    #frame{order:1;flex:1 0 55%}
+    output{order:2}
+    #captions div{padding:5px}
+    #captions span{font-size:11px;padding:4px}
+  }
+</style>
+<header>
+  <svg width="31" height="30" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <path d="M6 20 2 7l9 6 5-10 5 10 9-6-4 13ZM6 24h20M9 27h14M16 13v5"/>
+  </svg>
+  <h1>Wizard’s Chessmen</h1><small>Vật liệu M2 · VIS-03</small>
+</header>
+<main>
+  <div id="stage">
+    <canvas aria-label="Mô hình 3D"></canvas>
+    <div id="captions"></div>
+    <div id="status" role="status">Đang mở mô hình…</div>
+  </div>
+  <aside>
+    <h2>Quân và bề mặt</h2>
+    <nav>
+      <select id="piece" aria-label="Quân"><option value="queen">Hậu</option><option value="king">Vua</option><option value="knight">Mã</option></select>
+      <select id="faction" aria-label="Phe"><option>Ivory</option><option>Crimson</option></select>
+    </nav>
+    <label>So với bản 20k<input type="checkbox" id="compare"></label>
+    <label>Normal map M2<input type="checkbox" id="normal" checked></label>
+    <h2>Góc quan sát</h2>
+    <nav>
+      <select id="view" aria-label="Góc quan sát">
+        <option value="face">Gương mặt</option>
+        <option value="front">Thân trước</option><option value="back">Lưng áo</option>
+        <option value="0">Chính diện</option>
+        <option value="45">Chéo trái</option><option value="90">Bên trái</option>
+        <option value="180">Phía sau</option><option value="270">Bên phải</option>
+        <option value="315">Chéo phải</option><option value="below">Mặt đáy</option>
+      </select>
+      <button id="reset">Đặt lại</button>
+    </nav>
+    <p>Kéo để xoay, cuộn để phóng to. Kéo bằng chuột phải để dịch khung.</p>
+    <details><summary>Các lớp mô hình</summary><div id="layers"></div></details>
+  </aside>
+</main>
+<footer>
+  <select id="clip" aria-label="Động tác"></select>
+  <button id="play">Phát</button>
+  <select id="speed" aria-label="Tốc độ"><option value="1">1×</option><option value="0.25">0,25×</option><option value="-0.25">−0,25×</option><option value="-1">−1×</option></select>
+  <input id="frame" type="range" min="0" step=".5" value="0" aria-label="Khung">
+  <output for="frame"></output>
+</footer>
+<!-- bundle -->
+</html>

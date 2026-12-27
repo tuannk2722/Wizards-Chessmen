@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { serve } from '../scripts/runtime.mjs'
 import { studyLevels } from './samples.mjs'
 
-const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
+const lock = JSON.parse(await readFile('../assets/characters/queen/runtime-3b5.json'))
 const dir = '../validation/latest/queen-gait/'
 const clips = { Walk: [0, 120], TurnLeft: [121, 210], TurnRight: [211, 300] }
 const report = {}

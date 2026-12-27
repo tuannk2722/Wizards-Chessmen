@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { queenMaterials } from './queen-m2.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { DynamicFramingCamera } from './framing.js'
@@ -73,7 +74,10 @@ function noise(hz,duration,gain){
 async function start(){
   const {marker,point,edge,bytes}=window.clip6e
   delete window.clip6e
-  const {scene:root,animations}=await new GLTFLoader().parseAsync(Uint8Array.fromBase64(bytes).buffer,'')
+  const gltf=await new GLTFLoader().parseAsync(Uint8Array.fromBase64(bytes).buffer,'')
+  const {scene:root,animations}=gltf
+  const apply=await queenMaterials(gltf)
+  apply('Crimson')
   const group=new T.Group()
   group.scale.setScalar(1000)
   group.add(root)
@@ -82,7 +86,7 @@ async function start(){
     if(!m.isMesh)return
     m.castShadow=true
     m.frustumCulled=false
-    m.material=new T.MeshStandardMaterial({color:m.name.includes('Probe55')?0xffda96:0xa83625})
+    if(!m.isSkinnedMesh)m.material=new T.MeshStandardMaterial({color:m.name.includes('Probe55')?0xffda96:0xa83625})
   })
   const mixer=new T.AnimationMixer(root)
   const action=mixer.clipAction(animations[0]).setLoop(T.LoopOnce,1)

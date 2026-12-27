@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { player, sequence } from './sequence.js'
+import { attachThrone, queenMaterials } from './queen-m2.js'
 
 const $ = id => document.getElementById(id)
 const scene = new T.Scene()
@@ -36,10 +37,18 @@ async function load(id) {
       throw Error('Sai dữ liệu ' + name)
     return bytes
   }
-  const { scene: model } = await new GLTFLoader().parseAsync((await read('model', manifest.model)).buffer, '')
+  const gltf = await new GLTFLoader().parseAsync((await read('model', manifest.model)).buffer, '')
+  const model = gltf.scene
+  if (id === 'queen') {
+    await attachThrone(model, await read('throne', manifest.throne))
+    const apply = await queenMaterials(gltf)
+    $('faction').onchange = () => { apply($('faction').value); draw() }
+    apply($('faction').value)
+  }
   model.traverse(o => {
     if (!o.isMesh) return
     o.frustumCulled = false
+    if (id === 'queen') return
     o.material.color.set(o.isSkinnedMesh ? 0xf6dbac : 0x70a9a8)
     o.material.roughness = .7
     if (o.material.normalMap) o.material.normalScale.setScalar(.66)
@@ -80,6 +89,7 @@ function reset() {
   pause()
   turn = null
   actor = actors[piece()]
+  $('faction').hidden = piece() !== 'queen'
   for (const a of Object.values(actors)) a.model.visible = a === actor
   for (const opt of $('task').options) opt.disabled = piece() === 'king' && opt.value !== 'walk'
   if (piece() === 'king') $('task').value = 'walk'

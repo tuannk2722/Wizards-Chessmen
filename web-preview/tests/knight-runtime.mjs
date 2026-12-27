@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { benchmark } from './benchmark.mjs'
 import { serveFiles } from '../scripts/runtime.mjs'
 import { hash } from '../scripts/glb.mjs'
+import { queenRuntime } from '../scripts/queen-m2.mjs'
 
 const [take, level, mode = 'review'] = process.argv.slice(2)
 assert.match(take, /^[a-z][a-z0-9-]{0,30}$/)
@@ -112,13 +113,17 @@ try {
     assert.ok(['budget', 'soak'].includes(mode))
     const output = folder + (mode === 'soak' ? 'soak/' : 'metrics/')
     await mkdir(output)
-    const files = ['20-seat', 'pawn', 'king', 'bishop', 'rook']
+    const files = ['pawn', 'king', 'bishop', 'rook']
     const aliases = Object.fromEntries(files.map((n) => [n + '.glb', 'queen-runtime/' + n + '.glb']))
-    const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
+    const { data } = await queenRuntime()
     const inputs = {}
     for (const [file, src] of Object.entries(aliases))
       inputs[file] = hash(await readFile('../validation/latest/' + src))
-    assert.equal(inputs['20-seat.glb'], lock.sha256['20-seat.glb'])
+    for (const [file, key] of [['queen.glb', 'model'], ['throne.glb', 'throne'], ['StandUp.json.gz', 'StandUp']]) {
+      const payload = Buffer.from(data[key], 'base64')
+      inputs[file] = hash(payload)
+      await writeFile(output + file, payload)
+    }
     const js = await build({
       configFile: false,
       publicDir: false,

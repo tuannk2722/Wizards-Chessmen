@@ -948,13 +948,50 @@ def check(sc, rig, out):
     return rows, morphs
 
 
+def bind_surface(path):
+    """Use the baked tangent basis after checking vertex order and UVs."""
+
+    def unpack(data):
+        end = 20 + int.from_bytes(data[12:16], "little")
+        doc = json.loads(data[20:end])
+
+        def payload(index):
+            attr = doc["accessors"][index]
+            view = doc["bufferViews"][attr["bufferView"]]
+            if attr.get("byteOffset") or view.get("byteStride") or "sparse" in attr:
+                raise ValueError("Expected packed surface attributes")
+            start = end + 8 + view.get("byteOffset", 0)
+            return memoryview(data)[start : start + view["byteLength"]]
+
+        return {m["name"]: m["primitives"][0] for m in doc["meshes"]}, payload
+
+    lock = json.loads((lib.ASSETS / "characters/queen/runtime.json").read_text())
+    source = lib.ASSETS / "animations/humanoid/queen/model.glb"
+    approved = lib.verify(source, lock["sha256"]["model.glb"])
+    meshes, original = unpack(approved.read_bytes())
+    data = bytearray(path.read_bytes())
+    exported, current = unpack(data)
+    for name, mesh in meshes.items():
+        other = exported[name]
+        if original(mesh["indices"]) != current(other["indices"]):
+            raise ValueError((name, "indices"))
+        for key, index in mesh["attributes"].items():
+            target = current(other["attributes"][key])
+            if key == "TANGENT":
+                target[:] = original(index)
+            elif original(index) != target:
+                raise ValueError((name, key))
+    path.write_bytes(data)
+
+
 def main():
     (take,) = sys.argv[sys.argv.index("--") + 1 :]
     if not re.fullmatch("[a-zA-Z0-9_-]+", take):
         raise ValueError(take)
     out = BASE / take
     out.mkdir(parents=True)
-    sc, rig, _ = lib.queen(out, "20")
+    sc = lib.open_queen_runtime()
+    rig = sc.objects["ARM_Queen"]
     animate(sc, rig)
     rows, morphs = check(sc, rig, out)
     sc.frame_set(0)
@@ -964,6 +1001,10 @@ def main():
         sc.objects[n].color = (0.48, 0.075, 0.04, 1)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "rough.blend"))
     lib.qa.export_motion(sc, rows, morphs, out, props=("Probe55", "Swing", "Rail"))
+    from runtime_knight import variants
+
+    bind_surface(out / "motion.glb")
+    variants(out / "motion.glb", with_props=True)
 
 
 if __name__ == "__main__":

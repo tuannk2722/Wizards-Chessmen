@@ -1,12 +1,14 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { attachThrone, queenMaterials } from './queen-m2.js'
 const $ = id => document.getElementById(id)
 const work = document.documentElement.hasAttribute('data-work')
 const library = window.library6c
 const selected = () => library[$('lod').value][$('task').value]
 if (library) {
   $('lod').replaceChildren(...Object.keys(library).map(id =>
-    new Option((id.startsWith('queen') ? 'Hậu · ' : 'Vua · ') + (id.endsWith('20') ? '20k' : 'Master'), id)))
+    new Option((id.startsWith('queen') ? 'Hậu · ' : 'Vua · ') +
+      (id === 'queen_M2' ? 'M2' : id.endsWith('20') ? '20k' : 'Master'), id)))
   $('zoom').add(new Option('Hai tay','hands'))
   $('labels').style.cssText = 'position:static; margin-left:auto; color:#b5d2cd'
   $('marks').after($('labels'))
@@ -52,16 +54,24 @@ async function read(id) {
       document.head.append(script)
     })
     const bytes = Uint8Array.fromBase64(library ? data.model : data)
-    const { scene: root, animations } = await new GLTFLoader().parseAsync(bytes.buffer, '')
+    const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '')
+    const { scene: root, animations } = gltf
+    let faction
+    if (id === 'queen_M2') {
+      await attachThrone(root, Uint8Array.fromBase64(data.throne))
+      faction = await queenMaterials(gltf)
+      faction($('faction').value)
+    }
     const mixer = new T.AnimationMixer(root)
     root.traverse(o => {
       if (!o.isMesh) return
       o.frustumCulled = false
+      if (id === 'queen_M2') return
       o.material.color.set(o.isSkinnedMesh ? 0xf6dbac : 0x70a9a8)
       o.material.roughness = .7
       if (o.material.normalMap) o.material.normalScale.setScalar(.66)
     })
-    return { root, mixer, clip: animations[0], packed: library && data.clips, id }
+    return { root, mixer, clip: animations[0], packed: library && data.clips, id, faction }
   } finally {
     delete window[id]
     script.remove()
@@ -174,6 +184,7 @@ function setup() {
   load()
 }
 function chooseClip() {
+  $('faction').hidden = $('lod').value !== 'queen_M2'
   const clips = library[$('lod').value]
   const name = clips[$('task').value] ? $('task').value : clips.StandUp ? 'StandUp' : 'Walk'
   const groups = new Map()
@@ -209,6 +220,10 @@ function chooseClip() {
   $('marks').replaceChildren(markers)
   f = 0
   load()
+}
+$('faction').onchange = () => {
+  actors[0]?.faction?.($('faction').value)
+  draw(f)
 }
 $('task').onchange = setup
 $('pair').onchange = $('lod').onchange = library ? chooseClip : load

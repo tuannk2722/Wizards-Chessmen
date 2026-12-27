@@ -161,6 +161,18 @@ try {
   await open()
   for (const id of ['queen', 'king']) {
     await select('piece', id)
+    if (id === 'queen') {
+      for (const faction of ['Crimson', 'Ivory']) {
+        await select('faction', faction)
+        assert.equal(await page.evaluate(() => {
+          const { model } = joinQA.actor
+          const { material } = model.getObjectByName('Body')
+          if (!material.map || !material.roughnessMap || !material.normalMap ||
+              material.normalScale.x !== 1 || !model.getObjectByName('ThroneMesh')) return null
+          return material.name
+        }), faction)
+      }
+    }
     result[id] = await page.evaluate(measure)
     console.log(id, result[id])
     await click('reset')

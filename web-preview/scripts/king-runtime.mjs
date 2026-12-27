@@ -6,7 +6,7 @@ import { checkKingMotion, hash } from './contract.mjs'
 
 const root = new URL('../', import.meta.url)
 const qa = new URL('../validation/latest/', root)
-const queen = JSON.parse(await readFile(new URL('../assets/characters/queen/runtime.json', root)))
+const queen = JSON.parse(await readFile(new URL('../assets/characters/queen/runtime-3b5.json', root)))
 const html = await readFile(new URL('study/king-runtime.html', root), 'utf8')
 const bundle = await build({
   root: fileURLToPath(root),

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { queenMaterials } from './queen-m2.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
@@ -23,14 +24,18 @@ const views = {
 }
 let frame = 0, playing = false
 async function start() {
-  const { scene: root, animations } = await new GLTFLoader().parseAsync(Uint8Array.fromBase64(window.data6e).buffer,'')
+  const gltf = await new GLTFLoader().parseAsync(Uint8Array.fromBase64(window.data6e).buffer,'')
+  const { scene: root, animations } = gltf
+  const apply = await queenMaterials(gltf)
+  apply('Crimson')
   delete window.data6e
   scene.add(root)
   root.traverse(o => {
     if (!o.isMesh) return
     o.frustumCulled = false
+    if (o.isSkinnedMesh) return
     o.material = o.material.clone()
-    o.material.color.set(o.name.includes('Probe55') ? 0xfce5bf : o.name.includes('Throne') ? 0xae472f : 0xbd503a)
+    o.material.color.set(o.name.includes('Probe55') ? 0xfce5bf : 0xae472f)
     o.material.roughness = .64
   })
   const mixer = new T.AnimationMixer(root)

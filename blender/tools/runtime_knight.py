@@ -303,7 +303,7 @@ def package(dest):
     (dest / "preview.json").write_text(json.dumps(report, indent=2))
 
 
-def variants(glb):
+def variants(glb, *, with_props=False):
     """Share BIN, geometry, skin, animations and images between the factions."""
     import copy
     import struct
@@ -311,7 +311,12 @@ def variants(glb):
     data = glb.read_bytes()
     end = 20 + int.from_bytes(data[12:16], "little")
     doc = json.loads(data[20:end])
-    (ivory,) = doc["materials"]
+    materials = doc["materials"]
+    if with_props:
+        (ivory,) = (m for m in materials if m.get("name") == "Ivory")
+    else:
+        (ivory,) = materials
+    indices = (materials.index(ivory), len(materials))
     red = copy.deepcopy(ivory)
     red["name"] = "Crimson"
     red["pbrMetallicRoughness"]["baseColorFactor"] = [*CRIMSON, 1]
@@ -323,8 +328,12 @@ def variants(glb):
     }
     for mesh in doc["meshes"]:
         for p in mesh["primitives"]:
+            if with_props and p.get("material") != indices[0]:
+                continue
             p.setdefault("extensions", {})[key] = {
-                "mappings": [{"material": i, "variants": [i]} for i in range(2)]
+                "mappings": [
+                    {"material": m, "variants": [i]} for i, m in enumerate(indices)
+                ]
             }
     header = json.dumps(doc, separators=(",", ":")).encode()
     header += b" " * (-len(header) % 4)

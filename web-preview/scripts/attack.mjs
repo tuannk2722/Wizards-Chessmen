@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import validator from 'gltf-validator'
+import { checkQueenAttack } from './queen-m2.mjs'
 import { build } from 'vite'
 import { chromium } from 'playwright-core'
 
@@ -11,6 +12,7 @@ assert.ok(!['r8','r12'].includes(take.toLowerCase()),'Choose a fresh take for re
 const web = new URL('../',import.meta.url)
 const dir = new URL('../artifacts/6e/'+take+'/',web)
 const bytes = await readFile(new URL('motion.glb',dir))
+await checkQueenAttack(bytes)
 const { issues } = await validator.validateBytes(bytes)
 assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
 const bundle = await build({

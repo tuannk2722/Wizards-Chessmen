@@ -17,6 +17,10 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 ## Xem nhanh trên máy có dữ liệu
 
+**Hậu · M2 đã duyệt.** Chạy `npm.cmd --prefix web-preview run runtime` rồi mở [trang ghép trực tiếp](http://127.0.0.1:8770/) hoặc mở trang 6D ngoại tuyến bên dưới. Chọn **Ivory** hoặc **Crimson**. [Khóa và cách dựng](#queen-m2) · [Biên bản áp dụng](docs/validation/queen-m2.md).
+
+**6E · Hậu M2.** Mở `artifacts/6e/m2/index.html` để xem đòn thử hoặc `artifacts/6e/combat-live/index.html` để kiểm camera.
+
 **Mã · Runtime 48k đã duyệt.** Mở `artifacts/knight-runtime/r6/48/index.html` trong Chrome. Dùng `knight.glb` cùng thư mục cho Mã M2. [Dựng và kiểm khóa](#knight-runtime).
 
 **Mã · K01–K05 và Mane_Toss đã duyệt.** Xem [phim duyệt r12](docs/validation/knight-motion.md#r12) ở `artifacts/knight-motion/r12/review.mp4` hoặc mở `artifacts/knight-motion/r12/index.html` trong Chrome. Mã ở trái, ngựa mẫu ở phải. Chọn **Cận · Nghiêng phải** hoặc **Cận · Sau vai** để xem riêng kỵ sĩ, khoảng cách hai khuỷu và góc thân trên. Chọn clip, **Phát**, tua nửa khung hoặc chọn tốc độ âm để xem ngược. [Dựng lại](#knight-motion) · [So sánh và giới hạn](docs/validation/knight-motion.md).
@@ -25,9 +29,9 @@ Game cờ vua 3D cho hai người trên cùng máy. Người chơi chọn nướ
 
 **Mã · Hình thể cho M2.** Mở `artifacts/knight/r3/index.html` bằng Chrome. Chọn **Gối và bàn đạp · Trên ngựa**, **Nếp gập gối · Nghiêng** hoặc **Vòm bàn đạp · Chéo** để xem cận. Một số góc tự ẩn các lớp che khuất. **Đặt lại** hiện đủ 12 lớp. [Dựng bản duyệt](#knight) · [Kết quả và giới hạn](docs/validation/knight-form.md).
 
-**6D · Ghép runtime.** Mở `artifacts/6d/r2/index.html` bằng Chrome. Chọn quân, hướng, số ô rồi nhấn **Phát**. [Cách dựng](#assembly6d) · [Bằng chứng và giới hạn](docs/validation/stage-6d.md).
+**6D · Ghép runtime.** Mở `artifacts/6d/queen-m2/index.html` bằng Chrome. Chọn quân, hướng, số ô rồi nhấn **Phát**. [Cách dựng](#assembly6d) · [Bằng chứng gốc](docs/validation/stage-6d.md).
 
-**6C · Thư viện chuyển động.** Mở `artifacts/6c/r2/index.html` bằng Chrome. Chọn Hậu hoặc Vua, mức lưới, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
+**6C · Thư viện chuyển động.** Mở `artifacts/6c/m2/index.html` bằng Chrome. Chọn Hậu M2, Hậu 20k hoặc Vua 20k, clip và mốc. [Cách dựng](#library6c) · [Khung Blender và điều kiện nối](docs/validation/stage-6c.md).
 
 **6B · Cảnh làm việc Hậu.** Mở `artifacts/6b/r3/index.html` bằng Chrome để xem A01 hoặc B02 trên 20k và Master. [Cách dựng và chỉnh tư thế](#work6b) · [Biên bản kiểm tra](docs/validation/stage-6b.md).
 
@@ -191,6 +195,30 @@ if ($LASTEXITCODE) { throw 'Knight Chrome' }
 
 Mở `knight.blend` để xem lưới đầy đủ và `index.html` để xem bản giảm lưới ngoại tuyến. Đối chiếu `audit.json`, `blender/contacts.json`, `blender/armor.json`, `blender/legs.json`, `validator.json` và `chrome/checks.json`. Khi chưa có thư mục ảnh nguồn, chạy lệnh Blender thứ hai với `-- source` để dựng ảnh đối chứng.
 
+<a id="queen-m2"></a>
+
+## Hậu M2 · Runtime và vật liệu
+
+Dùng [bộ dữ liệu cục bộ](docs/ASSETS.md#hậu-m2--bản-hiển-thị-hiện-hành) đúng [khóa M2](assets/characters/queen/runtime.json). Lệnh `runtime` đóng gói từ thư viện trên đĩa khi khởi động. Lệnh `runtime:3b5` mở bài đối chứng 20k. Chọn tên lượt mới cho từng lần dựng. Cần Chrome, FFmpeg, [môi trường](#setup) và báo cáo 6C r2 nếu kiểm từng khung trang `--runtime`.
+
+~~~powershell
+$take = 'queen01'
+npm.cmd --prefix web-preview run queen:m2
+if ($LASTEXITCODE) { throw 'Khóa Hậu M2' }
+node web-preview/scripts/library.mjs $take --runtime
+if ($LASTEXITCODE) { throw 'Thư viện M2' }
+node web-preview/tests/library.mjs $take
+if ($LASTEXITCODE) { throw '6C Chrome' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/attack_6e.py -- $take
+if ($LASTEXITCODE) { throw '6E Blender' }
+node web-preview/scripts/attack.mjs $take
+if ($LASTEXITCODE) { throw '6E Chrome' }
+node web-preview/scripts/combat.mjs "combat-$take" $take
+if ($LASTEXITCODE) { throw 'Camera' }
+~~~
+
+Kiểm [ghép 6D](#assembly6d) và [3F](#3f) riêng. Nếu cần khôi phục máy, chép lại gói đã duyệt cùng các BLEND nguồn và thư viện clip. `--author` ở 6C tạo dữ liệu 20k gốc. Trên máy có đúng bộ 6C gốc và gói r2, `node web-preview/scripts/queen-m2.mjs --publish r2` kiểm dấu, giữ bản 20k và thay bản Hậu mặc định một lần. Tệp nhị phân nằm ngoài Git. Không thay dấu khi dựng lại khác byte.
+
 <a id="assembly6d"></a>
 
 ## 6D · Ghép runtime
@@ -211,7 +239,7 @@ Mở `artifacts/6d/<tên lượt>/index.html`. Khi đi thẳng, chọn **Thêm 1
 
 ## 6C · Thư viện chuyển động humanoid
 
-Dùng [môi trường](#setup), nguồn Front, ngai, rig và đạo cụ Vua đã khóa. Bài kiểm Chrome gọi `ffmpeg` từ PATH để ghi hai video MP4. Không cần thư mục kết quả các giai đoạn trước. Từ gốc kho, chọn tên lượt chưa dùng. Các lệnh mặc định tạo cảnh làm việc, GLB kiểm tra, clip rời nhúng trong trang ngoại tuyến và báo cáo dưới `artifacts/6c/<lượt>/`. Cần đủ bốn bộ trước khi đóng gói.
+Dùng [môi trường](#setup), nguồn Front, ngai, rig và đạo cụ Vua đã khóa. Bài kiểm Chrome gọi `ffmpeg` từ PATH. Dùng [lệnh M2](#queen-m2) để xem thư viện đã cài. Muốn so thêm Master, chọn tên lượt mới và dựng bốn bộ dưới đây. Bước đóng gói mặc định nạp thêm Hậu M2 từ thư viện đã cài, ghi trang ngoại tuyến và báo cáo dưới `artifacts/6c/<lượt>/`.
 
 ~~~powershell
 $take = 'library01'
@@ -537,8 +565,8 @@ Chạy lại `--check-sync`, `motion:smoke`, `posture:smoke` và `runtime:check`
 
 ## Đối chứng Hậu 3B.5
 
-- Dựng hình và làm chuyển động trên Front và Master Rig hiện hành. Dùng [bản 20k đã chốt](assets/characters/queen/runtime.json) để kiểm tra hiển thị. 10k và 40k chỉ dùng để so sánh.
-- Nếu đã có các bản xuất cục bộ, chạy `npm.cmd --prefix web-preview run runtime:check` để đối chiếu 20k với mốc đã duyệt. Dùng `npm.cmd --prefix web-preview run runtime` để xem tại http://127.0.0.1:8770/ với mặc định 20k và mức Vừa.
+- Dựng hình và làm chuyển động trên Front và Master Rig hiện hành. Dùng [bản 20k đã chốt](assets/characters/queen/runtime-3b5.json) để kiểm tra hiển thị. 10k và 40k chỉ dùng để so sánh.
+- Nếu đã có các bản xuất cục bộ, chạy `npm.cmd --prefix web-preview run runtime:check` để đối chiếu 20k với mốc đã duyệt. Dùng `npm.cmd --prefix web-preview run runtime:3b5` để xem tại http://127.0.0.1:8770/ với mặc định 20k và mức Vừa.
 - Khi dùng đối chứng này, đọc [quyết định 3B.5](docs/decisions/018-queen-runtime.md) và [cảnh báo còn mở](docs/validation/queen-runtime.md). Giữ các bài cũ làm đối chứng. Không lấy tệp QA làm nguồn.
 
 <a id="view"></a>
@@ -681,7 +709,7 @@ blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P ble
 blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/runtime_review.py
 npm.cmd --prefix web-preview run runtime:check
 npm.cmd --prefix web-preview run runtime:smoke
-npm.cmd --prefix web-preview run runtime
+npm.cmd --prefix web-preview run runtime:3b5
 ~~~
 
 Mở http://127.0.0.1:8770/ trong Chrome. Chọn cảnh, lưới và mức chất lượng. Kéo để xoay, cuộn để phóng to, kéo thanh thời gian để dừng ở khung cần xem. Mức 20k có nút pháp tuyến. Khi dừng toàn bàn và đặt lại về khung 0, Hậu chuyển sang lưới tĩnh. Phát lại để quay về rig. Nút Số đo mở bảng so sánh và ảnh hai môi trường. Dừng máy chủ bằng Ctrl+C.

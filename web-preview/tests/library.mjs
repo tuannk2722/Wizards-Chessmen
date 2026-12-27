@@ -164,11 +164,29 @@ try {
   }
   await page.goto(new URL('index.html?qa', dir).href)
   await ready()
-  for (const id of ['queen_20', 'queen_Master', 'king_20', 'king_Master']) {
-    const { clips, tracks } = JSON.parse(await readFile(new URL(id.replace('_', '/') + '/result.json', dir)))
+  const ids = await page.locator('#lod option').evaluateAll(options => options.map(o => o.value))
+  const runtime = !ids.includes('queen_Master')
+  if (runtime) assert.deepEqual(ids, ['queen_M2','queen_20','king_20'])
+  else assert.deepEqual(ids.filter(id => id !== 'queen_M2'), ['queen_20','queen_Master','king_20','king_Master'])
+  for (const id of ids) {
+    const reference = id === 'queen_M2' ? 'queen_20' : id
+    const tracksDir = runtime ? new URL('../r2/', dir) : dir
+    const { clips, tracks } = JSON.parse(await readFile(new URL(reference.replace('_', '/') + '/result.json', tracksDir)))
     if (await page.inputValue('#lod') !== id) await select('lod', id)
     await ready()
     assert.deepEqual((await page.locator('#task option').evaluateAll(opts => opts.map(o => o.value))).sort(), Object.keys(clips).sort())
+    assert.equal(await page.isVisible('#faction'), id === 'queen_M2')
+    if (id === 'queen_M2') for (const name of ['Crimson','Ivory']) {
+      await select('faction', name)
+      assert.deepEqual(await page.evaluate(() => {
+        const materials = []
+        window.trialQA.actors[0].root.traverse(m => {
+          if (m.isSkinnedMesh && m.material.normalMap && m.material.roughnessMap && m.material.map)
+            materials.push(m.material.name)
+        })
+        return materials
+      }), Array(8).fill(name))
+    }
     result[id] = {}
     for (const [name, c] of Object.entries(clips)) {
       if (await page.inputValue('#task') !== name) await select('task', name)
@@ -187,7 +205,7 @@ try {
       const center = { Walk: 46, SeatedCheek: 105, LiftLeft: 28 }[name]
       if (center) {
         for (const speed of [1, -1, .25, -.25]) {
-          await playback(label, center, speed, id === 'queen_20' && speed === 1 && name !== 'SeatedCheek')
+          await playback(label, center, speed, id === ids[0] && speed === 1 && name !== 'SeatedCheek')
         }
       }
     }

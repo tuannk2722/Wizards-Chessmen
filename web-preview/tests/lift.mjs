@@ -6,7 +6,7 @@ import { serve } from '../scripts/runtime.mjs'
 import { studyLevels } from './samples.mjs'
 import { angles, checkSoles, makeSheet, playback } from './player.mjs'
 
-const lock = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
+const lock = JSON.parse(await readFile('../assets/characters/queen/runtime-3b5.json'))
 const dir = '../validation/latest/queen-lift/'
 const clips = { LiftLeft: [0, 240], LiftRight: [241, 481] }
 const throneSource = hash(await readFile('../assets/props/throne/model.blend'))

@@ -155,6 +155,26 @@ def assemble(rig, sections):
         c.update()
 
 
+def open_queen_runtime():
+    character = ASSETS / "characters/queen"
+    lock = json.loads((character / "runtime.json").read_text())
+    verify(character / "animation.blend", lock["author"])
+    verify(character / "model.blend", lock["source"])
+    sc = qa.open_scene(
+        verify(character / "runtime.blend", lock["sha256"]["runtime.blend"])
+    )
+    bpy.ops.object.mode_set(mode="OBJECT")
+    sc.frame_set(0)
+    for name, count in lock["triangles"].items():
+        obj = sc.objects[name]
+        if (
+            len(triangle_indices(obj.data)) != count
+            or obj.active_material.name != "Ivory"
+        ):
+            raise ValueError(name)
+    return sc
+
+
 def queen(out, level):
     sc, rig = qa.prepare_rig(level, out / "base")
     qa.attach_throne(sc)
@@ -434,7 +454,14 @@ def main():
         raise ValueError((take, piece, level))
     out = ROOT / "artifacts/6c" / take / piece / level
     out.mkdir(parents=True)
-    lock = json.loads((ASSETS / "characters" / piece / "runtime.json").read_text())
+    lock = json.loads(
+        (
+            ASSETS
+            / "characters"
+            / piece
+            / ("runtime-3b5.json" if piece == "queen" else "runtime.json")
+        ).read_text()
+    )
     path = (ASSETS / "characters" / piece if flags else out) / "animation.blend"
     clips = create(out, piece, level, lock, path)
     print("Created", piece, level, flush=True)

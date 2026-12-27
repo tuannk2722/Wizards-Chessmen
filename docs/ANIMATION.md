@@ -1,5 +1,7 @@
 # Sản xuất chuyển động cho tượng chạm cổ
 
+Dựng chuyển động Hậu trên Master Rig Front. Duyệt hiển thị mới ở [Hậu M2](decisions/040-queen-m2.md) với 16 clip 6C gốc. Dùng 20k cho hồi quy các bài đã khóa.
+
 Áp dụng [ADR-032](decisions/032-animation-workflow.md) trong phạm vi [SPEC](SPEC.md). Đọc [hợp đồng tài sản](ASSETS.md) và ADR riêng của quân trước khi mở cảnh. Ghi kết quả theo [QA](QA.md). Hậu Front có [cảnh làm việc 6B](../README.md#work6b). Xem [giới hạn đã thử](validation/stage-6b.md) trước khi dùng.
 
 ## 1. Chốt ý đồ và giới hạn của clip

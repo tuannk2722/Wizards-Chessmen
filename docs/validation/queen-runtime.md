@@ -8,7 +8,7 @@ Ngày 20/12/2026, chủ dự án mở phép thử theo [ADR-018](../decisions/01
 
 ## Đóng mốc và bàn giao
 
-- Dựng lại 20k từ model Front trong thư mục tạm độc lập. Ba GLB, normal map và báo cáo 20.json trùng từng byte với lượt đã duyệt. BLEND khác thông tin lưu tệp. [Bảng khóa](../../assets/characters/queen/runtime.json) lưu SHA-256 của các bản xuất và số tam giác từng lớp. Lệnh `runtime:check` đối chiếu riêng 20k với bảng khóa và các kênh chuyển động gốc.
+- Dựng lại 20k từ model Front trong thư mục tạm độc lập. Ba GLB, normal map và báo cáo 20.json trùng từng byte với lượt đã duyệt. BLEND khác thông tin lưu tệp. [Bảng khóa](../../assets/characters/queen/runtime-3b5.json) lưu SHA-256 của các bản xuất và số tam giác từng lớp. Lệnh `runtime:check` đối chiếu riêng 20k với bảng khóa và các kênh chuyển động gốc.
 - 3C chờ chủ dự án mở và xác định phạm vi. Khi mở, giữ 3A và 3B làm bài hồi quy, dựng trên Master Rig rồi thử trên 20k. Kiểm tra lại ngón và hông khi chịu lực, vùng váy tì mép ghế và đốm pháp tuyến ở cận cảnh. Không mở rộng vùng cho phép để che cảnh báo. Đo lại toàn bàn khi Mã có rig thật.
 - Kiểm tra khi đóng mốc gồm Ruff, 5 bài Python, 3 bài Node, đồng bộ rig, build web, smoke trình xem chung, điểm tựa, 3A, 3B và 11 cảnh runtime. Thử GLB sai trong thư mục tạm đã chặn thay thế và giữ tệp cũ. Chrome mở mặc định 20k/Vừa, khôi phục sau 404 và tải đủ bốn ảnh đối chứng. Lượt kiểm tra lại lúc 16:17 ghi 60,0 FPS và p95 17,0 ms trên bàn 32 quân mức Vừa. Mức Cao có FXAA vẫn vượt ngân sách ở p95 33,6 ms. Khi xem chính diện lúc ngồi còn thấy một vệt nhỏ ở bên trái gấu váy trên màn hình.
 - Số liệu dưới đây thuộc lượt chọn mẫu 16:03 ngày 20/12/2026, giờ Việt Nam. Trang Số đo hiển thị lượt kiểm tra thành công gần nhất, có thể khác do tải máy.

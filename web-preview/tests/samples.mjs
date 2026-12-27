@@ -19,7 +19,7 @@ export function checkQueenAnimation(gltf, lod, layers) {
 export async function* studyLevels(study, expectedChannels) {
   const dir = '../validation/latest/queen-' + study + '/'
   const lock = JSON.parse(await readFile('../assets/characters/queen/studies.json'))
-  const runtime = JSON.parse(await readFile('../assets/characters/queen/runtime.json'))
+  const runtime = JSON.parse(await readFile('../assets/characters/queen/runtime-3b5.json'))
   const source = hash(await readFile('../assets/characters/queen/model.blend'))
   assert.equal(hash(await readFile(dir + 'normal.png')), runtime.sha256['normal.png'])
   let reference

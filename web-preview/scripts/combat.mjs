@@ -4,6 +4,7 @@ import {build} from 'vite'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { checkQueenAttack } from './queen-m2.mjs'
 import { DynamicFramingCamera } from '../study/framing.js'
 
 // Isolated occlusion fixture. A crowded board must not force an axis crossing.
@@ -24,7 +25,9 @@ function checkHighView(side){
 }
 
 const web=new URL('../',import.meta.url)
-const source=new URL('../artifacts/6e/r12/',web)
+const input=process.argv[3] ?? 'm2'
+assert.match(input,/^[a-zA-Z0-9_-]+$/)
+const source=new URL('../artifacts/6e/'+input+'/',web)
 // Keep the signed-off capture immutable. Each verification owns a fresh directory.
 const take=process.argv[2] ?? 'combat-check'
 assert.match(take,/^[a-zA-Z0-9_-]+$/)
@@ -35,7 +38,9 @@ const {marker}=report
 const contact=report.contact[marker]
 const [x,y,z]=contact.insideMinMm.map((v,i)=>(v+contact.insideMaxMm[i])/2)
 const edge=[contact.insideMaxMm[0],contact.insideMaxMm[2],-contact.insideMinMm[1]]
-const bytes=(await readFile(new URL('motion.glb',source))).toString('base64')
+const motion=await readFile(new URL('motion.glb',source))
+await checkQueenAttack(motion)
+const bytes=motion.toString('base64')
 const bundle=await build({root:fileURLToPath(web),configFile:false,publicDir:false,
   build:{write:false,lib:{entry:'study/combat.js',formats:['iife'],name:'Combat'}}})
 await writeFile(new URL('combat.js',out),'window.clip6e='+JSON.stringify({marker,point:[x,z,-y],edge,bytes})+';\n'+bundle[0].output[0].code)

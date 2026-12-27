@@ -1,21 +1,36 @@
 {
-  "stage": "3B.5",
-  "level": 20,
+  "stage": "M2",
+  "status": "approved",
+  "level": "M2",
   "geometry": "1565ad793f97616da4883efccf4e59390253055c7599c081e55ef685e488f779",
   "triangles": {
-    "Body": 7800,
-    "Veil": 1800,
-    "Sleeve_L": 1600,
-    "Sleeve_R": 1600,
-    "Crown": 1800,
-    "Skirt": 4020,
-    "Drape": 764,
-    "Fold": 764
+    "Body": 21000,
+    "Crown": 5400,
+    "Drape": 1580,
+    "Fold": 1580,
+    "Skirt": 7692,
+    "Sleeve_L": 3136,
+    "Sleeve_R": 3136,
+    "Veil": 3998
   },
+  "bones": 62,
+  "variants": [
+    "Ivory",
+    "Crimson"
+  ],
+  "source": "4037c673d16efdeb69eb9e32e9e697dc6351e9ef7e471c7fecf8faed668d0ac8",
+  "author": "ae5d3344bd95e2930d3dd3a1d78b58751369ef433a24c8f94846f3887bdfa21c",
   "sha256": {
-    "20-motion.glb": "6b3d65ed2e0e25e6a813a5cf44b4bee6b1309f6e5b0ec6aa9259ccf596c84d96",
-    "20-arm.glb": "fe788b0a9eee55d867be6432a02feae0756598a7b7848989a3ea243d6ec6d0bf",
-    "20-seat.glb": "08b6827c7c92e5fb03881f7dc10188cbe5e6aad82f1755c9144a63acb29b53e7",
-    "normal.png": "a3ec720b8455e58b20876ea6b9a4db9ba9affd517c9d08b04fab7c955c75685a"
+    "model.glb": "35c4b92c3edc8fe820bf2d891963a222073c2b93e3f4f38a88e27e7ba8bb5057",
+    "runtime.blend": "b0ace09191fa4b93d40e49029ca41bcac63b5dba8e7ac9ef25f13d8b8c421716",
+    "throne.glb": "c36492401ef44fb9abf305e66774f120644d47fab970550c6209a74139aa736a",
+    "ivory.png": "cb0a34732aea2d285dfe4727f0c823ed434315d64d1bf32e0af324d5467edb51",
+    "normal.png": "66e18e9989efc7f4f3514d4f5a3be2d5c934d79d081baa1b204208592374cfd1",
+    "roughness.png": "17f25ab19828e24f6f82574841f66ee003cd8791284eaa80e936c97fc139b420"
+  },
+  "attackChannels": "cff1d8cebc624b8cf439ea286956586b614214f4b417ca2c6d2cf2f8e764d518",
+  "reference": {
+    "model.glb": "6088abee533ff2297e35b9648d4629de78b7ff8f51cdb5cdb22fe192a11106f5",
+    "manifest.json": "2ea1e25090d0670c605f0dc002780f4531ee9e5a62a0308b573190df00b03ccc"
   }
 }

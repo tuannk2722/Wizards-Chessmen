@@ -13,7 +13,7 @@ Mỗi hàm dùng chung dưới [pipeline](../../blender/pipeline) phục vụ c�
 | Kiểm tra rig | [limbs.py](../../blender/pipeline/validation/limbs.py) kiểm tra ràng buộc, driver, liên kết lưới, trọng số và chuyển động tương đối của cổ tay áo, gốc ngón khi thử IK. | Dấu khóa, sai số, điểm tì và các phép thử sau khi nhả điều khiển. |
 | Giảm lưới | [reduction.py](../../blender/pipeline/geometry/reduction.py) giảm trước biến dạng, chuẩn hóa tối đa bốn trọng số và kiểm tra mỗi cạnh có hai mặt kề. | Ngân sách từng lớp, ngưỡng đế giày, lưới vải có bề dày và cách dựng mí. Hậu có bản đồ pháp tuyến thử. Vua có ba đạo cụ tính riêng. |
 | GLB | [motion.py](../../blender/pipeline/export/motion.py) xác minh armature trước khi tháo cha trên bản xuất. Lấy mẫu theo khung và chỉ xuất xương biến dạng. | Hậu xuất tiếp tuyến, giữ kênh chưa tối ưu. Vua tối ưu hoạt ảnh. Mỗi bên tự chọn đạo cụ, xử lý biến dạng vải và kiểm tra nhập lại. |
-| Đối chứng | [runtime.py](../../blender/pipeline/validation/runtime.py) đối chiếu mức, dấu hình thể, số tam giác, tập tệp và SHA-256 trước khi thay bản thử 20k. | [Hậu](../../assets/characters/queen/runtime.json) có ba GLB và một PNG. [Vua](../../assets/characters/king/runtime.json) có một GLB, chín lớp và bảng riêng cho kiếm, bao, ngai. |
+| Đối chứng | [runtime.py](../../blender/pipeline/validation/runtime.py) đối chiếu mức, dấu hình thể, số tam giác, tập tệp và SHA-256 trước khi thay bản thử 20k. | [Hậu](../../assets/characters/queen/runtime-3b5.json) có ba GLB và một PNG. [Vua](../../assets/characters/king/runtime.json) có một GLB, chín lớp và bảng riêng cho kiếm, bao, ngai. |
 
 ## Hệ quả
 
