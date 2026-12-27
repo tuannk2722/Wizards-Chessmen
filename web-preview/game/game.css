@@ -15,6 +15,12 @@ header,footer,header span,footer span,nav,.ornament,.player,.actions,.choices,.p
 header,footer{padding:0 clamp(18px,2.5vw,52px);gap:14px}
 header span,footer span{margin-left:auto;gap:9px;color:var(--muted);font-size:14px}
 .crest{color:var(--gold);width:37px;height:43px}
+.gear{anchor-name:--gear;color:var(--gold);width:40px;border:1px solid var(--line);background:#0b18158c}
+#settings{position:fixed;position-anchor:--gear;inset:anchor(bottom) anchor(right) auto auto;translate:0 6px;margin:0;
+ width:264px;padding:16px 20px;background:#10221ff7;color:var(--pale);border:1px solid #bda37288;border-radius:6px;box-shadow:0 12px 35px #0007}
+#settings button,#settings label{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;min-height:42px;font-size:14px}
+#settings select{font:inherit;color:var(--pale);background:#233832;padding:4px 9px;border:1px solid var(--line);border-radius:4px}
+#settings input{accent-color:var(--gold);width:55%}
 h1{font:normal small-caps clamp(22px,2vw,35px)/1 Georgia,serif;letter-spacing:1.7px}
 .stage{position:relative;min-height:0;min-width:0;display:grid;grid-template:100% / 100%;place-items:center}
 canvas{touch-action:none;cursor:grab;filter:drop-shadow(0 22px 18px #010605a8)}
@@ -90,6 +96,7 @@ dialog p{margin:10px 0 24px}
   nav button{padding:0 9px}footer{padding:0 14px;gap:8px}footer span{font-size:12px;gap:5px}
 }
 @media(max-width:860px){
+  .gear{margin-left:auto;flex:none}
   header span{display:none}
   nav button{padding:0 7px;gap:5px}
 }

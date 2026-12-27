@@ -1,10 +1,12 @@
 # Wizard’s Chessmen
 
-Game cờ vua 3D cho hai người trên cùng máy. M3.1 chơi được từ khai cuộc đến kết quả. Các cảnh chiến đấu và thử chuyển động có trang riêng.
+Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.2 r6 chơi từ khai cuộc đến kết quả, có đòn Hậu ăn Mã ngay trong ván.
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
-**M3.1 · Đã chốt r6b, ô 70 mm.** Mở `artifacts/m31/r6b/index.html` bằng Chrome, tắt **Đi tức thì** để xem chuyển động. Cùng thư mục có `board70.glb` và video `chess70.mp4` ở 1× và 0,25×. [Điều khiển và kiểm khóa](#m31) · [Kết quả và giới hạn](docs/validation/m31-70.md)
+**M3.2 · Đã chốt [r6](assets/m32.json).** Mở `artifacts/m31/m32-r6/index.html` trong Chrome. Tắt **Đi tức thì** để xem hướng đón, góc chiến đấu, vỡ và xoay chiếu. Trang `m32.html` vẫn dùng thế b8 ăn e5, Tốt d4 ăn lại. [Cách thử và dựng](#m32) · [Kết quả](docs/validation/m32-r6.md)
+
+**Đối chiếu M3.1 r6b, ô 70 mm.** Mở `artifacts/m31/r6b/index.html` bằng Chrome, tắt **Đi tức thì** để xem chuyển động. Cùng thư mục có `board70.glb` và video `chess70.mp4` ở 1× và 0,25×. [Điều khiển và kiểm khóa](#m31) · [Kết quả và giới hạn](docs/validation/m31-70.md)
 
 **Đối chiếu M3.1 r5.** Giữ `artifacts/m31/r5/index.html` cùng các tệp của [bản 60 mm](docs/validation/m31.md#r5).
 
@@ -21,6 +23,58 @@ Game cờ vua 3D cho hai người trên cùng máy. M3.1 chơi được từ kha
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
 
+<a id="m32"></a>
+## M3.2 · Hậu ăn Mã trong ván
+
+Thử từ khai cuộc bằng `e2e4 b8c6 d1h5 d7d6`. Đi tiếp `h5c5` để đánh sát thẳng hoặc `h5d5` để đánh sát chéo. Crimson đi `a7a6`, Ivory dùng Hậu ăn Mã c6 và chiếu. Xem Hậu đứng tại ô cũ, đánh, vào c6 rồi xoay về Vua e8. Vua nhìn lại Hậu. Crimson đáp `b7c6`. Hai video đối chiếu nằm ở `near/straight.mp4` và `near/diagonal.mp4`, dùng thế ít quân ở e5.
+
+Nút **Trình diễn** ở góc phải phía trên bàn chỉnh máy quay điện ảnh, âm lượng, tắt âm và tốc độ 0,5×, 1× hoặc 2×. Kéo hoặc cuộn khi đang diễn để điều khiển máy. **Góc chơi** trả về các góc cá nhân. Khi chuyển tab, bấm **Tiếp tục** để diễn tiếp. **Bỏ qua** kết thúc nước đã ghi. **Chơi lại** đặt về thế ban đầu của trang đang mở.
+
+Từ khai cuộc có thể thử `e2e4 g8f6 d1f3 b8c6 f3f6 g7f6`. Nước thứ năm của chuỗi là Hậu Ivory ăn Mã Crimson. Giữ các tệp ngoại tuyến của [M3.1](#m31) cùng `combat.js` và `m32.html` của cùng lượt. Xem `video/b8e5.mp4` và `video/contact.jpg` để đối chiếu.
+
+`npm.cmd --prefix web-preview run game:check` kiểm [khóa r6](assets/m32.json), nguồn ghép và hai bản M3.1. Khi chuyển máy, giữ `artifacts/m31/m32-r6/`, `artifacts/m32/` gồm cả ảnh đối chiếu r5, các thư mục nguồn và chứng cứ M3.1, M2. Git chỉ lưu mã, dữ liệu nhỏ và mã băm. Dựng và kiểm Chrome ở lượt mới để giữ nguyên bản đã duyệt.
+
+Dựng từ gốc sau [thiết lập](#setup), dùng các nguồn [M3.1](#m31), [M2 r3](#m2) và hai WAV gốc trong Downloads. Chọn tên mới. Lệnh `game` ghi vào `artifacts/m31/<lượt>/` để dùng chung bộ kiểm ván. Đo Blender ở `artifacts/m32/` với tên bắt đầu bằng `contact` cho đòn xa hoặc `near` cho đòn sát ô.
+
+~~~powershell
+$take = 'm32-play01'
+npm.cmd --prefix web-preview run game:check
+if ($LASTEXITCODE) { throw 'Khóa M3.1 hoặc M3.2' }
+npm.cmd --prefix web-preview run m2:check
+if ($LASTEXITCODE) { throw 'Khóa M2' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m32_contact.py -- contact-play01
+if ($LASTEXITCODE) { throw 'Tiếp xúc' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m32_contact.py -- near-play01 straight
+if ($LASTEXITCODE) { throw 'Sát thẳng' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m32_contact.py -- near-play02 diagonal
+if ($LASTEXITCODE) { throw 'Sát chéo' }
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m32_yaw.py -- pass-next --views
+if ($LASTEXITCODE) { throw 'Hướng đón' }
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m32_framing.py
+if ($LASTEXITCODE) { throw 'Tầm nhìn' }
+npm.cmd --prefix web-preview run game:test
+if ($LASTEXITCODE) { throw 'Luật và trình diễn' }
+npm.cmd --prefix web-preview run game -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng' }
+npm.cmd --prefix web-preview run game:check -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng khác khóa M3.2 r6' }
+node web-preview/tests/m32-physics.mjs $take
+if ($LASTEXITCODE) { throw 'Vật lý' }
+npm.cmd --prefix web-preview run game:combat -- $take qa
+if ($LASTEXITCODE) { throw 'Chiến đấu' }
+node web-preview/tests/m32-turn.mjs $take turn
+if ($LASTEXITCODE) { throw 'Xoay chiếu' }
+node web-preview/tests/m32-near.mjs $take near
+if ($LASTEXITCODE) { throw 'Đòn tại chỗ' }
+npm.cmd --prefix web-preview run game:combat -- $take opening opening
+if ($LASTEXITCODE) { throw 'Chiếu từ khai cuộc' }
+npm.cmd --prefix web-preview run game:combat -- $take timing timing
+if ($LASTEXITCODE) { throw 'Ba tốc độ' }
+npm.cmd --prefix web-preview run game:combat -- $take video video
+if ($LASTEXITCODE) { throw 'Khung va và video' }
+npm.cmd --prefix web-preview run game:smoke -- $take smoke
+~~~
+
 <a id="m31"></a>
 ## M3.1 · Ván cờ trên bàn đá
 
@@ -30,11 +84,11 @@ Ivory đi trước. Bấm quân để xem biểu tượng, rồi bấm đích c�
 
 Sau mỗi nước, bàn tự hướng về người tiếp theo và khôi phục góc xoay, độ nghiêng và độ phóng của người đó. Kéo để xoay trong phạm vi ±45° về hai bên, cuộn để thu phóng. Bấm **Góc chơi** để chuyển từ chính diện qua cận, cận thấp, từ trên và trở lại chính diện. Hai góc cận dùng phối cảnh để nhìn rõ quân nhà. Nếu quân cao che đích, bấm vào tâm ô hoặc chuyển sang góc từ trên. Mỗi lần bấm sẽ lấy lại khung toàn bàn. **Đi tức thì** tắt đoạn di chuyển. **Chơi lại** cần xác nhận giữa ván và đặt lại góc của hai người. Làm mới trang sẽ mất ván.
 
-Kiểm [khóa hiện hành r6b](assets/m31-70.json) và [khóa đối chiếu r5](assets/m31.json) bằng `npm.cmd --prefix web-preview run game:check`. Lệnh chỉ đọc. Kiểm 11 đầu vào chung, cả hai gói, chứng cứ gốc và phép đo hình thể. Để chơi ngoại tuyến, giữ sáu tệp `index.html`, `game.css`, `game.js`, `models.js`, `manifest.json`, `chess.js-LICENSE.txt` trong cùng thư mục. Bàn đã được nhúng vào `models.js`.
+Kiểm [khóa M3.1 r6b](assets/m31-70.json) và [khóa đối chiếu r5](assets/m31.json) bằng `npm.cmd --prefix web-preview run game:check`. Lệnh chỉ đọc này kiểm 11 đầu vào chung, hai gói M3.1, chứng cứ gốc và phép đo hình thể cùng [bản M3.2](#m32). Để chơi ngoại tuyến, giữ sáu tệp `index.html`, `game.css`, `game.js`, `models.js`, `manifest.json`, `chess.js-LICENSE.txt` trong cùng thư mục. Bàn đã được nhúng vào `models.js`.
 
 Git không lưu tệp lớn. Khi chuyển máy, giữ các thư mục `board`, `pieces`, `r5`, `r6b`, `measure70` ở `artifacts/m31/` cùng nguồn và chứng cứ của [r5](docs/validation/m31.md) và [r6b](docs/validation/m31-70.md).
 
-Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. Lệnh `game` dựng bàn 70 mm từ đầu vào r5 vào một lượt trống. Lệnh `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Khi cần dựng lại r5, dùng mã ở commit `4216138` trong bản làm việc riêng.
+Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. **Để dựng lại đúng r6b bằng khối lệnh bên dưới**, dùng mã ở commit `88ea006` trong bản làm việc riêng với nguồn ngoài Git. Ở commit đó, `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Mã hiện hành dựng [M3.2](#m32). Khi cần dựng lại r5, dùng mã ở commit `4216138`.
 
 ~~~powershell
 $take = 'play01'

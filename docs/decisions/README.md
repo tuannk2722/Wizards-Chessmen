@@ -27,6 +27,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 |---|---|
 | Game M3.1 | [044 · R6b hiện hành, ô 70 mm, hướng và đường đi](044-board-motion.md) · [043 · Luật, góc nhìn và đối chiếu r5](043-game.md) |
 | Mã | [039 · Ngân sách toàn cụm và vật liệu hai phe](039-knight-runtime.md) |
+| Game [M3.2 r6](../validation/m32-r6.md#chot) | [047 · Tiếng va, hướng đón và khung chiến đấu](047-duel-presentation.md) · [046 · Đánh sát ô và xoay chiếu](046-near-and-check.md) · [045 · Ghép Hậu ăn Mã trên bàn 70 mm](045-game-combat.md) |
 | Hậu M2 | [040 · Bề mặt và bản hiển thị Hậu](040-queen-m2.md) |
 | Vua M2 | [041 · Bề mặt và tư thế đứng Vua](041-king-m2.md) |
 | Cảnh M2 | [042 · Hậu ăn Mã từ b8 đến e5](042-m2.md) |

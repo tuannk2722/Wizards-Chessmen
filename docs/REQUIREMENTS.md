@@ -93,7 +93,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 | ANIM-01 | MUST M1 | Thử phát, lặp, dừng, tua. Đồng bộ xương với đạo cụ và thu hồi tài nguyên. |
 | ANIM-02 | MUST M2 | Bake liền mạch các pha nghỉ, xoay, tiến, đứng, nắm, nâng, lấy đà, đánh, hồi phục và ổn định. |
 | ANIM-03 | MUST M3 | Mỗi loại có dáng nghỉ, cách đi, ăn và bị ăn đặc trưng cho hai phe. Vua không bị ăn theo GAME-03. |
-| ANIM-04 | MUST M3 | Theo [ADR-044](decisions/044-board-motion.md), trượt trên ô 70 mm, dừng tại tâm. Khi đi chéo, mọi quân sát góc nhường rồi về. Hướng theo phe, quay về Vua đối phương khi đang chiếu hoặc ở hàng cuối. |
+| ANIM-04 | MUST M3 | Theo [ADR-044](decisions/044-board-motion.md) và [ADR-046](decisions/046-near-and-check.md), trượt trên ô 70 mm, dừng tại tâm. Khi đi chéo, mọi quân sát góc nhường rồi về. Hướng theo phe, quay về Vua đối phương khi đang chiếu hoặc ở hàng cuối. Chỉ xoay chiếu tại đích, Vua bị chiếu nhìn lại quân chiếu. Hậu tấn công Mã sát ô tại chỗ. Trong [M3.2 r6](decisions/047-duel-presentation.md), Mã đón theo góc đã đo gần hướng nghỉ nhất, quân nhường giữ hướng nếu đủ chỗ. |
 | ANIM-05 | MUST M3 | Mã trượt theo chữ L, thử cả hai lối. Chỉ nhảy khi cả hai bị chặn, vượt đủ cao và hạ đúng ô luật cho phép. |
 | ANIM-06 | MUST M2 | Đo được điểm nắm, chân trụ và tiếp xúc. Không xuyên nghiêm trọng hay nhảy tư thế. |
 | ANIM-07 | MUST M2 | Marker theo thời gian phát, đúng một lần khi rớt khung hoặc đổi tốc độ. Không dùng hẹn giờ thực để kích Impact. |
@@ -118,7 +118,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 | Mã | Mức và mốc | Nội dung |
 |---|---|---|
 | FX-01 | MUST M2 | Bụi nhỏ, mảnh vụn và nhấn va chạm đồng bộ marker. Không che động tác bằng vụ nổ nhiều màu. |
-| FX-02 | MUST M2 | Theo [ADR-042](decisions/042-m2.md), chỉ dùng `Queen_Move.wav` cho hai đoạn trượt, hãm và dừng, `Queen_Impact.wav` cho va, vỡ và lắng. Đỉnh va trùng Impact. |
+| FX-02 | MUST M2 | Theo [ADR-042](decisions/042-m2.md), chỉ dùng `Queen_Move.wav` cho đoạn trượt, hãm và dừng, `Queen_Impact.wav` cho va, vỡ và lắng. Đỉnh va trùng Impact. Trong ván, bỏ tiếng trượt đầu khi đánh sát ô theo [ADR-046](decisions/046-near-and-check.md) và bảo vệ đoạn va khi đổi tốc độ theo [ADR-047](decisions/047-duel-presentation.md). |
 | FX-03 | MUST M3 | Tắt và chỉnh âm lượng. Mở âm qua thao tác người dùng. Vẫn chạy khi thiếu âm thanh. |
 | FX-04 | SHOULD M4 | Âm thanh định vị, biến thể cao độ, âm nền theo phòng, giới hạn tần suất tiếng va. |
 
@@ -129,7 +129,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 | CAM-01 | MUST M1 | Xoay, giới hạn thu phóng, đặt lại và góc chiến thuật từ trên. Từ [M3.1 r5](decisions/043-game.md), mặc định chính diện. Chuyển qua hai góc cận rồi từ trên, giữ góc từng phe và tự đổi hướng theo lượt. |
 | CAM-02 | MUST M2 | Góc chiến đấu ôm hai quân, chuyển mượt, thấy điểm va và diễn biến sau đó. |
 | CAM-03 | MUST M3 | Lấy khung động theo trung điểm và biên hai quân trong thế giới, dùng được nhiều ô và hướng. |
-| CAM-04 | MUST M3 | Tránh bị che hoặc cắt gần. Trở về góc cao hoặc góc chơi khi cần. |
+| CAM-04 | MUST M3 | Tránh bị che hoặc cắt gần. Với [Hậu ăn Mã trong ván](decisions/047-duel-presentation.md), xét cả cạnh ngai và điểm chạm trên ngựa qua nhiều thời điểm. Trở về góc cao hoặc góc chơi khi cần. |
 | CAM-05 | MUST M3 | Bật tắt điện ảnh, giảm chuyển động, bỏ qua và trả camera đúng trạng thái. |
 
 ## Chất lượng hệ thống

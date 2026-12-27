@@ -1,6 +1,6 @@
 # Thiết kế game và hệ thống trình diễn
 
-Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.1 r6b](validation/m31-70.md) dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Quân trượt ở tư thế nghỉ, riêng Mã có động tác nhảy K03 khi bị chặn cả hai lối. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
+Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.2 r6](validation/m32-r6.md#chot) kế thừa [M3.1 r6b](validation/m31-70.md), dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Quân trượt ở tư thế nghỉ, riêng Mã có động tác nhảy K03 khi bị chặn cả hai lối. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
 
 ## Điều khiển hai người M3.1
 
@@ -20,9 +20,19 @@ Theo [ADR-044](decisions/044-board-motion.md), bàn mới có biên ±280 mm. T�
 - [Bộ lập đường đi](../web-preview/game/motion.ts) lấy một giao dịch hợp lệ. Quân trượt, dừng tại tâm. Trước khi đi chéo, mọi quân nằm sát góc sẽ dịch về góc đối diện trong ô của mình, chờ quân đi qua rồi về. Nhập thành dùng hai làn trượt và dành khoảng trống cho Xe.
 - Mã thử lần lượt hai ô rồi một ô, một ô rồi hai ô. Nếu cả hai lối bị chặn, dùng một rig chung cho cú nhảy K03 kết hợp quỹ đạo bàn. Khi chưa phóng lớn thủ công, camera tự lấy thêm khoảng trống nếu cần rồi trả về mức đã chọn. [Kiểm kích thước và chuyển động](validation/m31-70.md).
 
+## M3.2 · Hậu ăn Mã trong ván
+
+Theo [ADR-047](decisions/047-duel-presentation.md), Mã chọn hướng đã đo gần góc đứng nhất. Quân nhường chéo giữ nguyên hướng khi đủ chỗ. Camera xét hai nhân vật, đường ngai, điểm va, quân chắn và quãng xoay, giữ một cú máy. Game chuẩn bị trước chương trình vẽ mảnh. Nếu đồng hồ âm ngừng gần va, trình diễn có thể chờ tối đa một giây rồi tiếp tục. Tạm dừng, bỏ qua và tắt âm vẫn ưu tiên lệnh người chơi.
+
+Theo [ADR-046](decisions/046-near-and-check.md), Hậu ở ô kề Mã theo hàng, cột hoặc đường chéo đứng dậy tại chỗ. Chỉ có tiếng trượt khi thực sự trượt. Sau khi đến tâm ô đích, các quân chiếu xoay tại chỗ về Vua, Vua bị chiếu xoay nhìn quân chiếu. Khi chiếu đôi, ưu tiên nhìn quân chiếu vừa đi. Khi chiếu mở, Vua nhìn quân vừa được thông đường. Hết chiếu, tính lại hướng theo thế cờ.
+
+Trong [ván r6](../assets/m32.json), mọi nước Hậu ăn Mã hợp lệ kích hoạt [đòn trên bàn 70 mm](decisions/045-game-combat.md) khi bật chuyển động và có dữ liệu. Ghi nước một lần, hiển thị bàn trước nước, thay Mã bằng mảnh tại va chạm rồi trả quyền chọn khi kết thúc. Giữ góc cá nhân khi camera diễn. Nút **Trình diễn** chỉnh tốc độ, máy quay, tắt âm và âm lượng. **Đi tức thì** bỏ cảnh. Khi hệ điều hành yêu cầu giảm chuyển động, mặc định đi tức thì và tắt máy quay điện ảnh.
+
+Trang `m32.html` dùng cùng game và thế `1q4k1/8/8/3pN3/3PP3/8/8/6K1 b - - 0 1`. Sau `b8e5` (Qxe5), Ivory có thể đáp `d4e5` (dxe5). **Chơi lại** trở về thế đầu của trang. Trang `index.html` vẫn khởi đầu với 32 quân.
+
 ## Cảnh mẫu M2
 
-Hậu Crimson ăn Mã Ivory. Dùng thế cờ riêng có hai Vua trong logic. [Kiểm luật M3.1](../web-preview/tests/m31.test.mjs) xác nhận nước đi, SAN và FEN bên dưới. Cảnh chiến đấu vẫn chạy riêng.
+Hậu Crimson ăn Mã Ivory. Dùng thế cờ riêng có hai Vua trong logic. [Kiểm luật M3.1](../web-preview/tests/m31.test.mjs) xác nhận nước đi, SAN và FEN bên dưới. Giữ riêng trang đối chứng M2 r3.
 
 | Dữ liệu | Giá trị |
 |---|---|

@@ -1,6 +1,10 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
-Với [M3.1 r6b](validation/m31-70.md), chạy [kiểm khóa](../README.md#m31) để xác minh cả bản 70 mm và [đối chiếu r5](validation/m31.md#r5). Giữ nguyên ảnh và số đo gốc. Dựng vào thư mục mới, so bảy tệp với r6b, đo 81 đỉnh và bao hình thể, thử hướng, đường đi, chuyển lượt và thao tác Chrome trên bản dựng mới. Khi thử lại, so hành vi và bố cục, không yêu cầu thời gian tải hoặc từng điểm ảnh giống giữa các máy.
+Với [M3.2 r6](validation/m32-r6.md#chot), chạy `game:check` để kiểm các bản chuẩn. Dựng vào thư mục mới rồi dùng `game:check -- <lượt>` so chín tệp với [khóa r6](../assets/m32.json) trước khi chạy [kiểm tích hợp](../README.md#m32). So marker với BVH, kiểm giao với quân kề, khớp 16 tâm mảnh, xung với Tốt, đỉnh âm, chiếu camera, chuyển lượt, ván mới và lỗi dữ liệu. Tách đo Chrome thời gian thật khỏi thử bước dài, video theo khung và phép thử vật lý không dựng hình.
+
+Khi sửa trình diễn, kiểm góc Mã theo thế, giữ hướng quân nhường, tia vùng va hai mặt, thời gian vào và trả máy. Đo năng lượng sau tăng giảm âm khi ngắt đồng hồ hoặc khựng hình. Đếm chương trình WebGL trước và sau lần vỡ đầu trên bàn đủ quân.
+
+Với [M3.1 r6b](validation/m31-70.md), chạy [kiểm khóa](../README.md#m31) để xác minh cả bản 70 mm và [đối chiếu r5](validation/m31.md#r5). Giữ nguyên ảnh và số đo gốc. Ở commit `88ea006`, dựng vào thư mục mới, so bảy tệp với r6b, đo 81 đỉnh và bao hình thể, thử hướng, đường đi, chuyển lượt và thao tác Chrome trên bản dựng mới. Khi thử lại, so hành vi và bố cục, không yêu cầu thời gian tải hoặc từng điểm ảnh giống giữa các máy.
 
 Với [cảnh M2 đã duyệt](validation/m2.md), chạy [kiểm khóa r3](../README.md#m2). Dùng lượt mới để dựng, ghi ảnh và chạy 20 lần phát. So cùng lúc mốc va, quãng trượt, âm thanh, bán kính văng và tài nguyên sau mỗi lượt. Giữ nguyên chứng cứ r3.
 
@@ -20,7 +24,7 @@ Dùng [README](../README.md) cho lệnh PowerShell, [yêu cầu](REQUIREMENTS.md
 | Vua | [4A–4D](../README.md#4a) theo phần đổi, kiểm cả ngai 4A và 4C, 20k và đạo cụ riêng. Kiểm [4E](../README.md#4e) và [4F](../README.md#4f) khi thay phần dùng chung |
 | Clip và tương tác | [5C–5D](../README.md#stage5), [Bước 0](../README.md#step0) theo dữ liệu bị ảnh hưởng. Kiểm chuyển tiếp, khung lẻ, clip thiếu, gắn và nhả. Kế hoạch 6A chỉ dùng các lệnh này đúng phạm vi đối chứng |
 | Web | Đọc [script hiện có](../web-preview/package.json). Chạy build, Node, smoke liên quan và tự thao tác Chrome. Thử tải lại, lỗi 404, khôi phục, đổi tốc độ, vòng lặp, bố cục và tài nguyên sau khi đặt lại |
-| Game | [M3.1](../README.md#m31) dùng `game:check`, `game:test`, `game` và `game:smoke`. T-01–19 theo mốc. Kiểm logic riêng rồi thử cảnh tích hợp cả khi mất khung, ẩn tab, bỏ qua, phát lại, đổi phiên, tải thiếu và lỗi hiển thị. Không báo đã chạy khi chưa có mã |
+| Game | [M3.2](../README.md#m32) dùng `game:check`, `game:test`, `game`, `game:combat` và `game:smoke`. T-01–19 theo mốc. Kiểm logic riêng rồi thử cảnh tích hợp cả khi mất khung, ẩn tab, bỏ qua, phát lại, đổi phiên, tải thiếu và lỗi hiển thị. Không báo đã chạy khi chưa có mã |
 
 ## Liên hệ giữa việc thử và yêu cầu sản phẩm
 

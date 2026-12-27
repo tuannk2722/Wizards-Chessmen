@@ -6,6 +6,11 @@ import Board from './Board'
 import { playerViews, type View } from './view'
 import { type Mark, squares } from './marks'
 import { Icon, Crest } from './icons'
+import { isDuel, encounter } from './duel'
+import type { Playback } from './duelAudio'
+
+const trial=location.pathname.endsWith('/m32.html')
+const initialGame=()=>new Match(trial?encounter:undefined)
 
 const teams={ w:'Ivory', b:'Crimson' }
 const names={ p:'Tốt', n:'Mã', b:'Tượng', r:'Xe', q:'Hậu', k:'Vua' }
@@ -42,6 +47,7 @@ function notation(san:string) {
 function History({position}:{position:Position}) {
   const list=useRef<HTMLDivElement>(null)
   const {history}=position
+  const offset=history[0]?.color==='b'?1:0
   useLayoutEffect(()=>{
     const el=list.current!
     let follow=true, height=el.clientHeight
@@ -62,10 +68,11 @@ function History({position}:{position:Position}) {
   return <section className="history">
     <h3><Icon name="book"/>Lịch sử nước đi</h3>
     <div className="moves" ref={list} tabIndex={0} role="region" aria-label="Lịch sử nước đi">
-      {Array.from({length:Math.ceil(history.length/2)},(_,i)=>
+      {Array.from({length:Math.ceil((history.length+offset)/2)},(_,i)=>
         <div className="turn" key={i}>
-          <span>{history[2*i].number}.</span>
-          {history.slice(2*i,2*i+2).map(m=>
+          <span>{history[Math.max(0,2*i-offset)].number}.</span>
+          {i===0 && offset===1 && <span>…</span>}
+          {history.slice(Math.max(0,2*i-offset),2*i+2-offset).map(m=>
             <b key={m.color} className={m===history.at(-1)?'latest':''}
               aria-label={teams[m.color]+' '+m.san} data-san={m.san}
               title={m.san+' · '+m.from+' → '+m.to}>{notation(m.san)}</b>)}
@@ -82,7 +89,7 @@ class BoardBoundary extends Component<{children:ReactNode, failed:()=>void}> {
 }
 
 function Game() {
-  const [game,setGame]=useState(()=>new Match())
+  const [game,setGame]=useState(initialGame)
   const p=game.position
   const [from,choose]=useState<Square|null>(null)
   const [target,setTarget]=useState<Square|null>(null)
@@ -91,6 +98,7 @@ function Game() {
   const [move,animate]=useState<Transaction|null>(null)
   const [paused,pause]=useState(false)
   const [instant,fast]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [settings,change]=useState<Playback>({speed:1,cinematic:!instant,volume:.8,muted:false})
   const [error,report]=useState('')
   const [models,setModels]=useState<Models|null>(null)
   const [loading,load]=useState(true)
@@ -123,7 +131,7 @@ function Game() {
   },[loading])
   function cancel() {choose(null); setTarget(null); setDialog(null)}
   function restart(){
-    setGame(new Match())
+    setGame(initialGame())
     animate(null)
     pause(false)
     report('')
@@ -136,7 +144,16 @@ function Game() {
       if(!tx) {report('Nước đi không hợp lệ.'); return}
       report('')
       cancel()
-      if(!instant && models) animate(tx)
+      if(!instant && models) {
+        if(isDuel(tx)){
+          if(!models.combat)report('Thiếu dữ liệu Hậu ăn Mã. Dùng nước đi nhanh.')
+          else {
+            if(!models.combat.audio.available)report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
+            if(!settings.muted)models.combat.audio.unlock()
+          }
+        }
+        animate(tx)
+      }
     } catch {
       report('Không thể xác nhận nước đi. Hãy chọn lại.')
       cancel()
@@ -160,20 +177,36 @@ function Game() {
     const key=(e:KeyboardEvent)=>{
       if(e.key==='Escape' && !dialog) {cancel();report('')}
     }
-    const hide=()=>{if(document.hidden && move)pause(true)}
+    const hide=()=>{if(document.hidden && move){models?.combat?.audio.stop();pause(true)}}
     document.addEventListener('keydown',key)
     document.addEventListener('visibilitychange',hide)
     return ()=>{document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide)}
-  },[dialog,move])
+  },[dialog,move,models])
   const side=move?.before.turn ?? p.turn
   return <>
     <div className="table">
       <header><Crest/><h1>Wizard’s Chessmen</h1>
-        <span><Icon name="users"/>Hai người chơi</span></header>
+        <span><Icon name="users"/>{trial?'Thế thử · b8 × e5':'Hai người chơi'}</span>
+        <button className="gear" popoverTarget="settings" aria-label="Trình diễn" title="Trình diễn"><Icon name="settings"/></button>
+        <div id="settings" popover="auto">
+          <h3>Trình diễn</h3>
+          <label>Tốc độ<select value={settings.speed} onChange={e=>change({...settings,speed:+e.target.value})}>
+            {[.5,1,2].map(v=><option key={v} value={v}>{String(v).replace('.',',')}×</option>)}
+          </select></label>
+          <button aria-pressed={settings.cinematic} onClick={()=>change({...settings,cinematic:!settings.cinematic})}>
+            Máy quay điện ảnh<i className="toggle"/></button>
+          <button aria-pressed={settings.muted} onClick={()=>{
+            if(settings.muted)models?.combat?.audio.unlock()
+            change({...settings,muted:!settings.muted})
+          }}>Tắt âm<i className="toggle"/></button>
+          <label>Âm lượng<input type="range" min="0" max="1" step=".05" value={settings.volume}
+            onChange={e=>{models?.combat?.audio.unlock();change({...settings,volume:+e.target.value,muted:false})}}/></label>
+        </div>
+      </header>
       <div className={move && !paused?'stage playing':'stage'}>
         {loading && <div className="loading"><Crest/>Đang dựng bàn cờ…</div>}
         {models && <BoardBoundary failed={failed}>
-          <Board {...{models,position:p,marks,move,select,side,views,controls,failed}} paused={paused || !!dialog}
+          <Board {...{models,position:p,marks,move,select,side,views,controls,failed,settings,report}} paused={paused || !!dialog}
             done={tx=>animate(now=>now===tx?null:now)}/>
         </BoardBoundary>}
         {error && <div className="error" role="alert">{error}</div>}
@@ -194,7 +227,8 @@ function Game() {
     </div>
     <aside>
       <div className="status" aria-live="polite">
-        {p.result ? <><h2>{p.result==='mate'?teams[p.turn==='w'?'b':'w']+' thắng':'Hòa cờ'}</h2>
+        {trial && !selected && !p.history.length ? <><h2>Hậu ăn Mã</h2><p>Chọn Hậu b8 rồi chọn Mã e5</p></> :
+          p.result ? <><h2>{p.result==='mate'?teams[p.turn==='w'?'b':'w']+' thắng':'Hòa cờ'}</h2>
           <p>{reason[p.result]}</p></> :
           selected ? <span className={'chosen '+selected.color} role="img" aria-label={names[selected.type]+' '+teams[selected.color]+' '+from}>
             {symbols[selected.type]}</span> : p.check && <h2>Chiếu Vua {teams[p.turn]}</h2>}

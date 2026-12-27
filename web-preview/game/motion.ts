@@ -8,9 +8,20 @@ const forward = (man:Man) => man.color === 'w' ? Math.PI : 0
 // Yaw is absolute in world space. Recompute from the full position, including
 // discovered and double checks, promotions and moves by the opposing king.
 export function facing(position:Position, man:Man) {
-  if (man.square[1] === (man.color==='w'?'8':'1') || position.checkers.includes(man.square)) {
-    const king = position.men.find(p=>p.color!==man.color && p.type==='k')!
-    const d = center(king.square).sub(center(man.square))
+  const {check,checkers}=position
+  let target
+  if (man.square===check) {
+    // A discovered check can come from a stationary piece. For a double
+    // check prefer the arriving checker, then the closest actual attacker.
+    const last=position.history.at(-1)?.to
+    const here=center(man.square)
+    target=last && checkers.includes(last) ? last : checkers.reduce((a,b)=>
+      here.distanceToSquared(center(a))<=here.distanceToSquared(center(b)) ? a : b)
+  } else if (man.square[1] === (man.color==='w'?'8':'1') || checkers.includes(man.square)) {
+    target=position.men.find(p=>p.color!==man.color && p.type==='k')!.square
+  }
+  if (target) {
+    const d = center(target).sub(center(man.square))
     return Math.atan2(d.x,d.z)
   }
   return forward(man)
@@ -28,7 +39,20 @@ const pitch=1000*cell
 type Shift = { offset:Vector3, yaw:number }
 type Route = 'slide'|'diagonal'|'long-first'|'short-first'|'jump'|'castle'
 
-function clearCorners(mover:Man, others:Man[], start:Vector3, delta:Vector3, shifts:Map<string,Shift>) {
+// Support of the clipped footprint |x|<=xMax, |z|<=zMax, |x|+|z|<=d.
+// Project onto the square axes and the actual diagonal normal before
+// deciding whether the piece has room to step aside without turning.
+function footprint(man:Man,yaw:number,dx:number,dz:number) {
+  const {x,z,d}=bounds[man.type]
+  const c=Math.cos(yaw),s=Math.sin(yaw)
+  function extent(u:number,v:number){
+    const a=Math.abs(u*c-v*s),b=Math.abs(u*s+v*c)
+    return Math.min(a*x+b*z,Math.min(a,b)*d+Math.max(0,a-b)*x+Math.max(0,b-a)*z)
+  }
+  return {x:extent(1,0),z:extent(0,1),d:extent(dx,-dz)}
+}
+
+function clearCorners(before:Position, extent:number, others:Man[], start:Vector3, delta:Vector3, shifts:Map<string,Shift>) {
   const dx=Math.sign(delta.x), dz=Math.sign(delta.z)
   const steps=Math.round(Math.abs(delta.x)/cell)
   for (const man of others) {
@@ -36,15 +60,21 @@ function clearCorners(mover:Man, others:Man[], start:Vector3, delta:Vector3, shi
     const x=Math.round(relative.x/cell)*dx, z=Math.round(relative.z/cell)*dz
     // At each crossed vertex only the two flank squares can touch the sweep.
     if (Math.abs(x-z)!==1 || Math.min(x,z)<0 || Math.max(x,z)>steps) continue
-    const b=bounds[man.type]
+    let yaw=facing(before,man)
+    let b=footprint(man,yaw,dx,dz)
+    const clearance=pitch-.2-b.x-b.z
+    if(Math.max(b.x,b.z)>pitch/2-.1 || clearance<Math.max(0,b.d+extent+1-pitch)){
+      yaw=forward(man)
+      b=bounds[man.type]
+    }
     // Separate the two projections on the diagonal normal. Even small pieces
     // make a visible gesture. Keep the entire blocker inside its own square.
-    const total=Math.max(7,b.d+bounds[mover.type].d+1-pitch)
-    const roomX=pitch/2-b.x-.15, roomZ=pitch/2-b.z-.15
+    const roomX=pitch/2-b.x-.1, roomZ=pitch/2-b.z-.1
+    const total=Math.min(roomX+roomZ,Math.max(7,b.d+extent+1-pitch))
     const sx=Math.min(roomX,Math.max(total/2,total-roomZ))
     const sign=x-z
     const offset=new Vector3(sign*dx*sx,0,-sign*dz*(total-sx)).multiplyScalar(.001)
-    shifts.set(man.id,{offset,yaw:forward(man)})
+    shifts.set(man.id,{offset,yaw})
   }
 }
 
@@ -117,7 +147,11 @@ export function planMotion({before,after,move}:Transaction) {
     elbow=path.elbow
   } else if (delta.x && delta.z) {
     route='diagonal'
-    clearCorners(mover,others,start,delta,shifts)
+    // A bishop/queen leaving the back rank or a king escaping check
+    // may be turned at any angle.
+    const turned={b:39.9,q:42.7,k:45.4} as Partial<Record<Man['type'],number>>
+    const extent=Math.abs(Math.sin(facing(before,mover)))>1e-6 ? turned[mover.type] : undefined
+    clearCorners(before,extent ?? bounds[mover.type].d,others,start,delta,shifts)
   }
 
   const tracks=before.men.map(man=>{
@@ -125,22 +159,25 @@ export function planMotion({before,after,move}:Transaction) {
     const shift=shifts.get(man.id)
     const from=center(man.square), to=next?center(next.square):from
     const initial=facing(before,man), target=next?facing(after,next):initial
-    const transit=shift?.yaw ?? (man===mover && route==='diagonal' ? forward(man) : initial)
+    const transit=shift?.yaw ?? initial
     return {man,from,to,visible:!!next,shift,initial,turnIn:angle(initial,transit),turnOut:angle(transit,target)}
   })
   const prepare=tracks.some(p=>Math.abs(p.turnIn)>.001) ? .13 : 0
-  const settle=tracks.some(p=>Math.abs(p.turnOut)>.001) ? .14 : 0
+  const settle=tracks.some(p=>Math.abs(p.turnOut)>.001) ? (after.check ? .26 : .14) : 0
   const open=shifts.size ? .105 : 0
   const travel=route==='jump' ? .72 : elbow ? .42 : route==='castle' ? .32 : .19+.036*delta.length()/cell
-  const duration=prepare+2*open+travel+settle
+  const arrived=prepare+2*open+travel
+  // Show a centred pose between travelling and aiming, also on jump landings.
+  const turnAt=arrived+(after.check && settle ? .065 : 0)
+  const duration=turnAt+settle
 
   // All transforms are sampled from absolute time, including pauses and skips.
   function sample(seconds:number) {
     const slide=seconds-prepare-open
     const t=Math.max(0,Math.min(1,slide/travel))
-    const out=open ? ease(Math.min(seconds-prepare, duration-settle-seconds)/open) : 0
+    const out=open ? ease(Math.min(seconds-prepare, arrived-seconds)/open) : 0
     const enter=prepare?ease(seconds/prepare):1
-    const leave=settle?ease((seconds-duration+settle)/settle):1
+    const leave=settle?ease((seconds-turnAt)/settle):1
     return tracks.map(({man,from,to,visible,shift,initial,turnIn,turnOut})=>{
       let jump=null
       const position=from.clone()
@@ -167,5 +204,5 @@ export function planMotion({before,after,move}:Transaction) {
     endpoints:[start,end],
     weight:(seconds:number)=>ease(Math.min(seconds,travel-seconds)/(.22*travel)),
   } : null
-  return {route,duration,sample,shifts,flight}
+  return {route,duration,arrived,sample,shifts,flight}
 }

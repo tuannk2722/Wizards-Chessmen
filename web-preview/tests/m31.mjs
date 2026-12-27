@@ -71,10 +71,17 @@ async function verify(){
   })
   const all=chess.board().flat().filter(Boolean)
   for(const [square,yaw] of poses){
-    const {color}=chess.get(square)
+    const {color,type}=chess.get(square)
     const king=all.find(p=>p.type==='k' && p.color!==color).square
     const aim=chess.attackers(king,color).includes(square) || square[1]===(color==='w'?'8':'1')
-    const angle=aim ? Math.atan2(king.charCodeAt(0)-square.charCodeAt(0),square[1]-king[1]) : color==='w'?Math.PI:0
+    let target=aim?king:null
+    if(type==='k' && color===chess.turn() && chess.isCheck()){
+      const attackers=chess.attackers(square,color==='w'?'b':'w')
+      const last=chess.history({verbose:true}).at(-1)?.to
+      const distance=s=>Math.hypot(s.charCodeAt(0)-square.charCodeAt(0),s[1]-square[1])
+      target=attackers.includes(last)?last:attackers.sort((a,b)=>distance(a)-distance(b))[0]
+    }
+    const angle=target ? Math.atan2(target.charCodeAt(0)-square.charCodeAt(0),square[1]-target[1]) : color==='w'?Math.PI:0
     assert.ok(Math.cos(yaw-angle)>1-1e-9,square+' heading')
   }
 }
@@ -280,6 +287,7 @@ try{
   await click('Ván mới')
   await verify()
   for(let i=0;i<3;i++) await click('Góc chơi')
+  await checkView(0,89.99)
   await play('e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6','e1g1')
   await shot('castle')
   await play('f8e7','d2d3','e8g8')

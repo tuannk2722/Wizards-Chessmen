@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import validator from 'gltf-validator'
 import { hash, unpack } from './glb.mjs'
-import { source as sourceLock, lock, workDir } from './m31-lock.mjs'
+import { source as sourceLock, lock, verifyCombatInputs, workDir } from './m31-lock.mjs'
 import { boardScale } from '../game/dimensions.ts'
+import { combatAssets } from './m32.mjs'
 
 // Repackage the approved board without resampling geometry, UVs or textures.
 // Only the JSON chunk changes. All three meshes are identity root nodes in r5.
@@ -26,6 +27,7 @@ const web = new URL('../', import.meta.url)
 const base = new URL('../artifacts/m31/', web)
 const [take='play-'+Date.now(), boardDir=sourceLock.board, piecesDir=sourceLock.pieces] = process.argv.slice(2)
 const out = workDir(take)
+await verifyCombatInputs()
 for(const name of [boardDir,piecesDir]) assert.match(name, /^[a-z0-9][a-z0-9_-]{0,40}$/i)
 const data = {}, manifest = {}
 for(const [name,expected] of Object.entries(sourceLock.inputs)){
@@ -47,6 +49,7 @@ for(const [name,expected] of Object.entries(sourceLock.inputs)){
   manifest[name] = { sha256, bytes:bytes.length }
   data[name] = bytes.toString('base64')
 }
+const combat=await combatAssets(manifest['knight.glb'].sha256)
 const [bundle] = await build({
   root:fileURLToPath(web), configFile:false, publicDir:false,
   define:{ 'process.env.NODE_ENV': JSON.stringify('production') },
@@ -57,7 +60,9 @@ await mkdir(out)
 await writeFile(new URL('board70.glb',out),Buffer.from(data['board.glb'],'base64'))
 const script = bundle.output.find(o=>o.type==='chunk')
 await writeFile(new URL('game.js',out),script.code)
-await writeFile(new URL('manifest.json',out),JSON.stringify(manifest,null,2))
+await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,combat:combat.metadata},null,2))
+await writeFile(new URL('combat.js',out),combat.script)
+await copyFile(new URL('game/index.html',web),new URL('m32.html',out))
 // Classic script so the same folder also works via file:// without a local server.
 await writeFile(new URL('models.js',out),'window.models='+JSON.stringify(data)+';')
 for (const name of ['index.html','game.css']) await copyFile(new URL('game/'+name,web),new URL(name,out))

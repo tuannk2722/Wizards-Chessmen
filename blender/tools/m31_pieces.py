@@ -178,6 +178,8 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :]
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", args[0]):
         raise ValueError("Invalid take")
+    if args[0] == json.loads((ROOT / "assets/m32.json").read_bytes())["take"]:
+        raise ValueError("M3.2 đã khóa. Dùng tên lượt mới.")
     dest = ROOT / "artifacts/m31" / args[0]
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "qa").mkdir()

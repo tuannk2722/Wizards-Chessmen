@@ -8,8 +8,9 @@ import { workDir } from '../scripts/m31-lock.mjs'
 import { center, squareAt, squares } from '../game/marks.ts'
 import { bounds, facing, planMotion } from '../game/motion.ts'
 
-test('T-19 · Keep approved M3.1 outputs and inputs read-only',()=>{
-  for (const name of ['r5','R5','r6b','R6B','measure70','BOARD','pieces','../r5','r6b.','r6b/final'])
+test('T-19 · Keep approved game outputs and inputs read-only',()=>{
+  for (const name of ['r5','R5','r6b','R6B','measure70','BOARD','pieces','../r5','r6b.','r6b/final',
+    'm32-r6','M32-R6','m32-r6.','m32-r6/qa'])
     assert.throws(()=>workDir(name))
   assert.ok(workDir('play01').pathname.endsWith('/m31/play01/'))
 })
@@ -271,10 +272,17 @@ test('ANIM-04 · All crossed corners, both colours, both flanks and every F0 foo
       const normal=center(to).sub(center(from)).normalize().applyAxisAngle(new Vector3(0,1,0),Math.PI/2)
       const b=bounds[flank]
       for(const p of others){
-        const {offset}=route.shifts.get(p.id)
-        assert.ok(Math.abs(offset.x)*1000+b.x<35 && Math.abs(offset.z)*1000+b.z<35)
-        const separation=Math.abs(center(p.square).add(offset).sub(center(from)).dot(normal))
-        assert.ok(separation*1000>(bounds[type].d+b.d)/Math.SQRT2+.69)
+        const {offset,yaw}=route.shifts.get(p.id)
+        // Check every vertex of the footprint after the actual turn, including
+        // flank pieces that can now keep a non-cardinal back-rank heading.
+        for(const sx of [-1,1])for(const sz of [-1,1])
+          for(const [x,z] of [[b.x,Math.min(b.z,b.d-b.x)],[Math.min(b.x,b.d-b.z),b.z]]){
+            const corner=new Vector3(sx*x,0,sz*z).applyAxisAngle(new Vector3(0,1,0),yaw)
+              .addScaledVector(offset,1000)
+            assert.ok(Math.max(Math.abs(corner.x),Math.abs(corner.z))<35)
+            const relative=center(p.square).sub(center(from)).multiplyScalar(1000).add(corner)
+            assert.ok(Math.abs(relative.dot(normal))>bounds[type].d/Math.SQRT2+.69)
+          }
       }
     }
   }

@@ -98,7 +98,15 @@ function jumpingKnight(gltf: GLTF, mixer:T.AnimationMixer) {
     })
     sample(0,0)
   }
-  return {model,mount,sample}
+  // The approved M2 cells were cut in bind pose. Fade K01 out before
+  // contact. mount() restores its full weight for the next K03 jump.
+  function brace(weight:number,offset:T.Vector3) {
+    rest.setEffectiveWeight(1-weight)
+    jump.setEffectiveWeight(0)
+    gltf.scene.position.copy(offset)
+    mixer.update(0)
+  }
+  return {model,mount,sample,brace}
 }
 
 type Pieces = { create: Factory, knight: ReturnType<typeof jumpingKnight> }

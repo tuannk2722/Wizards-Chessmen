@@ -7,6 +7,9 @@ import { cycle, dragAngles, perspectiveFit, jumpFit, presets, type CameraView, t
 import { center, squareAt, label, marker, contactShadow, type Mark } from './marks'
 import { cell, boardScale } from './dimensions'
 import { facing, planMotion } from './motion'
+import { isDuel } from './duel'
+import type { Duel } from './combat'
+import type { Playback } from './duelAudio'
 
 type Props = {
   models: Models
@@ -14,6 +17,8 @@ type Props = {
   marks: Map<Square, Mark>
   move: Transaction | null
   paused: boolean
+  settings: Playback
+  report: (error:string)=>void
   done: (move: Transaction) => void
   select: (square: Square | null) => void
   side: Color
@@ -25,12 +30,13 @@ const hor = -Math.PI/2
 const boardPlane = new T.Plane(new T.Vector3(0,1,0),0)
 
 type NavigationProps=Props & {
+  duel:RefObject<Duel|null>
   group:RefObject<T.Group|null>
   elapsed:RefObject<number>
   flight:ReturnType<typeof planMotion>['flight']
 }
 
-function Navigation({ select, marks, controls, group, failed, side, views, position, flight, elapsed }: NavigationProps) {
+function Navigation({ select, marks, controls, group, failed, side, views, position, flight, elapsed, duel }: NavigationProps) {
   const { get, set, gl, invalidate, size } = useThree()
   const overhead=useRef(get().camera as T.OrthographicCamera).current
   const close=useMemo(()=>new T.PerspectiveCamera(40,1,.01,4),[])
@@ -58,7 +64,7 @@ function Navigation({ select, marks, controls, group, failed, side, views, posit
     const ray = new T.Raycaster(), cursor = new T.Vector2()
     const point = new T.Vector3()
     const target = new T.Vector3(0,0,0)
-    function update() {
+    function update(release=false) {
       const azimuth=T.MathUtils.degToRad(v.yaw)+(side==='w'?0:Math.PI)
       const tilt=T.MathUtils.degToRad(90-v.elevation)
       const preset=presets[v.index]
@@ -86,11 +92,15 @@ function Navigation({ select, marks, controls, group, failed, side, views, posit
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
       framing.current={zoom:camera.zoom,scale:flight && v.zoom<=1 ? jumpFit(camera,flight.endpoints) : 1}
+      const shot=duel.current?.shot
+      if(release)shot?.release(camera)
+      else shot?.resize(camera)
       if(get().camera!==camera) set({camera})
       if (hover.current) { hover.current.visible=false; hover.current.name='' }
       invalidate()
     }
     function zoom(factor:number) {
+      if(duel.current?.shot.zoom(factor)){invalidate();return}
       v.zoom=T.MathUtils.clamp(v.zoom*factor,.65,2.8)
       update()
     }
@@ -98,7 +108,7 @@ function Navigation({ select, marks, controls, group, failed, side, views, posit
       if(action==='cycle') {
         clear()
         cycle(v)
-        update()
+        update(true)
       } else zoom(action==='in'?1.15:1/1.15)
     }
     update()
@@ -131,11 +141,17 @@ function Navigation({ select, marks, controls, group, failed, side, views, posit
         const x=e.clientX-drag.x, y=e.clientY-drag.y
         if(!drag.moved && Math.hypot(x,y)<5) return
         drag.moved=true
-        Object.assign(v,dragAngles(drag.yaw,drag.elevation,x,y))
         canvas.style.cursor='grabbing'
         canvas.classList.add('dragging')
+        if(duel.current?.shot.drag(x,y)){
+          drag.x=e.clientX
+          drag.y=e.clientY
+          invalidate()
+          return
+        }
+        Object.assign(v,dragAngles(drag.yaw,drag.elevation,x,y))
         update()
-      } else if(hover.current) {
+      } else if(hover.current && !duel.current) {
         const square=pick(e)
         if(square) hover.current.position.copy(center(square)).y=.00035
         if(square!==hover.current.name) {
@@ -183,7 +199,7 @@ function Navigation({ select, marks, controls, group, failed, side, views, posit
       canvas.removeEventListener('wheel',wheel)
       canvas.removeEventListener('webglcontextlost',lost)
     }
-  },[gl,get,set,overhead,close,invalidate,size,controls,group,side,v,flight])
+  },[gl,get,set,overhead,close,invalidate,size,controls,group,side,v,flight,duel])
   const map=useMemo(()=>marker('hover'),[])
   return <mesh ref={hover} visible={false} rotation-x={hor} renderOrder={4}>
     <planeGeometry args={[cell,cell]}/><meshBasicMaterial map={map} transparent depthWrite={false}/>
@@ -227,13 +243,22 @@ function Figure({ man, models, yaw, jumping }: { man: Man, models: Models, yaw:n
 function Scene(props:Props) {
   const {position,move,done,paused,models}=props
   const group=useRef<T.Group>(null)
-  const {gl,invalidate}=useThree()
+  const {gl,invalidate,scene,set,get}=useThree()
+  const duel=useRef<Duel|null>(null)
+  const fresh=useRef(true)
   const elapsed=useRef(0)
   const shadow=useMemo(()=>contactShadow(),[])
   const current=move?.before ?? position
   const men=current.men
   const contacts=useRef<T.Group>(null)
   const plan=useMemo(()=>move && planMotion(move),[move])
+  useLayoutEffect(()=>{
+    const combat=models.combat
+    if(!combat)return
+    try{combat.warm(scene,gl)}
+    catch{props.report('Không chuẩn bị được hiệu ứng vỡ.')}
+    return combat.dispose
+  },[models,scene,gl])
   useLayoutEffect(()=>{
     elapsed.current=0
     contacts.current?.children.forEach(node=>{
@@ -243,11 +268,51 @@ function Scene(props:Props) {
     gl.shadowMap.autoUpdate=false
     gl.shadowMap.needsUpdate=true
     invalidate()
-  },[move,position,gl,invalidate])
-  useEffect(()=>{if(!paused) invalidate()},[paused,invalidate])
+    if(move && models.combat && isDuel(move)){
+      try{
+        duel.current=models.combat.play(move,scene,get().camera,group.current!,contacts.current!)
+      }catch{
+        models.combat.clear()
+        props.report('Không dựng được cảnh chiến đấu. Đã đồng bộ nước đi.')
+        done(move)
+      }
+    }
+    return ()=>{
+      if(duel.current){
+        const camera=duel.current.stop()
+        duel.current=null
+        if(get().camera!==camera)set({camera})
+      }
+    }
+  },[move,position,gl,invalidate,models,scene,get,set])
+  useLayoutEffect(()=>{
+    if(paused)models.combat?.audio.stop()
+    fresh.current=true
+    invalidate()
+  },[move,paused,invalidate,models])
+  useEffect(()=>invalidate(),[props.settings,invalidate])
   useFrame((_,delta)=>{
-    if(!move || !plan || paused || !group.current || !contacts.current) return
-    elapsed.current+=Math.min(delta,.05)
+    if(!move || !plan || !group.current || !contacts.current) return
+    const fight=duel.current
+    if(fight){
+      try{
+        if(!paused && !fresh.current)
+          elapsed.current+=models.combat!.audio.step(Math.min(delta,.12),props.settings)*props.settings.speed
+        fresh.current=false
+        const camera=fight.update(elapsed.current,props.settings,paused)
+        if(get().camera!==camera)set({camera})
+        gl.shadowMap.needsUpdate=true
+        if(elapsed.current>=fight.duration)done(move)
+        else if(!paused)invalidate()
+      }catch{
+        models.combat?.audio.stop()
+        props.report('Cảnh chiến đấu bị gián đoạn. Đã đồng bộ nước đi.')
+        done(move)
+      }
+      return
+    }
+    if(paused)return
+    elapsed.current+=Math.min(delta,.05)*props.settings.speed
     for (const {man,position,yaw,visible,jump} of plan.sample(elapsed.current)) {
       if (jump) models.knight?.sample(jump.frame,jump.weight)
       const piece=group.current.children.find(c=>c.userData.id===man.id)!
@@ -278,7 +343,7 @@ function Scene(props:Props) {
         <meshBasicMaterial transparent depthWrite={false} map={shadow}/>
       </mesh>)}</group>
     <Markings marks={props.marks} side={props.side}/>
-    <Navigation {...props} group={group} elapsed={elapsed} flight={plan?.flight ?? null}/>
+    <Navigation {...props} group={group} elapsed={elapsed} duel={duel} flight={plan?.flight ?? null}/>
   </>
 }
 

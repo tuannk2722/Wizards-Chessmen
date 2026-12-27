@@ -7,7 +7,8 @@
   "scripts": {
     "game": "tsc -p game && node scripts/m31.mjs",
     "game:check": "node scripts/m31-lock.mjs",
-    "game:test": "node --test tests/m31.test.mjs",
+    "game:test": "node --test tests/m31.test.mjs tests/m32.test.mjs tests/shot.test.mjs tests/duelAudio.test.mjs",
+    "game:combat": "node tests/m32.mjs",
     "game:smoke": "node tests/m31.mjs",
     "queen:check": "npm run build && npm test && npm run smoke && npm run support:smoke && npm run motion:smoke && npm run posture:smoke && npm run runtime:check && npm run grip:smoke && npm run gait:smoke && npm run lift:smoke",
     "king:m2": "node scripts/king-m2.mjs",
