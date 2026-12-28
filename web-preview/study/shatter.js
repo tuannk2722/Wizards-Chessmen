@@ -116,7 +116,7 @@ export class ShatterSystem {
       const spin=radial.cross(axis).multiplyScalar(speed*.042)
       body.setAngvel(spin,true)
       this.board.scene.add(mesh)
-      this.live.push({mesh,body,pivot})
+      this.live.push({mesh,body,pivot,rim:0})
     }
     root.visible=false
   }
@@ -124,6 +124,9 @@ export class ShatterSystem {
     if(!this.world)return
     if(age>=lifetime)return this.clear()
     const goal=Math.floor(age*hz+1e-8)
+    const {edge,center,rotation}=this.board
+    const inverse=edge && rotation.clone().invert()
+    const local=edge && new V()
     while(this.steps<goal){
       // Keep the sweep free near the target. Brake horizontal travel progressively
       // towards neighbouring squares without slowing gravity or clamping positions.
@@ -141,12 +144,22 @@ export class ShatterSystem {
         body.setNextKinematicRotation(rotation)
       }
       this.world.step()
+      // Near an edge, retire fragments in board space even when a render
+      // skips over the full excursion. The throne stage may be diagonal.
+      if(edge)for(const part of this.live){
+        if(part.rim>=edge)continue
+        local.copy(part.body.translation()).sub(center).applyQuaternion(inverse)
+        part.rim=Math.max(part.rim,Math.abs(local.x),Math.abs(local.z))
+        if(part.rim>=edge)part.body.setEnabled(false)
+      }
       this.steps++
     }
-    for(const {body,mesh} of this.live){
+    for(const {body,mesh,rim} of this.live){
       mesh.position.copy(body.translation())
       mesh.quaternion.copy(body.rotation())
-      mesh.scale.setScalar(1-T.MathUtils.smoothstep(age,lifetime-.25,lifetime))
+      const size=1-T.MathUtils.smoothstep(age,lifetime-.25,lifetime)
+      mesh.visible=!edge || rim<edge
+      mesh.scale.setScalar(edge ? size*(1-T.MathUtils.smoothstep(rim,edge-12,edge)) : size)
     }
     if(this.live.every(p=>p.body.isSleeping()))this.clear()
   }

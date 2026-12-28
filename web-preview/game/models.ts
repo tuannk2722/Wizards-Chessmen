@@ -1,7 +1,10 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadPieces } from '../scripts/m31-pieces.ts'
-import { loadCombat } from './combat'
+import { loadCombat } from './combat.ts'
 import { loadPawnFight } from './pawnFight'
+import { fracture, type Targets } from './fracture'
+import { pairing } from './pairs'
+import type { Transaction } from './match'
 import { stoneAudio } from './stoneAudio'
 
 declare global {
@@ -43,17 +46,31 @@ export async function loadModels() {
   const pcm=(name:string)=>verified(name).then(b=>new Float32Array(b)).catch(()=>null)
   const [move,attack]=await Promise.all([pcm('move.f32'),pcm('pawn.f32')])
   const stone=stoneAudio({move,attack})
-  let combat=null
+  const targets:Targets={}
+  for(const type of ['p','q'] as const){
+    const asset=type==='p'?'fracture/chips.glb':'fracture/queen.glb'
+    try{targets[type]=await fracture(await verified(asset),type)}
+    catch{console.warn('Không tải được '+asset)}
+  }
+  let combat:Awaited<ReturnType<typeof loadCombat>>|null=null
   try {
     await scriptFile('combat.js')
-    if(window.combat)combat=await loadCombat(window.combat,pieces)
+    if(window.combat)combat=await loadCombat(window.combat,pieces,targets)
   }catch{
-    console.warn('Không tải được dữ liệu Hậu ăn Mã.')
+    console.warn('Không tải được đòn đánh của Hậu.')
   }finally{delete window.combat}
-  let pawn=null
-  try {
-    pawn=await loadPawnFight(await verified('fracture/chips.glb'),pieces)
-  }catch{console.warn('Không tải được dữ liệu Tốt ăn Tốt.')}
-  return { board:gltf.scene, ...pieces, combat, pawn, stone }
+  const pawn=loadPawnFight(targets,pieces)
+  function battle(tx:Transaction){
+    const pair=pairing(tx)
+    if(!pair || (pair.target!=='n' && !targets[pair.target]))return null
+    return pair.attack==='throne' ? combat : pawn
+  }
+  function dispose(){
+    combat?.dispose()
+    pawn.dispose()
+    for(const target of Object.values(targets))target.dispose()
+    stone.dispose()
+  }
+  return { board:gltf.scene, ...pieces, combat, pawn, stone, battle, dispose }
 }
 export type Models = Awaited<ReturnType<typeof loadModels>>

@@ -7,7 +7,7 @@ import { playerViews, type View } from './view'
 import { type Mark, squares } from './marks'
 import { Icon, Crest } from './icons'
 import { isDuel, encounter } from './duel'
-import { isPawnFight } from './pawnPath'
+import { pairing } from './pairs'
 import type { Playback } from './duelAudio'
 
 const trial=location.pathname.endsWith('/m32.html')
@@ -147,13 +147,13 @@ function Game() {
       report('')
       cancel()
       if(!instant && models) {
-        if(isDuel(tx) && models.combat){
+        const pair=pairing(tx),battle=models.battle(tx)
+        if(isDuel(tx) && battle && models.combat){
           if(!models.combat.audio.available)report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
           if(!settings.muted)models.combat.audio.unlock()
         }else{
-          if(isDuel(tx))report('Thiếu dữ liệu Hậu ăn Mã. Dùng nước đi nhanh.')
-          else if(isPawnFight(tx) && !models.pawn)report('Thiếu dữ liệu Tốt ăn Tốt. Dùng nước đi nhanh.')
-          else if(!models.stone.available(isPawnFight(tx)))report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
+          if(pair && !battle)report('Thiếu dữ liệu '+pair.label+'. Dùng nước đi nhanh.')
+          else if(!models.stone.available(pair?.attack==='squash'))report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
           if(!settings.muted)models.stone.unlock()
         }
         animate(tx)
@@ -191,7 +191,7 @@ function Game() {
     return ()=>{document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide)}
   },[dialog,move,models])
   const side=move?.before.turn ?? p.turn
-  const unlock=()=>move && isDuel(move) && models?.combat ? models.combat.audio.unlock() : models?.stone.unlock()
+  const unlock=()=>move && isDuel(move) && models?.battle(move) && models.combat ? models.combat.audio.unlock() : models?.stone.unlock()
   return <>
     <div className="table">
       <header><Crest/><h1>Wizard’s Chessmen</h1>

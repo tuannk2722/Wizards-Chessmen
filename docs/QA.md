@@ -1,6 +1,8 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
-Với [M3.3B](validation/m33b.md), chạy [nhóm kiểm Tốt trong ván](../README.md#m33b). Dùng `game:check` kiểm các khóa và `game:check -- <lượt>` so chín tệp dựng lại với r2. Kiểm hai phe và hai hướng, bắt qua đường, ô rìa, thế đông, xoay chiếu, từng đỉnh âm ở 48 kHz, trạng thái sau bỏ qua, ẩn tab, mất âm và thiếu mảnh. Đo độ lệch hình tại thời điểm gửi khung vẽ trong lượt thật. Tách video lấy mẫu đều và trang đối chiếu âm. Dùng mã ở `24f1418` khi cần dựng lại đúng từng byte các gói A và M3.2 bên dưới.
+Với [M3.3C–D](validation/m33cd.md), chạy [nhóm kiểm cặp](../README.md#m33cd). Kiểm SHA đầu vào, đo tiếp xúc từ GLB trong Blender, ghép và so mặt ngoài Hậu cùng ngai, kiểm 30 cặp từ thế hợp lệ và 4 cặp đã có đòn. Quay và đo hình riêng với phép đo thời gian thật. Kiểm lại hai chiều, rìa bàn, tạm dừng, tua nhanh, khôi phục và mất từng bộ mảnh. Chạy từng lượt Chrome riêng khi đo hiệu năng. Dùng `game:check -- <lượt>` để so chín tệp với r1. Giữ lệnh so byte M3.3B cho mã ở `3704e66`.
+
+Ở commit `3704e66` của [M3.3B](validation/m33b.md), chạy [nhóm kiểm Tốt trong ván](../README.md#m33b). Dùng `game:check` kiểm các khóa và `game:check -- <lượt>` so chín tệp dựng lại với r2. Kiểm hai phe và hai hướng, bắt qua đường, ô rìa, thế đông, xoay chiếu, từng đỉnh âm ở 48 kHz, trạng thái sau bỏ qua, ẩn tab, mất âm và thiếu mảnh. Đo độ lệch hình tại thời điểm gửi khung vẽ trong lượt thật. Tách video lấy mẫu đều và trang đối chiếu âm. Dùng mã ở `24f1418` khi cần dựng lại đúng từng byte các gói A và M3.2 bên dưới.
 
 Với [Tốt M3.3A r2](validation/m33a.md#chot), chạy [`pawn:check`](../README.md#m33a) rồi dựng từ nguồn sang lượt mới. So `pawn:check -- <lượt>` trước khi ghi ảnh Chrome ở lượt đó. Kiểm 169 mẫu, F44 và F49 ở 30 Hz, ba cao độ, hai phe, thứ tự vỡ, tua ngược, tốc độ thường và chậm, 16 Tốt trên bàn tĩnh. Giữ ảnh, video, cảnh Blender đã duyệt và số đo cũ để đối chiếu.
 

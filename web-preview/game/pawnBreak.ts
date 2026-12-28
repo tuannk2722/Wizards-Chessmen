@@ -8,10 +8,13 @@ const steps=24
 const hz=clip.fps*steps
 const up=new Vector3(0,1,0)
 export type Neighbour={node:Object3D,position:Vector3,angle:number}
-export function prepareChips(chips:Group){
-  if(chips.children.length!==12)throw Error('Thiếu mảnh Tốt')
+export function prepareChips(chips:Group,type:'p'|'q'='p'){
+  const pattern=type==='p' ? /^Chip_([012])[01][01]$/ : /^(?:Queen|Throne)_([012])_\d\d$/
+  if(chips.children.length!==(type==='p'?12:20) ||
+    new Set(chips.children.map(m=>m.name)).size!==chips.children.length)throw Error('Thiếu mảnh đá')
   return chips.children.map(node=>{
-    if(!/^Chip_[012][01][01]$/.test(node.name))throw Error('Sai tầng vỡ')
+    const layer=node.name.match(pattern)?.[1]
+    if(!layer)throw Error('Sai tầng vỡ')
     const points:number[]=[]
     const vertex=new Vector3()
     node.traverse(m=>{
@@ -24,9 +27,9 @@ export function prepareChips(chips:Group){
       m.castShadow=m.receiveShadow=true
     })
     const shape=RAPIER.ColliderDesc.convexHull(new Float32Array(points))
-    if(!shape)throw Error('Thiếu bao lồi của mảnh Tốt')
+    if(!shape)throw Error('Thiếu bao lồi của mảnh đá')
     shape.setDensity(.000002).setRestitution(.18).setFriction(.72).setCollisionGroups(0x00010002)
-    return {node,pivot:node.position.clone().multiplyScalar(1000),delay:Number(node.name[5])*.75*steps,shape}
+    return {node,pivot:node.position.clone().multiplyScalar(1000),delay:Number(layer)*.75*steps,shape}
   })
 }
 

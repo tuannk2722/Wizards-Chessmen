@@ -6,6 +6,8 @@
   "packageManager": "npm@11.19.1",
   "scripts": {
     "pawn:check": "node scripts/m33a-lock.mjs",
+    "game:pairs": "node tests/m33c.mjs",
+    "game:pairs:test": "node --test tests/m33d.test.mjs",
     "game:pawn": "node tests/m33b.mjs",
     "game:pawn:test": "node --test tests/pawn.test.mjs tests/pawnFight.test.mjs tests/stoneAudio.test.mjs",
     "game": "tsc -p game && node scripts/m31.mjs",

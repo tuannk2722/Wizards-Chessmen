@@ -7,9 +7,7 @@ import { cycle, dragAngles, perspectiveFit, jumpFit, presets, type CameraView, t
 import { center, squareAt, label, marker, contactShadow, type Mark } from './marks'
 import { cell, boardScale } from './dimensions'
 import { facing, planMotion } from './motion'
-import { isDuel } from './duel'
-import { isPawnFight, pawnSlide } from './pawnPath'
-import type { Duel } from './combat'
+import { pawnSlide } from './pawnPath'
 import type { Playback } from './duelAudio'
 
 type Props = {
@@ -30,6 +28,7 @@ type Props = {
 const hor = -Math.PI/2
 const boardPlane = new T.Plane(new T.Vector3(0,1,0),0)
 
+type Duel=ReturnType<(Models['pawn']|NonNullable<Models['combat']>)['play']>
 type NavigationProps=Props & {
   duel:RefObject<Duel|null>
   group:RefObject<T.Group|null>
@@ -259,9 +258,7 @@ function Scene(props:Props) {
       catch{props.report('Không chuẩn bị được hiệu ứng vỡ.')}
     }
     return ()=>{
-      models.combat?.dispose()
-      models.pawn?.dispose()
-      models.stone.dispose()
+      models.dispose()
     }
   },[models,scene,gl])
   useLayoutEffect(()=>{
@@ -274,12 +271,12 @@ function Scene(props:Props) {
     gl.shadowMap.needsUpdate=true
     invalidate()
     if(move && plan){
-      const battle=isDuel(move)?models.combat:isPawnFight(move)?models.pawn:null
+      const battle=models.battle(move)
       try{
         if(battle){
           const fight=battle.play(move,scene,get().camera,group.current!,contacts.current!)
           duel.current=fight
-          if('enPassant' in fight)models.stone.prepare({duration:fight.duration,slide:fight.enPassant?pawnSlide:null})
+          if(fight.attack==='squash')models.stone.prepare({duration:fight.duration,slide:fight.enPassant?pawnSlide:null})
           else models.stone.reset()
         }else models.stone.prepare(plan)
       }catch{
@@ -314,7 +311,7 @@ function Scene(props:Props) {
       try{
         const dt=fresh.current ? 0 : Math.min(delta,.12)
         if(!paused){
-          if('enPassant' in fight)elapsed.current=models.stone.advance(elapsed.current,dt,props.settings)
+          if(fight.attack==='squash')elapsed.current=models.stone.advance(elapsed.current,dt,props.settings)
           else if(!fresh.current)elapsed.current+=models.combat!.audio.step(dt,props.settings)*props.settings.speed
         }
         fresh.current=false

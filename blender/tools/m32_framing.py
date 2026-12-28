@@ -65,7 +65,8 @@ def disc(eye, point, trees, label):
     )
 
 
-def measure(c):
+def measure(c, chair, body, parts, primary='horse'):
+    scene = bpy.context.scene
     r, hit = c["attackReach"], vec(c["impactPoint"])
     tf = (
         Matrix.Translation((0, -r, 0))
@@ -73,10 +74,13 @@ def measure(c):
         @ Matrix.Translation(vec(c["bindOffset"]))
         @ Matrix.Scale(c["knightScale"], 4)
     )
-    horse, hp = surface([o for o in parts if o.name == "horse"], tf)
-    rider, rp = surface([o for o in parts if o.name != "horse"], tf)
+    horse, hp = surface([o for o in parts if o.name == primary], tf)
+    other = [o for o in parts if o.name != primary]
+    rider, rp = surface(other, tf) if other else (None, [])
     qt = Matrix.Translation(vec(c.get("seatOffset", [0, 0, 0])))
-    distance = max(280, 3 * r, 3.25 * max(p.z for p in hp + rp))
+    framing = c.get("framing", {})
+    height = 1000 * framing.get("height", hit.z / 1000)
+    distance = max(1000 * framing.get("distance", 0.28), 3 * r, 3.25 * max(p.z for p in hp + rp))
     f = c["impactFrame"]
     scene.frame_set(int(f), subframe=f % 1)
     # Track the actual rigid contact, even when it falls inside a triangle.
@@ -88,11 +92,13 @@ def measure(c):
         queen, qp = surface(body, qt)
         trees = {"queen": queen, "chair": prop}
         if dt < 0:
-            trees.update(horse=horse, rider=rider)
+            trees.update(horse=horse)
+            if rider is not None:
+                trees.update(rider=rider)
         edge = qt @ ((chair.matrix_world @ local) * 1000)
         probes.append([dt, *[round(x, 2) for x in xyz(edge)]])
         t = max(0, -dt / 15)
-        focus = Vector((0, -r * 0.5, hit.z)).lerp(
+        focus = Vector((0, -r * 0.5, height)).lerp(
             hit, 0.17 * (1 - 3 * t * t + 2 * t * t * t)
         )
         for a, e in ANGLES:
@@ -156,24 +162,25 @@ def read(name):
     return json.loads((ASSETS / name).read_bytes())
 
 
-output = ASSETS / "m32-views.json"
-create = "--create" in sys.argv
-if create:
-    assert not output.exists()
-_, chair, body, parts = load_scene()
-scene = bpy.context.scene
-bases = {"far": read("m32.json"), **read("m32-near.json")}
-result = {}
-for kind, variants in read("m32-yaw.json").items():
-    result[kind] = {}
-    for variant in [{}, *variants]:
-        c = {**bases[kind], **variant}
-        print(kind, c["knightYaw"], flush=True)
-        result[kind][str(c["knightYaw"])] = measure(c)
-if create:
-    with output.open("x", encoding="utf-8", newline="\n") as file:
-        file.write(
-            json.dumps(result, separators=(",", ":")).replace("],[", "],\n[") + "\n"
-        )
-else:
-    assert result == read(output.name), "Recheck visibility before changing camera data"
+if __name__ == "__main__":
+    output = ASSETS / "m32-views.json"
+    create = "--create" in sys.argv
+    if create:
+        assert not output.exists()
+    _, chair, body, parts = load_scene()
+    scene = bpy.context.scene
+    bases = {"far": read("m32.json"), **read("m32-near.json")}
+    result = {}
+    for kind, variants in read("m32-yaw.json").items():
+        result[kind] = {}
+        for variant in [{}, *variants]:
+            c = {**bases[kind], **variant}
+            print(kind, c["knightYaw"], flush=True)
+            result[kind][str(c["knightYaw"])] = measure(c, chair, body, parts)
+    if create:
+        with output.open("x", encoding="utf-8", newline="\n") as file:
+            file.write(
+                json.dumps(result, separators=(",", ":")).replace("],[", "],\n[") + "\n"
+            )
+    else:
+        assert result == read(output.name), "Recheck visibility before changing camera data"

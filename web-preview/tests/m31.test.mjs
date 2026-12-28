@@ -10,7 +10,7 @@ import { bounds, facing, planMotion } from '../game/motion.ts'
 
 test('T-19 · Keep approved game outputs and inputs read-only',()=>{
   for (const name of ['r5','R5','r6b','R6B','measure70','BOARD','pieces','../r5','r6b.','r6b/final',
-    'm32-r6','M32-R6','m32-r6.','m32-r6/qa','m33b-r2','M33B-R2'])
+    'm32-r6','M32-R6','m32-r6.','m32-r6/qa','m33b-r2','M33B-R2','m33cd-r1','M33CD-R1'])
     assert.throws(()=>workDir(name))
   assert.ok(workDir('play01').pathname.endsWith('/m31/play01/'))
 })

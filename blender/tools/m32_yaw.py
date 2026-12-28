@@ -162,7 +162,7 @@ def intersection(a, b):
     return points
 
 
-def measure(chair, triangles, body, horse, config, yaw, targets, tick):
+def measure(chair, triangles, body, horse, config, yaw, targets, tick, primary="horse"):
     scene = bpy.context.scene
 
     def sample(frame):
@@ -180,17 +180,17 @@ def measure(chair, triangles, body, horse, config, yaw, targets, tick):
             lo = mid
     points, tree, pairs = sample(hi)
     check_body(body, {yaw: targets})
-    assert list(pairs) == ["horse"], (config["attackReach"], yaw, hi, list(pairs))
+    assert list(pairs) == [primary], (config["attackReach"], yaw, hi, list(pairs))
     matrix = target_matrix(config, yaw)
     vertices_h, triangles_h = horse
     intersections = []
-    for i, j in pairs["horse"]:
+    for i, j in pairs[primary]:
         a = [points[k] for k in triangles[i]]
         b = [matrix @ vertices_h[k] for k in triangles_h[j]]
         intersections.extend(intersection(a, b))
     assert intersections, (yaw, hi)
     point = sum(intersections, Vector()) / len(intersections)
-    gap = max(tree.find_nearest(point)[3], targets["horse"][1].find_nearest(point)[3])
+    gap = max(tree.find_nearest(point)[3], targets[primary][1].find_nearest(point)[3])
     assert gap < 0.01, (yaw, hi, gap)
     local = chair.matrix_world.inverted() @ (point / 1000)
     prior = hi - 0.1
@@ -203,7 +203,7 @@ def measure(chair, triangles, body, horse, config, yaw, targets, tick):
         "impactPoint": xyz(point + origin),
         "impactDir": xyz(direction),
     }
-    print(config["attackReach"], yaw, hi, "horse", "gap", gap, flush=True)
+    print(config["attackReach"], yaw, hi, primary, "gap", gap, flush=True)
     return result, gap
 
 

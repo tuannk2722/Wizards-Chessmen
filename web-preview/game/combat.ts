@@ -3,6 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OBB } from 'three/addons/math/OBB.js'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { ShatterSystem, readCells } from '../study/shatter.js'
+import { sweptParts, type Targets } from './fracture.ts'
+import { freshStone } from './pawnDust.ts'
+import contactsData from '../../assets/animations/m33c.json' with {type:'json'}
 import { closestContact, planDuel, travel, turn } from './duel.ts'
 import { duelAudio, type Playback } from './duelAudio.ts'
 import { halfBoard, knightScale } from './dimensions.ts'
@@ -13,18 +16,20 @@ import { createShot, type Visibility } from './shot.ts'
 type Pieces=Awaited<ReturnType<typeof loadPieces>>
 type Camera=T.PerspectiveCamera|T.OrthographicCamera
 type Slide={from:number,brake:number,to:number}
-type Contact={attackReach:number,knightYaw:number,knightScale:number,bindOffset:number[],
+type Contact={attackReach:number,bindOffset:number[],
   impactFrame:number,impactPoint:number[],impactDir:number[],force:number,seatOffset?:number[]}
+type KnightContact=Contact & {knightYaw:number,knightScale:number}
 type CombatData={
   metadata:{
     delay:number,slides:Slide[],cells:unknown[],files:Record<string,{bytes:number,sha256:string}>
-    contact:Contact,near:{straight:Contact,diagonal:Contact}
-    options:Record<'far'|'straight'|'diagonal',(Contact & {visibility:Visibility})[]>
+    contact:KnightContact,near:{straight:KnightContact,diagonal:KnightContact}
+    options:Record<'far'|'straight'|'diagonal',(KnightContact & {visibility:Visibility})[]>
     audio:{rate:number,impactStart:number,impactPeak:number}
   }
   data:Record<string,string>
 }
 declare global {interface Window { combat?:CombatData }}
+const throneContacts=contactsData.thronePawn
 const V=T.Vector3
 const {smoothstep}=T.MathUtils
 const prepare=.21
@@ -66,7 +71,7 @@ function makeDust() {
   return {dust,update}
 }
 
-export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
+export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,targets:Targets={}) {
   const knight=pieces.knight
   const {contact:far,near,delay,slides,cells}=metadata
   if(!knight || cells.length!==16 || [far,near.straight,near.diagonal].some(c=>c.knightScale!==knightScale))
@@ -118,11 +123,14 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     }
   }
   system.prepare(parts)
+  const pawnParts=targets.p ? sweptParts(targets.p) : null
+  if(pawnParts)system.prepare(pawnParts)
+  const core=freshStone()
   // Sample the shared animation once at the physics rate, then offset the
   // two paths to each subframe contact. Do not replay the mixer 505 times
   // for every possible orientation at load or on the first capture.
   const variants=Object.values(metadata.options).flat()
-  const markers=[far,...variants].map(c=>c.impactFrame)
+  const markers=[far,...variants,...Object.values(throneContacts)].map(c=>c.impactFrame)
   const firstHit=Math.min(...markers), lastHit=Math.max(...markers)
   const steps=Math.round(system.hz*system.lifetime)
   const bindings=[
@@ -134,7 +142,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     return bindings.map(({node})=>({position:node.getWorldPosition(new V()),
       rotation:node.getWorldQuaternion(new T.Quaternion())}))
   })
-  function prepareHit(contact:Contact){
+  function prepareHit(contact:Contact,heading:number){
     const offset=new V().fromArray(contact.seatOffset ?? [0,0,0])
     const shift=(contact.impactFrame-firstHit)*system.hz/30
     const paths=bindings.map(({shapes},k)=>({shapes,frames:Array.from({length:steps+1},(_,i)=>{
@@ -145,7 +153,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     })}))
     const point=new V().fromArray(contact.impactPoint)
     const dir=new V().fromArray(contact.impactDir)
-    const yaw=T.MathUtils.degToRad(contact.knightYaw)
+    const yaw=T.MathUtils.degToRad(heading)
     const bind=new V().fromArray(contact.bindOffset)
     const pose=new T.Matrix4().makeRotationY(yaw).setPosition(
       bind.clone().applyAxisAngle(new V(0,1,0),yaw).add(new V(0,0,contact.attackReach)))
@@ -169,12 +177,16 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
   stage.scale.setScalar(.001)
   stage.add(queen,shards,dust)
   const rig=knight
-  const victim=rig.model
+  const defender=new T.Group()
+  defender.name='DefendingPawn'
+  let victim=rig.model
 
-  function dress(q:T.Object3D,n:T.Object3D){
+  function dress(q:T.Object3D,n:T.Object3D,stone=false){
     chair.material=(q.children[1] as T.Mesh).material
     root.traverse(m=>{if(m instanceof T.SkinnedMesh)m.material=(q.children[0] as T.Mesh).material})
-    rig.mount(n as T.Group)
+    victim=stone ? defender : rig.model
+    if(stone)defender.add(n.children[0].clone())
+    else rig.mount(n as T.Group)
     victim.scale.setScalar(1000)
     victim.visible=true
     stage.add(victim)
@@ -183,6 +195,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     audio.reset()
     system.clear()
     victim.removeFromParent()
+    defender.clear()
     victim.scale.setScalar(1)
     victim.visible=true
     stage.removeFromParent()
@@ -198,7 +211,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
   faded.opacity=.5
   pawn.material=faded
   function warm(scene:T.Scene,gl:T.WebGLRenderer) {
-    const {contact,paths,pose,point,dir}=prepareHit(far)
+    const {contact,paths,pose,point,dir}=prepareHit(far,far.knightYaw)
     const camera=new T.PerspectiveCamera(40,1,.01,1)
     camera.position.set(.1,.18,.32)
     camera.lookAt(0,.04,0)
@@ -230,9 +243,14 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
   }
 
   function play(tx:Transaction,scene:T.Scene,camera:Camera,group:T.Group,contacts:T.Group) {
-    const plan=planDuel(tx,far.attackReach)
-    const selected=closestContact(metadata.options[plan.kind],plan.defending-plan.yaw)
-    const {contact,offset:seatOrigin,paths,point,dir,yaw,bind,pose}=prepareHit(selected)
+    const stone=tx.move.captured==='p'
+    const plan=planDuel(tx,stone?throneContacts.far.attackReach:far.attackReach)
+    const selected=stone ? throneContacts[plan.kind]
+      : closestContact(metadata.options[plan.kind],plan.defending-plan.yaw)
+    const heading='targetYaw' in selected ? selected.targetYaw : selected.knightYaw
+    const {contact,offset:seatOrigin,paths,point,dir,yaw,bind,pose}=prepareHit(selected,heading)
+    const interior=stone ? core : fracture
+    stage.name=stone ? 'Queen × Pawn' : 'Queen × Knight'
     const adjacent=plan.kind!=='far'
     // A neighbour starts at the last seated pose. Turn and rise in place
     // during the first seven frames, skipping the entire approach cue.
@@ -253,19 +271,20 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     const rest=(n.children[0] as T.Mesh).position
     const seated=(q.children[0] as T.Mesh).position.clone().multiplyScalar(1000)
     const surface=(n.children[0] as T.Mesh).material
-    fracture.color.set(plan.victim.color==='w'?0xffe4be:0xc36451)
+    interior.color.set(plan.victim.color==='w'?0xffe4be:0xc36451)
     stage.rotation.y=plan.yaw
     stage.position.copy(plan.attacker)
     scene.add(stage)
-    dress(q,n)
+    dress(q,n,stone)
     q.visible=n.visible=false
     victim.position.set(0,0,contact.attackReach)
     victim.rotation.y=yaw
-    rig.brace(1,bind.clone().multiplyScalar(.001))
+    if(!stone)rig.brace(1,bind.clone().multiplyScalar(.001))
     stage.updateMatrixWorld(true)
     const bounds=new T.Box3().setFromObject(victim,true)
     const local=(p:T.Vector3)=>stage.worldToLocal(p.clone())
     system.board.center=local(new V(0,-.003,0))
+    system.board.edge=stone ? halfBoard*1000 : 0
     system.board.rotation=stage.quaternion.clone().invert()
     const windows=new Map<T.Object3D,[number,number]>()
     const others=plan.others.map(({man,from,initial,final,shift})=>{
@@ -296,7 +315,8 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     })
     // Prepare the initial Rapier state off-board. Do not step the simulation
     // or display the fragments until the clock crosses Impact.
-    system.strike({root:prepared,parts,surface,fracture,pose},point,dir,contact.force,paths)
+    system.strike({root:prepared,parts:stone?pawnParts!:parts,surface,fracture:interior,pose},
+      point,dir,contact.force,paths)
     system.floor!.setHalfExtents(new V(halfBoard*1000,3,halfBoard*1000))
     for(const {mid,half,orientation} of others){
       if(mid.distanceTo(victim.position)>180)continue
@@ -307,6 +327,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
     const shot=createShot({camera,start:plan.start,attacker:plan.attacker,target:plan.target,
       point:stage.localToWorld(point.clone()),bounds,pieces:others.map(o=>o.node),
       obstructing:new Set(windows.keys()),windows,visibility:selected.visibility,
+      framing:'framing' in selected ? selected.framing : undefined,
       impactTime:timeAt(marker),approachTime:adjacent ? .4 : timeAt(approach.to)})
     let struck=false
     function animate(frame:number) {
@@ -351,7 +372,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
       if(!struck){
         const w=adjacent ? smoothstep(frame,first,rise+18) : smoothstep(frame,3,38)
         victim.rotation.y=turn(plan.defending-plan.yaw,yaw,w)
-        rig.brace(w,rest.clone().lerp(bind.clone().multiplyScalar(.001),w))
+        if(!stone)rig.brace(w,rest.clone().lerp(bind.clone().multiplyScalar(.001),w))
         if(frame>=marker){
           animate(marker)
           victim.visible=false
@@ -362,7 +383,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
       const age=(frame-marker)/30
       if(struck)system.update(age)
       nFoot.visible=!struck
-      particles(age,point,dir,fracture.color)
+      particles(age,point,dir,interior.color)
       const current=animate(frame)
       const view=shot.update(seconds,duration,settings.cinematic,current)
       for(const {node,foot} of others)foot.visible=shot.shadow(node)
@@ -380,12 +401,15 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces) {
       q.visible=n.visible=true
       return view
     }
-    return {update,stop,shot,duration}
+    return {update,stop,shot,duration,attack:'throne' as const}
   }
   function dispose(){
+    clear()
+    for(const part of pawnParts??[]){part.skin.dispose();part.cut.dispose()}
+    core.map?.dispose()
+    core.dispose()
     faded.dispose()
     audio.dispose()
   }
   return {play,clear,warm,audio,dispose}
 }
-export type Duel=ReturnType<Awaited<ReturnType<typeof loadCombat>>['play']>

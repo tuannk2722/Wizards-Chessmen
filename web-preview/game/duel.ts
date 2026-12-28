@@ -1,12 +1,13 @@
 import { MathUtils } from 'three'
 import type { Transaction } from './match.ts'
+import { pairing } from './pairs.ts'
 import { center } from './marks.ts'
 import { facing, planMotion } from './motion.ts'
 
 export const encounter='1q4k1/8/8/3pN3/3PP3/8/8/6K1 b - - 0 1'
 
 export function isDuel(tx:Transaction){
-  return tx.move.captured==='n' && tx.before.men.some(m=>m.square===tx.move.from && m.type==='q')
+  return pairing(tx)?.attack==='throne'
 }
 
 type Slide={from:number,brake:number,to:number}

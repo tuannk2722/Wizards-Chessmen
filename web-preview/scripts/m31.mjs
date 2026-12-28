@@ -8,6 +8,8 @@ import { source as sourceLock, lock, verifyCombatInputs, workDir } from './m31-l
 import { boardScale } from '../game/dimensions.ts'
 import { combatAssets } from './m32.mjs'
 import { stoneSounds } from './m33b-sound.mjs'
+import queen from '../../assets/animations/m33c-queen.json' with {type:'json'}
+import measurements from '../../assets/animations/m33c.json' with {type:'json'}
 import pawn from '../../assets/m33a.json' with {type:'json'}
 import { clip } from '../pawn/attack.ts'
 
@@ -35,12 +37,13 @@ for(const name of [boardDir,piecesDir]) assert.match(name, /^[a-z0-9][a-z0-9_-]{
 assert.equal(pawn.status,'approved')
 assert.deepEqual(clip,pawn.clip)
 const data = {}, manifest = {}
-const inputs={...sourceLock.inputs,'pawn.glb':pawn.sha256['pawn.glb'],
+const queenFile='fracture/queen.glb'
+const inputs={...sourceLock.inputs,[queenFile]:queen.sha256,'pawn.glb':pawn.sha256['pawn.glb'],
   'fracture/chips.glb':pawn.sha256['fracture/chips.glb']}
 for(const [name,expected] of Object.entries(inputs)){
   const board = name==='board.glb'
   const dir=pawn.sha256[name] ? '../m33a/'+pawn.take : board?boardDir:piecesDir
-  const source = await readFile(new URL(dir+'/'+name, base))
+  const source = await readFile(new URL(name===queenFile?'../m33c/'+queen.take+'/queen.glb':dir+'/'+name, base))
   assert.equal(hash(source),expected,name)
   const bytes = board ? resizeBoard(source) : source
   const sha256 = hash(bytes)
@@ -48,7 +51,7 @@ for(const [name,expected] of Object.entries(inputs)){
     const { doc } = unpack(bytes)
     assert.ok(doc.images?.every(image => !image.uri) ?? true)
     if(board)assert.equal(sha256,lock.sha256['board70.glb'],'board70.glb')
-    if(board || pawn.sha256[name]) {
+    if(board || pawn.sha256[name] || name===queenFile) {
       if(board)assert.ok(doc.nodes.some(n=>n.name==='Board64'))
       const { issues } = await validator.validateBytes(bytes)
       assert.equal(issues.numErrors + issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
@@ -74,12 +77,12 @@ await mkdir(out)
 await writeFile(new URL('board70.glb',out),Buffer.from(data['board.glb'],'base64'))
 const script = bundle.output.find(o=>o.type==='chunk')
 await writeFile(new URL('game.js',out),script.code)
-await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,combat:combat.metadata,
+await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,...measurements,combat:combat.metadata,
   pawn:{clip,sources,rate:48000}},null,2))
 await writeFile(new URL('combat.js',out),combat.script)
 await copyFile(new URL('game/index.html',web),new URL('m32.html',out))
 // Classic script so the same folder also works via file:// without a local server.
-for(const name of ['fracture/chips.glb','move.f32','pawn.f32'])data[name+'.sha256']=manifest[name].sha256
+for(const name of [queenFile,'fracture/chips.glb','move.f32','pawn.f32'])data[name+'.sha256']=manifest[name].sha256
 await writeFile(new URL('models.js',out),'window.models='+JSON.stringify(data)+';')
 for (const name of ['index.html','game.css']) await copyFile(new URL('game/'+name,web),new URL(name,out))
 await copyFile(new URL('node_modules/chess.js/LICENSE',web),new URL('chess.js-LICENSE.txt',out))

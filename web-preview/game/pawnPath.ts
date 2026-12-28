@@ -1,6 +1,8 @@
 import { MathUtils, Quaternion, Vector3 } from 'three'
 import { attack, clip, origin, target as end } from '../pawn/attack.ts'
 import { travel, turn } from './duel.ts'
+import { pairing } from './pairs.ts'
+import contact from '../../assets/animations/m33c.json' with {type:'json'}
 import { center } from './marks.ts'
 import { facing, planMotion } from './motion.ts'
 import type { Transaction } from './match.ts'
@@ -11,8 +13,8 @@ const forward=end.clone().sub(origin).normalize()
 const reach=origin.distanceTo(end)
 export const pawnSlide={from:clip.end,brake:91,to:96}
 
-export function isPawnFight({move,before}:Transaction) {
-  return move.captured==='p' && before.men.some(m=>m.square===move.from && m.type==='p')
+export function isPawnFight(tx:Transaction) {
+  return pairing(tx)?.attack==='squash'
 }
 
 export function planPawnFight(tx:Transaction) {
@@ -21,7 +23,7 @@ export function planPawnFight(tx:Transaction) {
   const final=after.men.find(m=>m.id===pawn.id)!
   // A legal capture removes exactly one identity, including en passant.
   const victim=before.men.find(m=>!after.men.some(n=>n.id===m.id))
-  if(!isPawnFight(tx) || victim?.type!=='p')throw Error('Thiếu Tốt bị ăn')
+  if(!isPawnFight(tx) || !victim || victim.type!==move.captured)throw Error('Sai mục tiêu của Tốt')
   const enPassant=victim.square!==move.to
   const start=center(move.from), target=center(victim.square), finish=center(move.to)
   const direction=target.clone().sub(start)
@@ -33,7 +35,8 @@ export function planPawnFight(tx:Transaction) {
   // (0.208 mm at -90°). Face the incoming pawn before the launch when
   // capturing en passant or freeing the king from a checking pawn.
   const resting=facing(before,victim)
-  const defending=enPassant || before.checkers.includes(victim.square) ? yaw+Math.PI : resting
+  const defending=victim.type==='q' ? yaw+MathUtils.degToRad(contact.queenYaw)
+    : enPassant || before.checkers.includes(victim.square) ? yaw+Math.PI : resting
   const {shifts}=planMotion(tx)
   const others=before.men.filter(m=>m!==pawn && m!==victim).map(man=>{
     const shift=enPassant ? undefined : shifts.get(man.id)

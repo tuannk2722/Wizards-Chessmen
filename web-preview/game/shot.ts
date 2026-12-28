@@ -5,7 +5,7 @@ import { cell } from './dimensions.ts'
 type View = PerspectiveCamera | OrthographicCamera
 // Blender samples, in the same local millimetres as the shatter pose.
 export type Visibility = {
-  probes:[number,number,number,number][]
+  probes:readonly (readonly number[])[]
   views:number[][]
 }
 type Setup = {
@@ -20,6 +20,7 @@ type Setup = {
   windows?:Map<Object3D,[number,number]>
   impactTime:number
   approachTime?:number
+  framing?:{height:number,distance:number}
   visibility?:Visibility
   flight?:{top:number,apexTime:number}
 }
@@ -121,7 +122,7 @@ export function createShot(setup:Setup) {
   const {attacker,target,point,bounds,pieces,obstructing,impactTime,start=attacker,approachTime=1.52}=setup
   let board=setup.camera
   const axis=target.clone().sub(attacker).setY(0).normalize()
-  const center=attacker.clone().lerp(target,.5).setY(point.y)
+  const center=attacker.clone().lerp(target,.5).setY(setup.framing?.height ?? point.y)
   const flight=setup.flight
   if(flight)center.y=flight.top/2
   const normal=up.clone().cross(axis)
@@ -130,7 +131,7 @@ export function createShot(setup:Setup) {
   const {hits,surrounded}=sightLines(setup)
   const aspect=()=>board.projectionMatrix.elements[5]/board.projectionMatrix.elements[0]
   const diameter=bounds.getSize(new Vector3()).y
-  const distance=()=>Math.max(.28,diameter*3.25,attacker.distanceTo(target)*3,.3/aspect(),
+  const distance=()=>Math.max(setup.framing?.distance ?? .28,diameter*3.25,attacker.distanceTo(target)*3,.3/aspect(),
     flight ? flight.top*2.2 : 0)
   const initial=new Spherical().setFromVector3(board.getWorldDirection(new Vector3()).negate())
   function candidate([angle,elevation,...metrics]:number[]) {
