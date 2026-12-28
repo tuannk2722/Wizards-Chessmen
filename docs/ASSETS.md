@@ -4,7 +4,9 @@
 
 ## Ranh giới sản xuất
 
-**Phòng tỷ lệ D.** Theo [ADR-053](decisions/053-scale-rook.md), dùng [khóa Xe d4](../assets/characters/rook/scale.json) cùng Tượng c4 và Mã b7 ở 100%. Giữ [bản đã duyệt](validation/scale-rook.md) trong `artifacts/scale-review/d4/`. [Tạo phòng mới](../README.md#scale-rook) bằng `--from-approved` để kế thừa nguyên tệp đã khóa. Giữ riêng thân liền bàn tay, vạt áo, hai ống tay, khiên liền quai và kiếm nguyên khối. `rook.json` ghi SHA, hai mức lưới, hệ trục hai bàn tay và ma trận xoay riêng của kiếm trong Blender. Giữ nguyên Xe của ván r1, kích thước chính thức thuộc E.
+**Bộ tỷ lệ E đã chốt.** Theo [ADR-054](decisions/054-scale.md), lấy phần trăm từ [khóa E](../assets/scale.json). Nhân đều cả cụm quanh tâm nghỉ, gồm ngai và đạo cụ đi cùng. Hai phe và các tư thế dùng chung hệ số. [Phòng E](../README.md#scale-balance) đọc thêm StandUp và SitDown của Hậu M2, dùng Posture của Vua trong r1. Dùng `--from-approved` để kế thừa. Xem [kết quả](validation/scale-balance.md). Ván r1 giữ nguyên đến khi mở F.
+
+**Phòng tỷ lệ D.** Theo [ADR-053](decisions/053-scale-rook.md), dùng [khóa Xe d4](../assets/characters/rook/scale.json) cùng Tượng c4 và Mã b7 ở 100%. Giữ [bản đã duyệt](validation/scale-rook.md) trong `artifacts/scale-review/d4/`. [Tạo phòng mới](../README.md#scale-rook) bằng `--from-rook` để kế thừa nguyên tệp đã khóa. Giữ riêng thân liền bàn tay, vạt áo, hai ống tay, khiên liền quai và kiếm nguyên khối. `rook.json` ghi SHA, hai mức lưới, hệ trục hai bàn tay và ma trận xoay riêng của kiếm trong Blender. Giữ nguyên Xe của ván r1, kích thước chính thức thuộc E.
 
 **Phòng tỷ lệ C.** Theo [ADR-052](decisions/052-scale-bishop.md), dùng [khóa Tượng c4](../assets/characters/bishop/scale.json) cùng Mã b7 ở 100%. Giữ `artifacts/scale-review/c4/` với `bishop.blend`, `bishop.glb`, `bishop.json`, phòng, số đo và bằng chứng. [Kiểm riêng A–C](../README.md#scale-bishop) bằng `--from-bishop`. Tượng giữ riêng thân, áo lễ, tay áo trái và phải, choàng, sách và trượng. Bản tĩnh chỉ dùng trong phòng tỷ lệ. Giữ nguồn M3B và Tượng trong ván r1.
 

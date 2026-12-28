@@ -7,10 +7,12 @@ import { boardScale, cell } from '../game/dimensions.ts'
 import { center, contactShadow } from '../game/marks.ts'
 import { facing, planMotion } from '../game/motion.ts'
 import { perspectiveFit, presets } from '../game/view.ts'
+import { royalStudy, balanceControls } from './scale-balance.ts'
 
 // Strip later studies at build time to reproduce the approved b7 and c4 rooms.
 declare const WITH_BISHOP:boolean
 declare const WITH_ROOK:boolean
+declare const WITH_BALANCE:boolean
 const byId = (id:string) => document.getElementById(id)!
 const select = (id:string) => byId(id) as HTMLSelectElement
 const input = (id:string) => byId(id) as HTMLInputElement
@@ -177,6 +179,7 @@ async function openRoom() {
     mountStatic(after,rook.scene)
   }
   const models = {before,after}
+  const royals = WITH_BALANCE ? await royalStudy(read) : null
   const metrics = {before:measure(before),after:measure(after)}
   const studios = {before:studio(board.scene),after:studio(board.scene.clone())}
   const renderer = new T.WebGLRenderer({canvas:document.querySelector('canvas')!,antialias:true,alpha:true})
@@ -196,6 +199,7 @@ async function openRoom() {
   let width = 1, height = 1
 
   function report() {
+    if (WITH_BALANCE) balance!.report()
     const type = piece.value
     const original = metrics.before[type], study = metrics.after[type], scale = ratio(type,'after')
     byId('metrics').innerHTML = (Object.keys(labels) as (keyof typeof labels)[]).map(key=>{
@@ -231,6 +235,10 @@ async function openRoom() {
       const group = new T.Group()
       const template = source.create(t,color)
       let figure = template
+      if (WITH_BALANCE && (t==='k' || t==='q')) {
+        if (select('actors').value.includes(t)) figure = royals!.mount(t,template)
+        figure.children[1].visible = input('chairs').checked
+      }
       if (WITH_BISHOP && isStatic() && which==='after') {
         figure.traverse(mesh=>{if (mesh instanceof T.Mesh) mesh.visible = !hidden.has(mesh.name)})
       }
@@ -277,6 +285,7 @@ async function openRoom() {
   }
 
   function pose() {
+    if (WITH_BALANCE && !isKnight()) return royals!.sample(+time.value)
     if (!isKnight()) return
     const {frame,weight} = plan.sample(+time.value/1000).find(t=>t.jump)!.jump!
     for (const v of versions) models[v].knight!.sample(frame,weight)
@@ -312,8 +321,8 @@ async function openRoom() {
       scaleY = Math.max(sy,sx*h/w)
     } else {
       // Both panes keep a common mm/pixel ratio, independent of the candidate dimensions.
-      const [sx,sy] = mode.value==='line' ? [.465,.17] : mode.value==='army' ? [.64,.54]
-        : WITH_BISHOP && isStatic() ? [.084,.118] : isKnight() ? [.119,.128] : [.182,.152]
+      const [sx,sy] = mode.value==='line' ? [.465,WITH_BALANCE ? .18 : .17] : mode.value==='army' ? [.64,.54]
+        : WITH_BISHOP && isStatic() ? [.084,.118] : isKnight() ? [.119,.128] : [.182,WITH_BALANCE ? .18 : .152]
       const detailSpan = ((WITH_BISHOP && isStatic()) || isKnight()) && angles[view.value]?.[3]
       scaleY = detailSpan ? detailSpan*Math.max(1,h/w) : Math.max(sy,sx*h/w)
     }
@@ -342,6 +351,7 @@ async function openRoom() {
     const azimuth = isBoard() ? T.MathUtils.degToRad(yaw)+(side.value==='w'?0:Math.PI) : 0
     controls.target.set(0,isBoard() ? preset?.distance ? 0 : -.036*boardScale*Math.sin(polar)
       : focus ?? .042*Math.sin(polar),0)
+    if (WITH_BALANCE && !isBoard() && !isKnight() && !isStatic()) controls.target.y=.056*Math.sin(polar)
     if (WITH_BISHOP && isStatic()) {
       const [, ,height=.048, ,x=0,z=0] = angles[view.value] ?? []
       controls.target.set(x,height,z).applyAxisAngle(new T.Vector3(0,1,0),-T.MathUtils.degToRad(yaw))
@@ -354,6 +364,7 @@ async function openRoom() {
 
   function refresh(reset=false) {
     report()
+    if (WITH_BALANCE) royals!.reset()
     versions.forEach(compose)
     pose()
     if (reset) home()
@@ -368,7 +379,8 @@ async function openRoom() {
 
   function advance(now:number) {
     const speed = +select('speed').value
-    elapsed += Math.max(0,now-last)*speed
+    if (WITH_BALANCE && !isKnight()) elapsed += Math.max(0,now-last)*speed*30/1000
+    else elapsed += Math.max(0,now-last)*speed
     last = now
     time.value = String(elapsed)
     pose()
@@ -495,7 +507,7 @@ async function openRoom() {
   }
   mode.onchange = () => {
     stop()
-    time.value='0'
+    if (!WITH_BALANCE || isKnight() || isStatic() || time.max!=='196') time.value='0'
     byId('pair').hidden = mode.value!=='pair'
     byId('motion').hidden = byId('detail').hidden = byId('inspection').hidden = !isKnight()
     for (const t of types) input('scale-'+t).parentElement!.hidden = isKnight() && t!=='n'
@@ -528,10 +540,12 @@ async function openRoom() {
     }
     if (isKnight()) piece.value='n'
     if (mode.value==='pair') piece.value=select('a').value
+    if (WITH_BALANCE) balance!.layout(isKnight(),isStatic(),plan.travel*1000)
     view.value = isBoard() || mode.value==='army' ? '63' : WITH_BISHOP && isStatic() ? 'front' : 'oblique'
     refresh(true)
   }
   select('a').onchange = select('b').onchange = event => {
+    if (WITH_BALANCE) balance!.layout(false,false,plan.travel*1000)
     piece.value = (event.target as HTMLSelectElement).value
     refresh()
   }
@@ -547,10 +561,12 @@ async function openRoom() {
     renderer.setSize(width,height,false)
     draw()
   }
+  const balance = WITH_BALANCE ? balanceControls(()=>refresh(),stop,after.create,royals!) : null
   resize()
   mode.dispatchEvent(new Event('change'))
   new ResizeObserver(resize).observe(stage)
   Object.assign(window,{review:{before,after,metrics,areas,plan,renderer,get camera(){return camera}}})
+  if (WITH_BALANCE) Object.assign((window as Window & {review?:object}).review!,{studios})
   status.hidden = true
   document.body.dataset.ready = 'true'
 }

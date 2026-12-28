@@ -6,25 +6,34 @@ import lock from '../../assets/m33cd.json' with { type:'json' }
 import approved from '../../assets/characters/knight/scale.json' with { type:'json' }
 import bishopLock from '../../assets/characters/bishop/scale.json' with { type:'json' }
 import rookLock from '../../assets/characters/rook/scale.json' with { type:'json' }
+import scale from '../../assets/scale.json' with { type:'json' }
 import parts from '../../assets/sources/parts.json' with { type:'json' }
 import { cell, knightScale } from '../game/dimensions.ts'
 import { hash, unpack } from './glb.mjs'
 
 const [name, flag, ...extra] = process.argv.slice(2)
 const verify = name === '--verify'
-const inherit = ['--from-approved','--from-bishop','--from-knight'].includes(flag)
+const fromScale = flag === '--from-approved' || flag === '--balance'
+const inherit = fromScale || ['--from-rook','--from-bishop','--from-knight'].includes(flag)
 assert.ok(!extra.length && (!flag || ((inherit || flag === '--bishop' || flag === '--rook') && !verify)))
-const locked = [approved.take, bishopLock.take, rookLock.take]
+const locked = [approved.take, bishopLock.take, rookLock.take, scale.take]
 if (!verify) {
   assert.match(name, /^[a-z0-9][a-z0-9_-]{0,40}$/i)
-  assert.ok(!locked.includes(name.toLowerCase()), 'Bản đã chốt. Dùng tên lượt mới.')
+  // Only fresh inheritance (exclusive mkdir below) may create the E room.
+  assert.ok(!locked.includes(name.toLowerCase()) || (fromScale && name===scale.take),
+    'Bản đã chốt. Dùng tên lượt mới.')
 }
 const web = new URL('../', import.meta.url)
 const source = new URL('../artifacts/m31/' + lock.take + '/', web)
 const root = new URL('../artifacts/scale-review/', web)
 const knightDir = new URL(approved.take + '/', root)
+assert.equal(scale.stage,'E')
+assert.equal(scale.rookTake,rookLock.take)
+assert.equal(scale.bishopTake,bishopLock.take)
+assert.deepEqual(Object.keys(scale.percent).sort(),['b','k','n','p','q','r'])
+assert.ok(Object.values(scale.percent).every(v=>Number.isInteger(v) && v>=70 && v<=130))
 assert.equal(rookLock.bishopTake, bishopLock.take)
-for (const piece of [bishopLock,rookLock]) {
+for (const piece of [bishopLock,rookLock,scale]) {
   assert.equal(piece.status, 'approved')
   assert.equal(piece.knightTake, approved.take)
   assert.equal(piece.sourceTake, lock.take)
@@ -50,7 +59,8 @@ function staticModel(piece, glb) {
 for (const take of verify ? locked : [name]) {
   const out = new URL(take + '/', root)
   const read = path => readFile(new URL(path, inherit ? knightDir : out))
-  const rook = verify ? take === rookLock.take : flag === '--from-approved' || flag === '--rook'
+  const balance = verify ? take === scale.take : fromScale
+  const rook = balance || (verify ? take === rookLock.take : flag === '--from-rook' || flag === '--rook')
   const bishop = rook || (verify ? take === bishopLock.take : flag === '--from-bishop' || flag === '--bishop')
   if (!verify && !inherit && !rook) {
     const files = await readdir(out)
@@ -132,9 +142,15 @@ for (const take of verify ? locked : [name]) {
     assert.equal(piece.radius, approved.radiusMm)
     for (const team of ['w','b']) assert.equal(piece.jumps[team].track.length, 73)
   }
+  if (balance) {
+    // r1 already contains the full King Posture clip and the Queen's seated pose.
+    const { queenRuntime } = await import('./queen-m2.mjs')
+    const { data } = await queenRuntime()
+    addition += 'window.rise=' + JSON.stringify({StandUp:data.StandUp,SitDown:data.SitDown}) + ';'
+  }
   const [bundle] = await build({
     root:fileURLToPath(web), configFile:false, publicDir:false,
-    define:{ WITH_BISHOP:JSON.stringify(bishop), WITH_ROOK:JSON.stringify(rook) },
+    define:{ WITH_BISHOP:JSON.stringify(bishop), WITH_ROOK:JSON.stringify(rook), WITH_BALANCE:JSON.stringify(balance) },
     build:{ write:false, target:'es2022', lib:{entry:'study/scale-review.ts',formats:['iife'],name:'ScaleReview'} }
   })
   const html = await readFile(new URL('study/scale-review.html', web), 'utf8')
@@ -145,7 +161,8 @@ for (const take of verify ? locked : [name]) {
     'candidate.js': 'window.candidate="' + candidate.toString('base64') + '";' + addition,
     'room.js': bundle.output.find(o => o.type === 'chunk').code,
     'chess.js-LICENSE.txt': await readFile(new URL('node_modules/chess.js/LICENSE', web)),
-    'index.css': await readFile(new URL('study/scale-review.css', web)),
+    'index.css': await readFile(new URL('study/scale-review.css', web),'utf8')
+      + (balance ? await readFile(new URL('study/scale-balance.css',web),'utf8') : ''),
     'index.html': html.replaceAll('{{knight}}', label)
   }
   if (inherit) {

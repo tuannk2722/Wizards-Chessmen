@@ -262,10 +262,16 @@ const pinnedRook=rook && hash(rook)===rookLock.sha256['rook.glb']
 const rookLabel=pinnedRook ? 'Xe '+rookLock.take : rook ? 'Xe thử' : 'Xe'
 const knightLabel=hash(candidate)===knightLock.sha256['knight.glb'] ? 'Mã '+knightLock.take : 'Mã thử'
 const bishopLabel=pinned ? 'Tượng '+bishopLock.take : bishop ? 'Tượng thử' : 'Tượng'
-const payload='window.candidate="'+candidate.toString('base64')+'";'
+let payload='window.candidate="'+candidate.toString('base64')+'";'
   +(bishop?'window.bishop="'+bishop.toString('base64')+'";':'')
   +(rook?'window.rook="'+rook.toString('base64')+'";':'')
 if (rook) assert.ok(pinned && hash(candidate)===knightLock.sha256['knight.glb'])
+if (process.argv[3]==='--balance') {
+  assert.ok(pinnedRook)
+  const { queenRuntime } = await import('../scripts/queen-m2.mjs')
+  const { data } = await queenRuntime()
+  payload+='window.rise='+JSON.stringify({StandUp:data.StandUp,SitDown:data.SitDown})+';'
+}
 assert.equal(hash(await readFile(new URL('candidate.js',dir))),hash(payload))
 const models=await readFile(new URL('../artifacts/m31/'+lock.take+'/models.js',root))
 assert.equal(hash(models),lock.sha256['models.js'])

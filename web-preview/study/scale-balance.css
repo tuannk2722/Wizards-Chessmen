@@ -1,0 +1,15 @@
+h1,h2,#split { font-family:"Times New Roman",serif }
+#stand { background:var(--gold); color:#14221c }
+#royal { display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap;
+  background:#142722; padding:8px 10px 0; font-size:14px }
+#heights { color:var(--gold) }
+#royal select { min-height:32px; padding:4px 6px }
+#motion { padding:8px 12px }
+#frame { min-width:96px }
+#scales label { min-height:28px }
+section { padding:12px 18px }
+@media (max-height:800px) {
+  main > p { display:none }
+  #tools { padding-top:6px }
+  main { padding-bottom:6px }
+}
