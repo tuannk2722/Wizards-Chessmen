@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "pawn:check": "node scripts/m33a-lock.mjs",
     "game": "tsc -p game && node scripts/m31.mjs",
     "game:check": "node scripts/m31-lock.mjs",
     "game:test": "node --test tests/m31.test.mjs tests/m32.test.mjs tests/shot.test.mjs tests/duelAudio.test.mjs",

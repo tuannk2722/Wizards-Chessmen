@@ -4,6 +4,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.2 r6 chơi 
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
+**M3.3A · Đã chốt [Tốt r2](assets/m33a.json).** Mở `artifacts/m33a/r2/final/index.html` trong Chrome. [Thử đòn và dựng lại](#m33a) · [Biên bản duyệt và giới hạn](docs/validation/m33a.md#chot)
+
 **M3.2 · Đã chốt [r6](assets/m32.json).** Mở `artifacts/m31/m32-r6/index.html` trong Chrome. Tắt **Đi tức thì** để xem hướng đón, góc chiến đấu, vỡ và xoay chiếu. Trang `m32.html` vẫn dùng thế b8 ăn e5, Tốt d4 ăn lại. [Cách thử và dựng](#m32) · [Kết quả](docs/validation/m32-r6.md)
 
 **Đối chiếu M3.1 r6b, ô 70 mm.** Mở `artifacts/m31/r6b/index.html` bằng Chrome, tắt **Đi tức thì** để xem chuyển động. Cùng thư mục có `board70.glb` và video `chess70.mp4` ở 1× và 0,25×. [Điều khiển và kiểm khóa](#m31) · [Kết quả và giới hạn](docs/validation/m31-70.md)
@@ -22,6 +24,40 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.2 r6 chơi 
 | Làm sao tạo dáng, chuyển động và xử lý tiếp xúc? | [Sản xuất animation](docs/ANIMATION.md) · [Kế hoạch 6](docs/STAGE-6.md) |
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
+
+<a id="m33a"></a>
+## M3.3A · Tốt và The Stone Squasher
+
+Trong **Đòn đánh**, bấm **Phát**, đổi tốc độ hoặc kéo thanh thời gian. **Điểm chạm** đưa về F44. Đế tiếp tục nghiền đến F49 rồi tì hẳn trên bàn. Đổi phe và đổi mục tiêu giữa Tốt, khối 40 mm và 90 mm. Trong **Vật liệu**, dùng **So với M3.2** để giữ nguyên góc khi so lưới cũ và mới. Trong **Mặt gãy**, kéo về 0 để ghép đủ 12 mảnh. **Toàn bàn** cho xem thế khai cuộc tĩnh. Kéo chuột để xoay, cuộn để thu phóng.
+
+Trong `artifacts/m33a/r2/final/`, giữ HTML, CSS, hai JS và giấy phép cùng nhau. Xem `qa/PAWN_ATK_01.mp4` ở 1× rồi 0,25×. Cảnh dựng và đòn rời ở `blender/PAWN_ATK_01.blend` và `blender/PAWN_ATK_01.glb`. Xem [biên bản](docs/validation/m33a.md) để phân biệt số khung Blender và Chrome. Chưa ghép vào ván.
+
+Kiểm bản đã duyệt bằng `npm.cmd --prefix web-preview run pawn:check`. Lệnh chỉ đọc kiểm hai nguồn, gói r2, cảnh Blender và chứng cứ ngoài Git. [ADR-048](docs/decisions/048-pawn.md) chốt 6.000 tam giác cho một Tốt, hai phe dùng chung lưới và nhịp đánh. Các lệnh tạo tệp từ chối tên `r2`.
+
+Dựng từ gốc sau [thiết lập](#setup). Cần nguồn M3B centered, Tốt trước hàn, thư mục quân và bàn đã khóa M3.1, Python ngoài Blender có NumPy, SciPy, Pillow, các gói theo lockfile và Chrome. Dùng FFmpeg cho `--video`. Chọn tên `$take` mới và giữ `$run = 'final'` để so 16 tệp và nội dung manifest với khóa. Tên lượt và trạng thái `review` được kiểm riêng. Hai BLEND và ảnh QA của lượt dựng lại không cần trùng từng byte.
+
+~~~powershell
+$take = 'pawn-next'
+$run = 'final'
+npm.cmd --prefix web-preview run game:check
+if ($LASTEXITCODE) { throw 'Khóa ván' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m33a.py -- $take model
+if ($LASTEXITCODE) { throw 'Tốt' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m33a.py -- $take fracture
+if ($LASTEXITCODE) { throw 'Mảnh' }
+web-preview/node_modules/.bin/tsc.cmd -p web-preview/pawn
+if ($LASTEXITCODE) { throw 'TypeScript' }
+node --test web-preview/tests/pawn.test.mjs
+if ($LASTEXITCODE) { throw 'Đường đi' }
+node web-preview/scripts/m33a.mjs $take $run
+if ($LASTEXITCODE) { throw 'Đóng gói' }
+blender -b -t 3 --factory-startup --disable-autoexec --python-exit-code 1 -P blender/tools/m33a.py -- $take review $run
+if ($LASTEXITCODE) { throw 'Tiếp xúc và xuất đòn' }
+npm.cmd --prefix web-preview run pawn:check -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng khác khóa Tốt r2' }
+node web-preview/tests/m33a.mjs $take $run qa --video
+if ($LASTEXITCODE) { throw 'Kiểm Tốt trong Chrome' }
+~~~
 
 <a id="m32"></a>
 ## M3.2 · Hậu ăn Mã trong ván

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tốt · The Stone Squasher · Wizard’s Chessmen</title>
+<link rel="stylesheet" href="review.css">
+<header>
+  <h1>Wizard’s Chessmen</h1>
+  <nav aria-label="Xem Tốt">
+    <button data-mode="attack">Đòn đánh</button><button data-mode="pair">Vật liệu</button>
+    <button data-mode="chips">Mặt gãy</button><button data-mode="board">Toàn bàn</button>
+  </nav>
+</header>
+<main>
+  <canvas></canvas>
+  <aside><small>TỐT &nbsp; / &nbsp; M3.3A</small><h2>The Stone Squasher</h2><div id="detail"></div></aside>
+  <div id="error" role="status">Đang chuẩn bị bàn đá…</div>
+  <div id="tools">
+    <select id="height" aria-label="Mục tiêu"><option value="pawn">Tốt · 59 mm</option><option value="40">Khối · 40 mm</option><option value="90">Khối · 90 mm</option></select>
+    <button id="side">Đổi phe</button>
+    <button id="baseline" hidden>So với M3.2</button>
+    <button id="angle">Đặt lại góc</button>
+  </div>
+</main>
+<footer>
+  <div id="transport">
+    <button id="play">Phát</button>
+    <select id="speed" aria-label="Tốc độ"><option value="1">1×</option><option value=".5">0,5×</option><option value=".25">0,25×</option></select>
+    <input id="time" type="range" min="0" max="84" step=".5" value="0" aria-label="Khung hình">
+    <output></output>
+    <button id="hit">Điểm chạm</button>
+  </div>
+  <div id="spread" hidden>Tách mảnh <input id="gap" aria-label="Tách mảnh" type="range" min="0" max="100" value="64"></div>
+  <p>Kéo để xoay · Cuộn để thu phóng</p>
+</footer>
+<script src="data.js"></script>
+<script src="review.js"></script>
+</html>

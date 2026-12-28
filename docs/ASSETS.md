@@ -4,6 +4,8 @@
 
 ## Ranh giới sản xuất
 
+[Tốt M3.3A r2](decisions/048-pawn.md) dùng [khóa riêng](../assets/m33a.json). Dựng từ `assets/masters/m3b/centered/pawn.blend` theo [lệnh M3.3A](../README.md#m33a). Trong `artifacts/m33a/r2/`, `pawn.glb` có hai vật liệu dùng chung ba ảnh 1K. `fracture/chips.glb` chứa 12 mảnh. `fracture/gauge.glb` chỉ dùng đo. Giữ `model.blend`, `textures/`, `final/` và chứng cứ trong khóa. Bản Tốt màu đỉnh trong M3.1 và M3.2 dùng để đối chiếu khi xem r2.
+
 [M3.2 r6](validation/m32-r6.md) theo [khóa ván](../assets/m32.json) ghép các nguồn bàn và quân bên dưới với [M2 r3](../assets/animations/m2.json), đòn gốc 6E, hai WAV và các mốc va [xa](../assets/animations/m32.json), [sát thẳng và sát chéo](../assets/animations/m32-near.json). R6 bổ sung [tiếp xúc theo hướng Mã](../assets/animations/m32-yaw.json) và [mẫu tầm nhìn](../assets/animations/m32-views.json) dựng từ GLB đã kiểm mã băm. Trong `artifacts/m31/m32-r6/`, giữ `combat.js` cạnh `models.js` và các tệp game. Xem nguồn, SHA-256, kích thước và mốc âm trong `manifest.json`. Không dùng ảnh, video hoặc số đo QA để đóng gói game.
 
 Phần bàn và quân kế thừa [khóa M3.1 r6b](../assets/m31-70.json) theo [ADR-044](decisions/044-board-motion.md). Dựng `board70.glb` bằng cách nhân ba nút gốc của bàn 60 mm với 7/6. Trong ván, Mã dùng tỷ lệ đồng đều 0,87 và phát K03 khi cả hai lối bị chặn. Giữ chuẩn 60 mm trong hợp đồng nguồn và các kết quả lịch sử bên dưới.

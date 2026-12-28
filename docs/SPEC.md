@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 28/12/2026 khi chủ dự án duyệt và đóng M3.2. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 28/12/2026 khi chủ dự án duyệt và đóng M3.3A. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -25,7 +25,9 @@ Cập nhật ngày 28/12/2026 khi chủ dự án duyệt và đóng M3.2. Đây 
 | Đã chốt M3.1 r6b ngày 27/12/2026 | Chủ dự án duyệt [r6b](validation/m31-70.md) làm [bản chuẩn M3.1](../assets/m31-70.json) theo [ADR-044](decisions/044-board-motion.md). Bàn 560 × 560 mm, ô 70 mm, hướng theo phe và Vua đối phương, trượt, nhường đường chéo, Mã thử hai đường chữ L rồi nhảy K03 khi cả hai bị chặn. VIS-02, VIS-04, CAM-01, ANIM-04–05 và phần đã kiểm của T-07–15. Giữ r5 để đối chiếu và các cảnh riêng. |
 | Đã đóng M3.2 ngày 28/12/2026 | Chủ dự án duyệt toàn bộ [r6](validation/m32-r6.md) làm [bản chuẩn nội bộ hiện hành](../assets/m32.json). [ADR-045](decisions/045-game-combat.md) ghép Hậu ăn Mã vào ván 70 mm cho cả hai phe. [ADR-046](decisions/046-near-and-check.md) quy định đánh sát ô tại chỗ, bỏ tiếng tiếp cận, xoay chiếu tại đích và Vua nhìn lại. [ADR-047](decisions/047-duel-presentation.md) chốt tiếng va, hướng đón, chuẩn bị vỡ và góc máy sau [điều tra r5](validation/m32-r5-audit.md). Giữ cảnh riêng và các khóa trước. |
 | Phạm vi M3.2 | GAME-03, 06, UX-03–05, ANIM-04, 07–08, 11, PHYS-01–05, FX-01–03, CAM-02–05, NFR-04, 06–07 trong [phần đã kiểm](validation/m32-r6.md#chot). Chưa nghiệm thu toàn M3. |
-| Chưa mở | M3.3–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
+| Đã đóng M3.3A ngày 28/12/2026 | Chủ dự án duyệt [Tốt r2 sau chỉnh cú giáng](validation/m33a.md#chot). [ADR-048](decisions/048-pawn.md) và [khóa r2](../assets/m33a.json) áp dụng cho Ivory, Crimson, 16 Tốt trên bàn tĩnh, PAWN_ATK_01 theo chiều cao và mẫu vỡ 12 mảnh. Giữ các giới hạn vật lý và hiệu năng đã ghi. Ván chơi vẫn là M3.2 r6. |
+| Phạm vi M3.3A | Phần Tốt đã thử của VIS-02–04, 06–07, ASSET-06–07, ANIM-03–04, 08, PHYS-01–02, 04–05, FX-01, NFR-03, 05–06. Chưa nghiệm thu toàn M3. |
+| Chưa mở | M3.3B–D, M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 
@@ -70,7 +72,7 @@ M0–M5 là các kết quả sản phẩm. 0–6 là các đợt làm kỹ thu�
 | Tượng | Áo lễ, trượng, sách. Kiểm mốc từ cảnh áo choàng, hai vạt, tay ôm sách, hướng cầm trượng. |
 | Xe | Chiến binh mang kiếm và khiên. Kiểm quai khiên, cổ tay, khoảng xoay hẹp và quân kề. |
 | Mã | [48.000 tam giác](validation/knight-runtime.md) cho cả cụm. Ngựa dài theo chiều sâu khoảng 55 mm, kỵ sĩ, yên, bàn đạp, giáo, khiên. Cùng gốc chuyển động, kiểm tì yên, chân, tay và khoảng vượt chướng ngại. |
-| Tốt | Khối cứng có UV. Giữ mẫu trước hàn. Kiểm đường bao, điểm chạm bàn, giảm lưới và phong cấp. |
+| Tốt | [Khối cứng 6.000 tam giác](decisions/048-pawn.md), UV và ba ảnh 1K cho hai phe. Đòn PAWN_ATK_01 chạm F44, đáp F49 ở 30 Hz. Giữ mẫu trước hàn. Kiểm lại tiếp xúc và phong cấp khi tích hợp. |
 
 ## Tra cứu và nghiệm thu
 

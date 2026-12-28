@@ -1,5 +1,7 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
+Với [Tốt M3.3A r2](validation/m33a.md#chot), chạy [`pawn:check`](../README.md#m33a) rồi dựng từ nguồn sang lượt mới. So `pawn:check -- <lượt>` trước khi ghi ảnh Chrome ở lượt đó. Kiểm 169 mẫu, F44 và F49 ở 30 Hz, ba cao độ, hai phe, thứ tự vỡ, tua ngược, tốc độ thường và chậm, 16 Tốt trên bàn tĩnh. Giữ ảnh, video, cảnh Blender đã duyệt và số đo cũ để đối chiếu.
+
 Với [M3.2 r6](validation/m32-r6.md#chot), chạy `game:check` để kiểm các bản chuẩn. Dựng vào thư mục mới rồi dùng `game:check -- <lượt>` so chín tệp với [khóa r6](../assets/m32.json) trước khi chạy [kiểm tích hợp](../README.md#m32). So marker với BVH, kiểm giao với quân kề, khớp 16 tâm mảnh, xung với Tốt, đỉnh âm, chiếu camera, chuyển lượt, ván mới và lỗi dữ liệu. Tách đo Chrome thời gian thật khỏi thử bước dài, video theo khung và phép thử vật lý không dựng hình.
 
 Khi sửa trình diễn, kiểm góc Mã theo thế, giữ hướng quân nhường, tia vùng va hai mặt, thời gian vào và trả máy. Đo năng lượng sau tăng giảm âm khi ngắt đồng hồ hoặc khựng hình. Đếm chương trình WebGL trước và sau lần vỡ đầu trên bàn đủ quân.

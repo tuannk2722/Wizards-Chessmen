@@ -22,6 +22,8 @@ Theo [ADR-044](decisions/044-board-motion.md), bàn mới có biên ±280 mm. T�
 
 ## M3.2 · Hậu ăn Mã trong ván
 
+[Tốt M3.3A r2](decisions/048-pawn.md) có [trang riêng](../README.md#m33a) cho hai phe, đòn đánh và mẫu vỡ. Bàn 32 quân ở đó là cảnh tĩnh. Ván r6 vẫn dùng Tốt theo khóa M3.1 và chỉ ghép đòn Hậu ăn Mã.
+
 Theo [ADR-047](decisions/047-duel-presentation.md), Mã chọn hướng đã đo gần góc đứng nhất. Quân nhường chéo giữ nguyên hướng khi đủ chỗ. Camera xét hai nhân vật, đường ngai, điểm va, quân chắn và quãng xoay, giữ một cú máy. Game chuẩn bị trước chương trình vẽ mảnh. Nếu đồng hồ âm ngừng gần va, trình diễn có thể chờ tối đa một giây rồi tiếp tục. Tạm dừng, bỏ qua và tắt âm vẫn ưu tiên lệnh người chơi.
 
 Theo [ADR-046](decisions/046-near-and-check.md), Hậu ở ô kề Mã theo hàng, cột hoặc đường chéo đứng dậy tại chỗ. Chỉ có tiếng trượt khi thực sự trượt. Sau khi đến tâm ô đích, các quân chiếu xoay tại chỗ về Vua, Vua bị chiếu xoay nhìn quân chiếu. Khi chiếu đôi, ưu tiên nhìn quân chiếu vừa đi. Khi chiếu mở, Vua nhìn quân vừa được thông đường. Hết chiếu, tính lại hướng theo thế cờ.

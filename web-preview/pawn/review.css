@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px "Segoe UI",sans-serif;background:#091714;color:#eee6d0;--gold:#e3bf7c;--line:#e6c38845}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,nav,#transport,#spread,#tools{display:flex;align-items:center;gap:10px}
+header,footer{padding:14px 3vw;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+h1,h2{font:normal 26px Georgia,serif;margin:0;color:#fff0cf}
+h1{font-variant:small-caps;letter-spacing:1px}
+h2{margin:6px 0}
+small{letter-spacing:2px;color:var(--gold)}
+button,select{border:1px solid var(--line);border-radius:5px;background:#112720;color:inherit;padding:9px 15px;cursor:pointer;font:inherit}
+nav button{background:none;border-color:transparent}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true],#play{background:var(--gold);color:#11211e;font-weight:600}
+main{position:relative;min-height:0;background:radial-gradient(ellipse at center,#41554a,#122a26 66%,#091714)}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+aside,#tools,#error{position:absolute;top:20px}
+aside{left:3vw;pointer-events:none;background:#071613de;padding:14px 20px;border-left:2px solid var(--gold);border-radius:2px}
+#tools{right:3vw;flex-wrap:wrap;justify-content:end}
+#error{top:48%;width:100%;text-align:center;pointer-events:none}
+footer{border-top:1px solid var(--line);min-height:74px}
+#transport,#spread{flex:1}
+#play{width:112px}
+input{flex:1;accent-color:var(--gold);cursor:pointer;min-width:90px}
+output{font-variant-numeric:tabular-nums;width:155px;text-align:center}
+p,#detail{color:#c5cebf;font-size:14px;margin:0}
+p{margin-left:auto}
+[hidden]{display:none!important}
+@media(max-width:980px){header{padding:8px 2vw}h1{font-size:21px}h2{font-size:20px}button,select{font-size:14px;padding:7px 9px}p{display:none}aside{padding:8px 12px}#tools{max-width:40%}}
+@media(max-width:670px){header{justify-content:center}nav{gap:0}#transport{flex-wrap:wrap}#time{order:-1;flex-basis:100%}footer{padding:8px}#tools{top:auto;bottom:8px;max-width:100%}#play{width:80px}output{width:auto;flex:1}aside{top:8px}}

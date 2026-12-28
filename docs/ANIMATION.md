@@ -1,5 +1,7 @@
 # Sản xuất chuyển động cho tượng chạm cổ
 
+[Tốt M3.3A r2](decisions/048-pawn.md) dùng một gốc cứng cho cả hai phe. Đế đạt đỉnh bằng cao độ chạm cộng 46 mm ở F38, chạm F44 và dừng F49 ở 30 Hz. Trong [cảnh Blender](validation/m33a.md#chot) tương ứng F76, F88 và F98 ở 60 Hz. Đòn rời mang sẵn dịch chuyển gốc cho mục tiêu Tốt. Dùng [quỹ đạo theo chiều cao](../web-preview/pawn/attack.ts) để dựng lại với mục tiêu khác.
+
 Dựng chuyển động Hậu trên Master Rig Front. Duyệt hiển thị mới ở [Hậu M2](decisions/040-queen-m2.md) với 16 clip 6C gốc. Dùng 20k cho hồi quy các bài đã khóa.
 
 Với [Vua M2](decisions/041-king-m2.md), dùng tư thế tay khép 9,5° và khuỷu gập 19° làm nền. Chỉ cộng dao động và trễ pha khi di chuyển. Chuyển dần về tư thế này sau khi nhả tay vịn, giữ tay phải theo chuôi trong Handle. Tư thế gắn xương ở 4B vẫn dùng để tính trọng số. Khi kiểm dáng mặc định, xem F0 trong runtime.blend và mở GLB riêng khi chưa phát clip.
