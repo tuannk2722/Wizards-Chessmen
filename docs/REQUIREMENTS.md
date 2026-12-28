@@ -119,6 +119,7 @@ Chuyển từ SPEC v0.1.1 tại `ab5e07a`, giữ mã để tra cứu độc lậ
 |---|---|---|
 | FX-01 | MUST M2 | Bụi nhỏ, mảnh vụn và nhấn va chạm đồng bộ marker. Không che động tác bằng vụ nổ nhiều màu. |
 | FX-02 | MUST M2 | Theo [ADR-042](decisions/042-m2.md), chỉ dùng `Queen_Move.wav` cho đoạn trượt, hãm và dừng, `Queen_Impact.wav` cho va, vỡ và lắng. Đỉnh va trùng Impact. Trong ván, bỏ tiếng trượt đầu khi đánh sát ô theo [ADR-046](decisions/046-near-and-check.md) và bảo vệ đoạn va khi đổi tốc độ theo [ADR-047](decisions/047-duel-presentation.md). |
+| FX-02 · M3 | MUST M3 | Theo [ADR-049](decisions/049-pawn-combat-sound.md), dùng `Queen_Move.wav` cho các quân khi di chuyển, có khởi động, hãm và dừng. Với PAWN_ATK_01 cần nghe rõ bật, chạm, vỡ và tiếp đất. Giữ bản phối Hậu ăn Mã. |
 | FX-03 | MUST M3 | Tắt và chỉnh âm lượng. Mở âm qua thao tác người dùng. Vẫn chạy khi thiếu âm thanh. |
 | FX-04 | SHOULD M4 | Âm thanh định vị, biến thể cao độ, âm nền theo phòng, giới hạn tần suất tiếng va. |
 

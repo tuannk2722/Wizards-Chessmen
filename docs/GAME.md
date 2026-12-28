@@ -2,6 +2,8 @@
 
 Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.2 r6](validation/m32-r6.md#chot) kế thừa [M3.1 r6b](validation/m31-70.md), dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Quân trượt ở tư thế nghỉ, riêng Mã có động tác nhảy K03 khi bị chặn cả hai lối. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
 
+[M3.3B](decisions/049-pawn-combat-sound.md) đã ghép Tốt ăn Tốt vào ván. Quân bị ăn được xác định theo định danh kể cả khi bắt qua đường. Tiếng trượt chung theo quãng thực đi của cả sáu loại, tiếng đánh của Tốt theo F23, F44 và F49. **Đi tức thì** bỏ cả cảnh lẫn âm. Xem [bản duyệt và giới hạn](validation/m33b.md).
+
 ## Điều khiển hai người M3.1
 
 Sau khi trình diễn xong hoặc bỏ qua, máy quay hướng ngay về phe đến lượt. Trong lúc dừng, người vừa đi vẫn điều khiển máy quay của mình. Với **Đi tức thì**, bàn đổi hướng khi ghi nước. Khi bàn 3D gặp lỗi, thứ tự ô của bàn 2D cũng theo lượt. Hai [góc cá nhân](../web-preview/game/view.ts) tách khỏi luật và chỉ tồn tại trong ván. Không có thao tác lật bàn thủ công.

@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 28/12/2026 khi chủ dự án duyệt và đóng M3.3A. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 28/12/2026 khi chủ dự án duyệt và đóng M3.3B. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -23,11 +23,12 @@ Cập nhật ngày 28/12/2026 khi chủ dự án duyệt và đóng M3.3A. Đây
 | Đã đóng M2 ngày 27/12/2026 | Chủ dự án duyệt [b8e5 r3](validation/m2.md) làm cảnh chuẩn. M2.1 đo trên Mã nghỉ, M2.2 vỡ 16 mảnh với Rapier, M2.3 hồi phục, điều khiển, hai WAV và kiểm T-03–06, T-19. [ADR-042](decisions/042-m2.md) ghi thay đổi đường đi và FX-02. Giữ r12, combat2 và khóa nhân vật. [Khóa cảnh](../assets/animations/m2.json) dùng cho bản nội bộ. |
 | Đã chốt M3.1 ngày 27/12/2026 | Chủ dự án tạm duyệt [r5](validation/m31.md#r5) làm [bản chuẩn nội bộ](../assets/m31.json). Hai người cùng máy, 32 quân Ivory và Crimson ở tư thế nghỉ, bàn đá phẳng 480 × 480 mm, ô 60 mm, GAME-01–07, UX-04, CAM-01 theo [ADR-043](decisions/043-game.md). Giữ luật độc lập, lịch sử, bảng cố định và bốn góc theo lượt. Giữ [giới hạn đã ghi](validation/m31.md). Chưa nghiệm thu toàn M3. |
 | Đã chốt M3.1 r6b ngày 27/12/2026 | Chủ dự án duyệt [r6b](validation/m31-70.md) làm [bản chuẩn M3.1](../assets/m31-70.json) theo [ADR-044](decisions/044-board-motion.md). Bàn 560 × 560 mm, ô 70 mm, hướng theo phe và Vua đối phương, trượt, nhường đường chéo, Mã thử hai đường chữ L rồi nhảy K03 khi cả hai bị chặn. VIS-02, VIS-04, CAM-01, ANIM-04–05 và phần đã kiểm của T-07–15. Giữ r5 để đối chiếu và các cảnh riêng. |
-| Đã đóng M3.2 ngày 28/12/2026 | Chủ dự án duyệt toàn bộ [r6](validation/m32-r6.md) làm [bản chuẩn nội bộ hiện hành](../assets/m32.json). [ADR-045](decisions/045-game-combat.md) ghép Hậu ăn Mã vào ván 70 mm cho cả hai phe. [ADR-046](decisions/046-near-and-check.md) quy định đánh sát ô tại chỗ, bỏ tiếng tiếp cận, xoay chiếu tại đích và Vua nhìn lại. [ADR-047](decisions/047-duel-presentation.md) chốt tiếng va, hướng đón, chuẩn bị vỡ và góc máy sau [điều tra r5](validation/m32-r5-audit.md). Giữ cảnh riêng và các khóa trước. |
+| Đã đóng M3.2 ngày 28/12/2026 | Chủ dự án duyệt toàn bộ [r6](validation/m32-r6.md) làm [bản chuẩn M3.2](../assets/m32.json). [ADR-045](decisions/045-game-combat.md) ghép Hậu ăn Mã vào ván 70 mm cho cả hai phe. [ADR-046](decisions/046-near-and-check.md) quy định đánh sát ô tại chỗ, bỏ tiếng tiếp cận, xoay chiếu tại đích và Vua nhìn lại. [ADR-047](decisions/047-duel-presentation.md) chốt tiếng va, hướng đón, chuẩn bị vỡ và góc máy sau [điều tra r5](validation/m32-r5-audit.md). Giữ cảnh riêng và các khóa trước. |
 | Phạm vi M3.2 | GAME-03, 06, UX-03–05, ANIM-04, 07–08, 11, PHYS-01–05, FX-01–03, CAM-02–05, NFR-04, 06–07 trong [phần đã kiểm](validation/m32-r6.md#chot). Chưa nghiệm thu toàn M3. |
 | Đã đóng M3.3A ngày 28/12/2026 | Chủ dự án duyệt [Tốt r2 sau chỉnh cú giáng](validation/m33a.md#chot). [ADR-048](decisions/048-pawn.md) và [khóa r2](../assets/m33a.json) áp dụng cho Ivory, Crimson, 16 Tốt trên bàn tĩnh, PAWN_ATK_01 theo chiều cao và mẫu vỡ 12 mảnh. Giữ các giới hạn vật lý và hiệu năng đã ghi. Ván chơi vẫn là M3.2 r6. |
 | Phạm vi M3.3A | Phần Tốt đã thử của VIS-02–04, 06–07, ASSET-06–07, ANIM-03–04, 08, PHYS-01–02, 04–05, FX-01, NFR-03, 05–06. Chưa nghiệm thu toàn M3. |
-| Chưa mở | M3.3B–D, M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
+| Đã đóng ngày 28/12/2026 | Chủ dự án duyệt toàn bộ [r2](../assets/m33b.json) làm bản chuẩn nội bộ hiện hành của [M3.3B](validation/m33b.md) theo `Downloads/plan.md` và yêu cầu âm thanh bổ sung. Tốt ăn Tốt từ 1.e4 d5 2.exd5, bắt qua đường, hai phe, tiếp xúc, vỡ, quân kề, máy quay và phục hồi. Dùng nguồn trượt của Hậu cho cả sáu loại quân, tạo âm riêng theo PAWN_ATK_01. GAME-03, 06–07, ANIM-03–05, 07–08, 11, PHYS-01–05, FX-01–03, CAM-02–05, UX-03–05 và T-09. Giữ giới hạn của [ADR-049](decisions/049-pawn-combat-sound.md) và biên bản. Chưa nghiệm thu toàn M3. |
+| Chưa mở | M3.3C–D, M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 

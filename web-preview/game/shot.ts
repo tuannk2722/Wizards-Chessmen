@@ -21,6 +21,7 @@ type Setup = {
   impactTime:number
   approachTime?:number
   visibility?:Visibility
+  flight?:{top:number,apexTime:number}
 }
 const up=new Vector3(0,1,0)
 const {degToRad,lerp,smoothstep,clamp}=MathUtils
@@ -62,7 +63,7 @@ function blocker(piece:Object3D) {
 
 // Resolve the board once per transaction. A piece that moves out of the
 // sweep can still block the wind-up or the follow-through.
-function sightLines({pieces,obstructing,windows,bounds,point,target,attacker,impactTime,visibility}:Setup) {
+function sightLines({pieces,obstructing,windows,bounds,point,target,attacker,impactTime,visibility,flight}:Setup) {
   const roots=pieces.filter(p=>p.visible && (!obstructing.has(p)||windows?.has(p))).map(piece=>{
     piece.updateWorldMatrix(true,true)
     return {piece,box:new Box3().setFromObject(piece),window:windows?.get(piece)}
@@ -79,6 +80,11 @@ function sightLines({pieces,obstructing,windows,bounds,point,target,attacker,imp
     return {dt,points:[edge,point,...queen]}
   })
   stages.push({dt:0,points:samples})
+  if(flight){
+    stages.push({dt:-21,points:[attacker,attacker.clone().setY(point.y)]})
+    stages.push({dt:(flight.apexTime-impactTime)*30,points:[target.clone().setY(flight.top),
+      target.clone().setY(flight.top-point.y),point]})
+  }
   const ray=new Raycaster()
   const dir=new Vector3()
   function hits(offset:Vector3,center:Vector3) {
@@ -116,13 +122,16 @@ export function createShot(setup:Setup) {
   let board=setup.camera
   const axis=target.clone().sub(attacker).setY(0).normalize()
   const center=attacker.clone().lerp(target,.5).setY(point.y)
+  const flight=setup.flight
+  if(flight)center.y=flight.top/2
   const normal=up.clone().cross(axis)
   const side=Math.sign(normal.dot(board.position.clone().sub(attacker))) || 1
   normal.multiplyScalar(side)
   const {hits,surrounded}=sightLines(setup)
   const aspect=()=>board.projectionMatrix.elements[5]/board.projectionMatrix.elements[0]
   const diameter=bounds.getSize(new Vector3()).y
-  const distance=()=>Math.max(.28,diameter*3.25,attacker.distanceTo(target)*3,.3/aspect())
+  const distance=()=>Math.max(.28,diameter*3.25,attacker.distanceTo(target)*3,.3/aspect(),
+    flight ? flight.top*2.2 : 0)
   const initial=new Spherical().setFromVector3(board.getWorldDirection(new Vector3()).negate())
   function candidate([angle,elevation,...metrics]:number[]) {
     const direction=axis.clone().applyAxisAngle(up,degToRad(angle))
@@ -136,10 +145,13 @@ export function createShot(setup:Setup) {
     const [e1,e2,e3,h1,h2,h3,queen,knight,lift,follow]=metrics
     const contact=metrics.length ? .2*Math.min(e1,h1)+.3*Math.min(e2,h2)+.5*Math.min(e3,h3) : 0
     const score=metrics.length ? contact*2+.16*queen+.1*knight+.07*(lift+follow)
-      -.45*Math.abs(elevation-36)-2.5*arc-(Math.min(e3,h3)===0 ? 12 : 0) : -elevation
+      -.45*Math.abs(elevation-36)-2.5*arc-(Math.min(e3,h3)===0 ? 12 : 0)
+      : flight ? -Math.abs(elevation-30)-5*arc : -elevation
     return {angle,elevation,offset,orbit,arc,score,contact}
   }
-  const views=setup.visibility?.views ?? [28,32,36,42,50,55,60].map(e=>[side*35,e])
+  const views=setup.visibility?.views ?? (flight
+    ? [28,32,38,50,55,60].flatMap(e=>[65,90,115].map(a=>[side*a,e]))
+    : [28,32,36,42,50,55,60].map(e=>[side*35,e]))
   const options=views.filter(([a])=>a*side>0).map(candidate).sort((a,b)=>b.score-a.score)
   function best(list:typeof options){
     // Test the strongest angles first. Once clear, no lower ranked view

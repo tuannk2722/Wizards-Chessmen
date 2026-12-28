@@ -143,7 +143,8 @@ export async function loadPieces(load: Reader): Promise<Pieces> {
       const side = color === 'w' ? 'Ivory' : 'Crimson'
       const model = new T.Group()
       model.name = color + type
-      const material = rigged ? palette.find(m => m.name === side)! : stone(color)
+      const carved = type === 'p' && palette.some(m => m.name === 'Ivory')
+      const material = rigged || carved ? palette.find(m => m.name === side) : stone(color)
       if (!material) throw Error('Thiếu vật liệu ' + side)
       const figure = new T.Mesh(geometry, material)
       // Keep the lance, mount and rider facing +Z and inside the square at any yaw.

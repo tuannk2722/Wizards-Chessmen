@@ -1,8 +1,10 @@
 # Wizard’s Chessmen
 
-Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.2 r6 chơi từ khai cuộc đến kết quả, có đòn Hậu ăn Mã ngay trong ván.
+Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3B r2 có Hậu ăn Mã, Tốt ăn Tốt, bắt qua đường và tiếng trượt cho cả sáu loại quân.
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
+
+**M3.3B · Đã chốt [r2](assets/m33b.json).** Mở [ván mới](artifacts/m31/m33b-r2/index.html) trong Chrome, tắt **Đi tức thì**. Chơi `1.e4 d5 2.exd5`. [Nghe và so âm thanh](artifacts/m33b/r1/qa5/listen/index.html) · [Video](artifacts/m33b/r1/qa5/exd5.mp4) · [Kiểm lại](#m33b) · [Biên bản](docs/validation/m33b.md)
 
 **M3.3A · Đã chốt [Tốt r2](assets/m33a.json).** Mở `artifacts/m33a/r2/final/index.html` trong Chrome. [Thử đòn và dựng lại](#m33a) · [Biên bản duyệt và giới hạn](docs/validation/m33a.md#chot)
 
@@ -24,6 +26,34 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.2 r6 chơi 
 | Làm sao tạo dáng, chuyển động và xử lý tiếp xúc? | [Sản xuất animation](docs/ANIMATION.md) · [Kế hoạch 6](docs/STAGE-6.md) |
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
+
+<a id="m33b"></a>
+## M3.3B · Tốt ăn Tốt và âm thanh
+
+Mở `artifacts/m31/m33b-r2/index.html`. Giữ các tệp cùng thư mục. Bật âm và máy quay điện ảnh trong **Trình diễn**. Thử `e2e4 d7d5 e4d5`. Để xem bắt qua đường, chơi lại rồi đi `e2e4 a7a6 e4e5 d7d5 e5d6`. Tốt bật ngang sang d5, nghiền tại d5 rồi trượt tới d6. Crimson có thể thử `a2a3 e7e5 a3a4 e5e4 d2d4 e4d3`.
+
+Sử dụng nguồn M3.2, hai GLB trong [khóa Tốt](assets/m33a.json), ba WAV ở `artifacts/m33b/r1/source/` và FFmpeg trong PATH. Sau [thiết lập](#setup), chạy tại gốc với tên lượt mới. Ảnh và âm thử ở `artifacts/m33b/r1/<qa>/`. Dùng mã tại `24f1418` khi cần dựng lại đúng từng byte trang M3.3A và ván M3.2 đã duyệt. Mã hiện hành của `game` dựng M3.3B. Các lệnh kiểm khóa không đối số vẫn kiểm được bản cũ.
+
+~~~powershell
+$take = 'm33b-next'
+$qa = 'qa-next'
+npm.cmd --prefix web-preview run pawn:check
+npm.cmd --prefix web-preview run game:check
+npm.cmd --prefix web-preview run m2:check
+npm.cmd --prefix web-preview run game:test
+npm.cmd --prefix web-preview run game:pawn:test
+npm.cmd --prefix web-preview run game -- $take
+if ($LASTEXITCODE) { throw 'Dựng ván' }
+npm.cmd --prefix web-preview run game:check -- $take
+if ($LASTEXITCODE) { throw 'Bản dựng khác khóa M3.3B r2' }
+npm.cmd --prefix web-preview run game:pawn -- $take $qa
+if ($LASTEXITCODE) { throw 'Kiểm Tốt trong ván' }
+node web-preview/tests/m33b-listen.mjs $take $qa
+node web-preview/tests/m32-physics.mjs $take
+npm.cmd --prefix web-preview run game:smoke -- $take smoke
+npm.cmd --prefix web-preview run game:combat -- $take qa
+npm.cmd --prefix web-preview run game:combat -- $take opening opening
+~~~
 
 <a id="m33a"></a>
 ## M3.3A · Tốt và The Stone Squasher
@@ -124,7 +154,7 @@ Kiểm [khóa M3.1 r6b](assets/m31-70.json) và [khóa đối chiếu r5](assets
 
 Git không lưu tệp lớn. Khi chuyển máy, giữ các thư mục `board`, `pieces`, `r5`, `r6b`, `measure70` ở `artifacts/m31/` cùng nguồn và chứng cứ của [r5](docs/validation/m31.md) và [r6b](docs/validation/m31-70.md).
 
-Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. **Để dựng lại đúng r6b bằng khối lệnh bên dưới**, dùng mã ở commit `88ea006` trong bản làm việc riêng với nguồn ngoài Git. Ở commit đó, `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Mã hiện hành dựng [M3.2](#m32). Khi cần dựng lại r5, dùng mã ở commit `4216138`.
+Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. **Để dựng lại đúng r6b bằng khối lệnh bên dưới**, dùng mã ở commit `88ea006` trong bản làm việc riêng với nguồn ngoài Git. Ở commit đó, `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Mã hiện hành dựng [M3.3B](#m33b). Khi cần dựng lại r5, dùng mã ở commit `4216138`.
 
 ~~~powershell
 $take = 'play01'

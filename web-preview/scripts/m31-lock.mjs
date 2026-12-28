@@ -5,15 +5,19 @@ import { hash } from './glb.mjs'
 import source from '../../assets/m31.json' with { type: 'json' }
 import lock from '../../assets/m31-70.json' with { type: 'json' }
 import game from '../../assets/m32.json' with { type: 'json' }
+import current from '../../assets/m33b.json' with { type: 'json' }
+import pawn from '../../assets/m33a.json' with { type: 'json' }
 import m2 from '../../assets/animations/m2.json' with { type: 'json' }
 
 export { lock, source }
 const base = new URL('../../artifacts/m31/', import.meta.url)
-for (const release of [source, lock, m2, game]) assert.equal(release.status, 'approved')
+for (const release of [source, lock, m2, game, pawn, current]) assert.equal(release.status, 'approved')
+assert.equal(current.sourceTake,game.take)
+assert.equal(current.pawnTake,pawn.take)
 assert.equal(lock.sourceTake, source.take)
 assert.equal(game.sourceTake, lock.take)
 assert.equal(game.combatTake, m2.take)
-const reserved = [source.take, source.board, source.pieces, lock.take, lock.measurements, game.take]
+const reserved = [source.take, source.board, source.pieces, lock.take, lock.measurements, game.take, current.take]
 
 export function workDir(name) {
   assert.match(name, /^[a-z0-9][a-z0-9_-]{0,40}$/i)
@@ -58,7 +62,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const args = process.argv.slice(2)
   assert.ok([0, 1, 3].includes(args.length), 'game:check [lượt [bàn quân]]')
   const [take, board, pieces] = args
-  const dir = take ? workDir(take) : new URL(game.take + '/', base)
+  const dir = take ? workDir(take) : new URL(current.take + '/', base)
   const boardDir = board ? workDir(board) : new URL(source.board + '/', base)
   const piecesDir = pieces ? workDir(pieces) : new URL(source.pieces + '/', base)
   for (const [name, sha] of Object.entries(source.inputs)) {
@@ -73,8 +77,20 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     await verify(board70, lock.evidence)
     await verify(new URL(lock.measurements + '/', base), lock.geometry)
     await verifyGame(board70, lock, lock.sha256['board70.glb'])
-    await verify(dir, game.evidence)
+    const previous=new URL(game.take+'/',base)
+    await verify(previous, game.evidence)
+    await verifyGame(previous, game, lock.sha256['board70.glb'])
     await verify(new URL('../m32/', base), game.measurements)
+    await verify(new URL('../',base),current.evidence)
   }
-  await verifyGame(dir, game, lock.sha256['board70.glb'])
+  await verify(new URL('../m33b/r1/',base),current.sources)
+  await verify(dir,current.sha256)
+  const manifest=JSON.parse(await readFile(new URL('manifest.json',dir)))
+  assert.deepEqual(manifest.pawn.clip,pawn.clip)
+  for(const name of ['pawn.glb','fracture/chips.glb']){
+    assert.equal(manifest[name].sha256,pawn.sha256[name])
+    await verify(new URL('../m33a/'+pawn.take+'/',base),{[name]:pawn.sha256[name]})
+  }
+  assert.equal(current.sha256['combat.js'],game.sha256['combat.js'])
+  console.log(current.stage,take ?? current.take,'✓',new URL('index.html',dir).href)
 }

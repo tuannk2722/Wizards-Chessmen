@@ -8,6 +8,7 @@ import { center, squareAt, label, marker, contactShadow, type Mark } from './mar
 import { cell, boardScale } from './dimensions'
 import { facing, planMotion } from './motion'
 import { isDuel } from './duel'
+import { isPawnFight, pawnSlide } from './pawnPath'
 import type { Duel } from './combat'
 import type { Playback } from './duelAudio'
 
@@ -253,11 +254,15 @@ function Scene(props:Props) {
   const contacts=useRef<T.Group>(null)
   const plan=useMemo(()=>move && planMotion(move),[move])
   useLayoutEffect(()=>{
-    const combat=models.combat
-    if(!combat)return
-    try{combat.warm(scene,gl)}
-    catch{props.report('Không chuẩn bị được hiệu ứng vỡ.')}
-    return combat.dispose
+    for(const battle of [models.combat,models.pawn]){
+      try{battle?.warm(scene,gl)}
+      catch{props.report('Không chuẩn bị được hiệu ứng vỡ.')}
+    }
+    return ()=>{
+      models.combat?.dispose()
+      models.pawn?.dispose()
+      models.stone.dispose()
+    }
   },[models,scene,gl])
   useLayoutEffect(()=>{
     elapsed.current=0
@@ -268,16 +273,23 @@ function Scene(props:Props) {
     gl.shadowMap.autoUpdate=false
     gl.shadowMap.needsUpdate=true
     invalidate()
-    if(move && models.combat && isDuel(move)){
+    if(move && plan){
+      const battle=isDuel(move)?models.combat:isPawnFight(move)?models.pawn:null
       try{
-        duel.current=models.combat.play(move,scene,get().camera,group.current!,contacts.current!)
+        if(battle){
+          const fight=battle.play(move,scene,get().camera,group.current!,contacts.current!)
+          duel.current=fight
+          if('enPassant' in fight)models.stone.prepare({duration:fight.duration,slide:fight.enPassant?pawnSlide:null})
+          else models.stone.reset()
+        }else models.stone.prepare(plan)
       }catch{
-        models.combat.clear()
+        battle?.clear()
         props.report('Không dựng được cảnh chiến đấu. Đã đồng bộ nước đi.')
         done(move)
       }
     }
     return ()=>{
+      if(plan && elapsed.current<(duel.current?.duration ?? plan.duration))models.stone.reset()
       if(duel.current){
         const camera=duel.current.stop()
         duel.current=null
@@ -286,33 +298,42 @@ function Scene(props:Props) {
     }
   },[move,position,gl,invalidate,models,scene,get,set])
   useLayoutEffect(()=>{
+    models.stone.pause(paused)
     if(paused)models.combat?.audio.stop()
     fresh.current=true
     invalidate()
   },[move,paused,invalidate,models])
-  useEffect(()=>invalidate(),[props.settings,invalidate])
+  useEffect(()=>{
+    if(props.settings.muted || !props.settings.volume)models.stone.stop()
+    invalidate()
+  },[props.settings,invalidate,models])
   useFrame((_,delta)=>{
     if(!move || !plan || !group.current || !contacts.current) return
     const fight=duel.current
     if(fight){
       try{
-        if(!paused && !fresh.current)
-          elapsed.current+=models.combat!.audio.step(Math.min(delta,.12),props.settings)*props.settings.speed
+        const dt=fresh.current ? 0 : Math.min(delta,.12)
+        if(!paused){
+          if('enPassant' in fight)elapsed.current=models.stone.advance(elapsed.current,dt,props.settings)
+          else if(!fresh.current)elapsed.current+=models.combat!.audio.step(dt,props.settings)*props.settings.speed
+        }
         fresh.current=false
         const camera=fight.update(elapsed.current,props.settings,paused)
         if(get().camera!==camera)set({camera})
         gl.shadowMap.needsUpdate=true
-        if(elapsed.current>=fight.duration)done(move)
+        if(elapsed.current>=fight.duration){models.stone.finish();done(move)}
         else if(!paused)invalidate()
       }catch{
         models.combat?.audio.stop()
+        models.stone.reset()
         props.report('Cảnh chiến đấu bị gián đoạn. Đã đồng bộ nước đi.')
         done(move)
       }
       return
     }
     if(paused)return
-    elapsed.current+=Math.min(delta,.05)*props.settings.speed
+    elapsed.current=models.stone.advance(elapsed.current,fresh.current?0:Math.min(delta,.05),props.settings)
+    fresh.current=false
     for (const {man,position,yaw,visible,jump} of plan.sample(elapsed.current)) {
       if (jump) models.knight?.sample(jump.frame,jump.weight)
       const piece=group.current.children.find(c=>c.userData.id===man.id)!
@@ -324,7 +345,7 @@ function Scene(props:Props) {
       contact.position.copy(position).y=.0001
     }
     gl.shadowMap.needsUpdate=true
-    if(elapsed.current>=plan.duration) done(move)
+    if(elapsed.current>=plan.duration){models.stone.finish();done(move)}
     else invalidate()
   },-1)
   return <>

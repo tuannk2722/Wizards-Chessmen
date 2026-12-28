@@ -25,6 +25,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 
 | Phạm vi | Đọc theo công việc |
 |---|---|
+| M3.3B · [Đã chốt r2 trong ván](../validation/m33b.md) | [049 · Tốt ăn Tốt và tiếng trượt dùng chung](049-pawn-combat-sound.md) |
 | Tốt [M3.3A r2](../validation/m33a.md#chot) | [048 · Hình thể, vật liệu, cú giáng và mẫu vỡ](048-pawn.md) |
 | Game M3.1 | [044 · R6b hiện hành, ô 70 mm, hướng và đường đi](044-board-motion.md) · [043 · Luật, góc nhìn và đối chiếu r5](043-game.md) |
 | Mã | [039 · Ngân sách toàn cụm và vật liệu hai phe](039-knight-runtime.md) |

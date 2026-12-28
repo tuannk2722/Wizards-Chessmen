@@ -204,5 +204,5 @@ export function planMotion({before,after,move}:Transaction) {
     endpoints:[start,end],
     weight:(seconds:number)=>ease(Math.min(seconds,travel-seconds)/(.22*travel)),
   } : null
-  return {route,duration,arrived,sample,shifts,flight}
+  return {route,duration,arrived,sample,shifts,flight,depart:prepare+open,travel}
 }

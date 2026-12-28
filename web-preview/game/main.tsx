@@ -7,6 +7,7 @@ import { playerViews, type View } from './view'
 import { type Mark, squares } from './marks'
 import { Icon, Crest } from './icons'
 import { isDuel, encounter } from './duel'
+import { isPawnFight } from './pawnPath'
 import type { Playback } from './duelAudio'
 
 const trial=location.pathname.endsWith('/m32.html')
@@ -131,6 +132,7 @@ function Game() {
   },[loading])
   function cancel() {choose(null); setTarget(null); setDialog(null)}
   function restart(){
+    models?.stone.reset()
     setGame(initialGame())
     animate(null)
     pause(false)
@@ -145,12 +147,14 @@ function Game() {
       report('')
       cancel()
       if(!instant && models) {
-        if(isDuel(tx)){
-          if(!models.combat)report('Thiếu dữ liệu Hậu ăn Mã. Dùng nước đi nhanh.')
-          else {
-            if(!models.combat.audio.available)report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
-            if(!settings.muted)models.combat.audio.unlock()
-          }
+        if(isDuel(tx) && models.combat){
+          if(!models.combat.audio.available)report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
+          if(!settings.muted)models.combat.audio.unlock()
+        }else{
+          if(isDuel(tx))report('Thiếu dữ liệu Hậu ăn Mã. Dùng nước đi nhanh.')
+          else if(isPawnFight(tx) && !models.pawn)report('Thiếu dữ liệu Tốt ăn Tốt. Dùng nước đi nhanh.')
+          else if(!models.stone.available(isPawnFight(tx)))report('Thiếu âm thanh. Tiếp tục diễn không tiếng.')
+          if(!settings.muted)models.stone.unlock()
         }
         animate(tx)
       }
@@ -177,12 +181,17 @@ function Game() {
     const key=(e:KeyboardEvent)=>{
       if(e.key==='Escape' && !dialog) {cancel();report('')}
     }
-    const hide=()=>{if(document.hidden && move){models?.combat?.audio.stop();pause(true)}}
+    const hide=()=>{
+      if(!document.hidden)return
+      models?.stone.pause(true)
+      if(move){models?.combat?.audio.stop();pause(true)}
+    }
     document.addEventListener('keydown',key)
     document.addEventListener('visibilitychange',hide)
     return ()=>{document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide)}
   },[dialog,move,models])
   const side=move?.before.turn ?? p.turn
+  const unlock=()=>move && isDuel(move) && models?.combat ? models.combat.audio.unlock() : models?.stone.unlock()
   return <>
     <div className="table">
       <header><Crest/><h1>Wizard’s Chessmen</h1>
@@ -196,11 +205,11 @@ function Game() {
           <button aria-pressed={settings.cinematic} onClick={()=>change({...settings,cinematic:!settings.cinematic})}>
             Máy quay điện ảnh<i className="toggle"/></button>
           <button aria-pressed={settings.muted} onClick={()=>{
-            if(settings.muted)models?.combat?.audio.unlock()
+            if(settings.muted)unlock()
             change({...settings,muted:!settings.muted})
           }}>Tắt âm<i className="toggle"/></button>
           <label>Âm lượng<input type="range" min="0" max="1" step=".05" value={settings.volume}
-            onChange={e=>{models?.combat?.audio.unlock();change({...settings,volume:+e.target.value,muted:false})}}/></label>
+            onChange={e=>{unlock();change({...settings,volume:+e.target.value,muted:false})}}/></label>
         </div>
       </header>
       <div className={move && !paused?'stage playing':'stage'}>
@@ -237,7 +246,10 @@ function Game() {
       <History position={p}/>
       <Player position={p} color="w"/>
       <div className="playback">
-        {move?<><button onClick={()=>pause(!paused)}><Icon name={paused?'play':'pause'}/>{paused?'Tiếp tục':'Tạm dừng'}</button>
+        {move?<><button onClick={()=>{
+          if(paused && !settings.muted)unlock()
+          pause(!paused)
+        }}><Icon name={paused?'play':'pause'}/>{paused?'Tiếp tục':'Tạm dừng'}</button>
           <button onClick={()=>{animate(null);pause(false)}}><Icon name="next"/>Bỏ qua</button></>:
         <button className="mode" aria-pressed={instant} onClick={()=>fast(!instant)}>
           <Icon name="fast"/>Đi tức thì<span className="toggle"/></button>}
