@@ -140,9 +140,11 @@ def room(take):
     characters = ROOT / "assets/characters"
     lock = json.loads((characters / "knight/scale.json").read_bytes())
     bishop = json.loads((characters / "bishop/scale.json").read_bytes())
+    rook = json.loads((characters / "rook/scale.json").read_bytes())
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", take) or take in (
         lock["take"],
         bishop["take"],
+        rook["take"],
     ):
         raise ValueError("Use a new take")
     out = ROOT / "artifacts/scale-review" / take

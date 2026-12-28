@@ -217,6 +217,10 @@ def transition(out):
 if __name__ == "__main__":
     take, mode = sys.argv[sys.argv.index("--") + 1 :]
     out = folder(take).parents[1] / "scale-review" / take
+    for piece in ("knight", "bishop", "rook"):
+        path = out.parents[2] / "assets/characters" / piece / "scale.json"
+        if take == json.loads(path.read_bytes())["take"]:
+            raise ValueError("Use a new take")
     if mode == "check":
         for kind in ("preview", "glb"):
             run(out, kind, "check")

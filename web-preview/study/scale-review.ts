@@ -8,8 +8,9 @@ import { center, contactShadow } from '../game/marks.ts'
 import { facing, planMotion } from '../game/motion.ts'
 import { perspectiveFit, presets } from '../game/view.ts'
 
-// The A–B room remains byte-identical when building without --bishop.
+// Strip later studies at build time to reproduce the approved b7 and c4 rooms.
 declare const WITH_BISHOP:boolean
+declare const WITH_ROOK:boolean
 const byId = (id:string) => document.getElementById(id)!
 const select = (id:string) => byId(id) as HTMLSelectElement
 const input = (id:string) => byId(id) as HTMLInputElement
@@ -38,7 +39,8 @@ type Version = 'before'|'after'
 const versions:Version[] = ['before','after']
 const isBoard = () => !!positions[mode.value]
 const isKnight = () => mode.value === 'knight'
-const isBishop = () => mode.value === 'bishop'
+const isRook = () => mode.value === 'rook'
+const isStatic = () => (WITH_ROOK && isRook()) || mode.value === 'bishop'
 const ratio = (type:string, which:Version) => which==='after' ? +input('scale-'+type).value/100 : 1
 
 function dimensions(group:T.Group) {
@@ -86,6 +88,7 @@ function projectedAreas(renderer:T.WebGLRenderer, models:Record<Version,Pieces>,
   const before = Object.fromEntries(types.map(t=>[t,sample(models.before.create(t,'w'))]))
   const after:typeof before = {...before,n:sample(models.after.create('n','w'))}
   if (WITH_BISHOP) after.b = sample(models.after.create('b','w'))
+  if (WITH_ROOK) after.r = sample(models.after.create('r','w'))
   renderer.setRenderTarget(null)
   target.dispose()
   return {before,after}
@@ -125,12 +128,12 @@ const angles:Record<string,number[]> = {
   rider:[-26,5,.057,.062], grip:[-62,10,.048,.047], saddle:[-90,12,.036,.049], feet:[-80,-7,.025,.041],
 }
 
-function mountBishop(pieces:Pieces, scene:T.Group) {
+function mountStatic(pieces:Pieces, scene:T.Group) {
   const create = pieces.create
   const templates = new Map<string,T.Group>()
   for (const side of ['w','b']) {
-    // Reuse the game's stone palette on the seven individually inspectable layers.
-    const model = create('b',side)
+    // Reuse the game's stone palette on the individually inspectable layers.
+    const model = create(WITH_ROOK ? scene.name : 'b',side)
     const stone = (model.children[0] as T.Mesh).material as T.MeshStandardMaterial
     model.clear().add(scene.clone())
     model.traverse(mesh=>{
@@ -139,11 +142,11 @@ function mountBishop(pieces:Pieces, scene:T.Group) {
     })
     templates.set(side,model)
   }
-  pieces.create = (type,side)=>type==='b' ? templates.get(side)!.clone() : create(type,side)
+  pieces.create = (type,side)=>type===(WITH_ROOK ? scene.name : 'b') ? templates.get(side)!.clone() : create(type,side)
 }
 
 async function openRoom() {
-  const data = window as Window & {models?:Record<string,string>, candidate?:string, bishop?:string}
+  const data = window as Window & {models?:Record<string,string>, candidate?:string, bishop?:string, rook?:string}
   const files = data.models, candidate = data.candidate
   if (!files || !candidate) throw Error('Thiếu models.js hoặc candidate.js')
   delete data.models
@@ -163,7 +166,15 @@ async function openRoom() {
     if (!data.bishop) throw Error('Thiếu Tượng trong candidate.js')
     const bishop = await new GLTFLoader().parseAsync(read('bishop.glb',data.bishop),'')
     delete data.bishop
-    mountBishop(after,bishop.scene)
+    if (WITH_ROOK) bishop.scene.name = 'b'
+    mountStatic(after,bishop.scene)
+  }
+  if (WITH_ROOK) {
+    if (!data.rook) throw Error('Thiếu Xe trong candidate.js')
+    const rook = await new GLTFLoader().parseAsync(read('rook.glb',data.rook),'')
+    delete data.rook
+    rook.scene.name = 'r'
+    mountStatic(after,rook.scene)
   }
   const models = {before,after}
   const metrics = {before:measure(before),after:measure(after)}
@@ -220,7 +231,7 @@ async function openRoom() {
       const group = new T.Group()
       const template = source.create(t,color)
       let figure = template
-      if (WITH_BISHOP && isBishop() && which==='after') {
+      if (WITH_BISHOP && isStatic() && which==='after') {
         figure.traverse(mesh=>{if (mesh instanceof T.Mesh) mesh.visible = !hidden.has(mesh.name)})
       }
       if (isKnight()) {
@@ -255,7 +266,7 @@ async function openRoom() {
       for (const m of position.men) put(m.type,m.color,center(m.square),facing(position,m))
     } else {
       const rows = mode.value==='army' ? ['rnbqkbnr','pppppppp','rnbqkbnr','pppppppp']
-        : [WITH_BISHOP && isBishop() ? 'b' : isKnight() ? 'n' : mode.value==='pair' ? select('a').value+select('b').value : types.join('')]
+        : [WITH_ROOK && isRook() ? 'r' : WITH_BISHOP && isStatic() ? 'b' : isKnight() ? 'n' : mode.value==='pair' ? select('a').value+select('b').value : types.join('')]
       const yaw = T.MathUtils.degToRad(-(angles[view.value]?.[0] ?? 0))
       rows.forEach((row,i)=>[...row].forEach((t,j)=>{
         const color = rows.length===4 && i<2 ? (side.value==='w'?'b':'w') : side.value
@@ -302,8 +313,8 @@ async function openRoom() {
     } else {
       // Both panes keep a common mm/pixel ratio, independent of the candidate dimensions.
       const [sx,sy] = mode.value==='line' ? [.465,.17] : mode.value==='army' ? [.64,.54]
-        : WITH_BISHOP && isBishop() ? [.084,.118] : isKnight() ? [.119,.128] : [.182,.152]
-      const detailSpan = ((WITH_BISHOP && isBishop()) || isKnight()) && angles[view.value]?.[3]
+        : WITH_BISHOP && isStatic() ? [.084,.118] : isKnight() ? [.119,.128] : [.182,.152]
+      const detailSpan = ((WITH_BISHOP && isStatic()) || isKnight()) && angles[view.value]?.[3]
       scaleY = detailSpan ? detailSpan*Math.max(1,h/w) : Math.max(sy,sx*h/w)
     }
     ortho.top = scaleY/2
@@ -311,8 +322,8 @@ async function openRoom() {
     ortho.right = ortho.top*w/h
     ortho.left = -ortho.right
     if (WITH_BISHOP) {
-      // Only this cutaway hides the torso in front of the back cover.
-      ortho.near = isBishop() && view.value==='thumb' ? controls.getDistance()-.003 : .001
+      // Cut through the torso to inspect the back cover or shield fastenings.
+      ortho.near = isStatic() && ((WITH_ROOK && view.value==='strap') || view.value==='thumb') ? controls.getDistance()-.003 : .001
     }
     ortho.updateProjectionMatrix()
     const shown:Version[] = both ? versions : [version.value as Version]
@@ -331,7 +342,7 @@ async function openRoom() {
     const azimuth = isBoard() ? T.MathUtils.degToRad(yaw)+(side.value==='w'?0:Math.PI) : 0
     controls.target.set(0,isBoard() ? preset?.distance ? 0 : -.036*boardScale*Math.sin(polar)
       : focus ?? .042*Math.sin(polar),0)
-    if (WITH_BISHOP && isBishop()) {
+    if (WITH_BISHOP && isStatic()) {
       const [, ,height=.048, ,x=0,z=0] = angles[view.value] ?? []
       controls.target.set(x,height,z).applyAxisAngle(new T.Vector3(0,1,0),-T.MathUtils.degToRad(yaw))
     }
@@ -427,8 +438,42 @@ async function openRoom() {
     add('rear63','Sau 63°',180,63)
     view.append(group)
   }
-  // Enumerate both sets of names once, without parenting the live jump rig to the study.
-  ;(WITH_BISHOP ? new T.Group().add(after.knight.model.clone(),after.create('b','w')) : after.knight.model).traverse(mesh=>{
+  if (WITH_ROOK) {
+    mode.add(new Option('Xe · Tư thế nghỉ','rook'))
+    mode.value='rook'
+    select('a').value='r'
+    Object.assign(layers,{
+      rook_bodyfigure:'Cơ thể',rook_bodyfabric:'Vạt áo',
+      rook_bodysleeveL:'Tay áo trái',rook_bodysleeveR:'Tay áo phải',
+      rook_sword:'Kiếm',rook_shield:'Khiên',
+    })
+    const group = document.createElement('optgroup')
+    group.id = 'rookDetail'
+    group.label = 'Cận Xe'
+    function add(id:string,name:string,...angle:number[]) {
+      angles[id]=angle
+      group.append(new Option(name,id))
+    }
+    add('sword','Tay phải · chuôi kiếm',30,12,.049,.024,-.015,.012)
+    add('wrist','Cổ tay phải',-58,6,.049,.033,-.016,.008)
+    add('blade','Cạnh kiếm · chính diện',0,0,.066,.055,-.012,.014)
+    add('shieldArm','Khuỷu trái · sau khiên',120,-10,.054,.042,.013,-.001)
+    add('armProfile','Tay trái · nhìn ngang',54,10,.054,.036,.009,0)
+    add('innerElbow','Tay trái · nếp khuỷu',33,24,.054,.035,.010,0)
+    add('shoulder','Vai trái · ngang',90,-4,.056,.027,.015,-.005)
+    add('shoulderBack','Vai trái · sau',146,-9,.057,.023,.016,-.007)
+    add('shoulderUnder','Vai trái · dưới',122,-45,.057,.022,.016,-.007)
+    add('strap','Mặt cắt · tay trái và đai',-163,8,.048,.035,.003,.006)
+    add('rookPalm','Tay trái · nắm khiên',-77,-35,.048,.027,-.002,.009)
+    add('elbows','Khuỷu và vai',0,20,.054,.058)
+    add('rookCuffs','Lòng tay áo',-15,-26,.049,.056,0,.007)
+    add('rookHem','Dưới gấu',0,-75,.010,.070)
+    add('rookRear63','Sau 63°',180,63)
+    view.append(group)
+  }
+  // Enumerate names once, without parenting the live jump rig to the study.
+  ;(WITH_ROOK ? new T.Group().add(after.knight.model.clone(),after.create('b','w'),after.create('r','w'))
+    : WITH_BISHOP ? new T.Group().add(after.knight.model.clone(),after.create('b','w')) : after.knight.model).traverse(mesh=>{
     if (!(mesh instanceof (WITH_BISHOP ? T.Mesh : T.SkinnedMesh))) return
     const label = document.createElement('label')
     const box = document.createElement('input')
@@ -455,25 +500,35 @@ async function openRoom() {
     byId('motion').hidden = byId('detail').hidden = byId('inspection').hidden = !isKnight()
     for (const t of types) input('scale-'+t).parentElement!.hidden = isKnight() && t!=='n'
     if (WITH_BISHOP) {
-      const bishop = isBishop()
-      byId('bishopDetail').hidden = !bishop
+      const still = isStatic()
+      byId('bishopDetail').hidden = !still
       const panel = byId('inspection')
-      panel.hidden = !bishop && !isKnight()
-      panel.querySelector('h2')!.firstChild!.textContent = bishop ? 'Lớp Tượng' : 'Lớp Mã'
-      panel.querySelector('p')!.textContent = bishop
+      panel.hidden = !still && !isKnight()
+      panel.querySelector('h2')!.firstChild!.textContent = still ? 'Lớp Tượng' : 'Lớp Mã'
+      panel.querySelector('p')!.textContent = still
         ? 'Ẩn lớp trên bản sau. Đối chứng là một lưới liền. Số đo dùng đủ bảy lớp.'
         : 'Trộn K01 và K03 tại chỗ theo nhịp nhảy của ván. Số đo dùng toàn cụm ở K01 F0.'
       byId('layers').querySelectorAll('input').forEach(box=>{
-        box.parentElement!.hidden = bishop!==box.value.startsWith('bishop_')
+        box.parentElement!.hidden = WITH_ROOK
+          ? still ? !box.value.startsWith(mode.value+'_') : /^(bishop|rook)_/.test(box.value)
+          : still!==box.value.startsWith('bishop_')
       })
-      if (bishop) {
-        piece.value='b'
-        for (const t of types) input('scale-'+t).parentElement!.hidden = t!=='b'
+      if (still) {
+        piece.value=WITH_ROOK && isRook() ? 'r' : 'b'
+        for (const t of types) input('scale-'+t).parentElement!.hidden = t!==(WITH_ROOK && isRook() ? 'r' : 'b')
+      }
+      if (WITH_ROOK) {
+        byId('rookDetail').hidden = !isRook()
+        if (isRook()) {
+          byId('bishopDetail').hidden = true
+          panel.querySelector('h2')!.firstChild!.textContent = 'Lớp Xe'
+          panel.querySelector('p')!.textContent = 'Ẩn khiên để soi hai tay, ẩn kiếm để xem tay trái nắm khiên. Mặt cắt cho thấy đai. Số đo dùng đủ sáu lớp.'
+        }
       }
     }
     if (isKnight()) piece.value='n'
     if (mode.value==='pair') piece.value=select('a').value
-    view.value = isBoard() || mode.value==='army' ? '63' : WITH_BISHOP && isBishop() ? 'front' : 'oblique'
+    view.value = isBoard() || mode.value==='army' ? '63' : WITH_BISHOP && isStatic() ? 'front' : 'oblique'
     refresh(true)
   }
   select('a').onchange = select('b').onchange = event => {

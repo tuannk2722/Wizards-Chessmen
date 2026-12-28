@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core'
 import { build } from 'vite'
 import lock from '../../assets/m33cd.json' with {type:'json'}
 import bishopLock from '../../assets/characters/bishop/scale.json' with {type:'json'}
+import rookLock from '../../assets/characters/rook/scale.json' with {type:'json'}
 import knightLock from '../../assets/characters/knight/scale.json' with {type:'json'}
 import { hash } from '../scripts/glb.mjs'
 import { Match } from '../game/match.ts'
@@ -13,7 +14,7 @@ import { presets } from '../game/view.ts'
 import { cell, knightScale } from '../game/dimensions.ts'
 
 // Browser-only probe. Bundle the actual loader without adding a debug API to the game.
-async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bishopLabel, knightLabel}) {
+async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bishopLabel, knightLabel, rookLabel}) {
   const renderer = new T.WebGLRenderer({alpha:true, antialias:true})
   const resolution = 512, span = 128, pitch = span / resolution
   renderer.setSize(resolution, resolution)
@@ -27,7 +28,7 @@ async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bish
     ['front',0,0], ['side',0,90],
     ...angles.flatMap(a=>[['front'+a,a,0],['back'+a,a,180]]), ['top',90,0]
   ]
-  const columns = ['Tốt','Mã gốc',knightLabel,bishopLabel,'Xe','Hậu','Vua']
+  const columns = ['Tốt','Mã gốc',knightLabel,bishopLabel,rookLabel,'Hậu','Vua']
   const rows = {front:'Trước',side:'Ngang',front63:'Trước 63°',back63:'Sau 63°',top:'Đỉnh'}
   const sheet = document.createElement('canvas')
   sheet.width = 120 + 232 * columns.length
@@ -36,7 +37,7 @@ async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bish
   ctx.fillStyle = '#182224'
   ctx.fillRect(0,0,sheet.width,sheet.height)
   ctx.fillStyle = '#273737'
-  ctx.fillRect(120 + 232 * 2,0,232,sheet.height)
+  ctx.fillRect(120 + 232 * (window.rook?4:2),0,232,sheet.height)
   ctx.textAlign = 'center'
   ctx.font = 'bold 21px "Segoe UI"'
   ctx.fillStyle = '#eed5aa'
@@ -183,12 +184,13 @@ async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bish
     return Uint8Array.fromBase64(bytes).buffer
   })
   const base = await load(false), changed = await load(true)
-  const bishop = window.bishop && await new GLTFLoader().parseAsync(Uint8Array.fromBase64(window.bishop).buffer,'')
+  const parse = async bytes => bytes && new GLTFLoader().parseAsync(Uint8Array.fromBase64(bytes).buffer,'')
+  const replacements = {b:await parse(window.bishop),r:await parse(window.rook)}
   function figureFor(create,type,side) {
     const model=create(type,side)
-    if (type==='b' && bishop) {
+    if (replacements[type]) {
       const material=model.children[0].material
-      model.clear().add(bishop.scene.clone())
+      model.clear().add(replacements[type].scene.clone())
       model.traverse(m=>{ if (m.isMesh) m.material=material })
     }
     return model
@@ -226,8 +228,9 @@ async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bish
       body.traverse(m=>{
         if (m.isMesh) m.visible=m.name==='horse' || m.name.startsWith('knight_rider')
       })
-    } else if (type==='b' && bishop) {
-      body.traverse(m=>{if (m.isMesh) m.visible=!['bishop_book','bishop_crozier'].includes(m.name)})
+    } else if (replacements[type]) {
+      const props=['bishop_book','bishop_crozier','rook_sword','rook_shield']
+      body.traverse(m=>{if (m.isMesh) m.visible=!props.includes(m.name)})
     } else if (figure.children[1]) figure.children[1].visible=false
     result.bodyXZ=projection(body,['top',90,0]).centerXZ
     body.traverse(m=>{if(m.isMesh)m.visible=true})
@@ -246,15 +249,23 @@ async function measure(T, GLTFLoader, loadPieces, {moves, angles, halfCell, bish
 
 const take=process.argv[2]
 assert.match(take,/^[a-z0-9][a-z0-9_-]{0,40}$/i)
+assert.ok(![knightLock.take,bishopLock.take,rookLock.take].includes(take.toLowerCase()))
 const root=new URL('../',import.meta.url)
 const dir=new URL('../artifacts/scale-review/'+take+'/',root)
 const out=new URL('metrics/',dir)
 const candidate=await readFile(new URL('knight.glb',dir))
-const bishop=(await readdir(dir)).includes('bishop.glb') ? await readFile(new URL('bishop.glb',dir)) : null
+const files=await readdir(dir)
+const bishop=files.includes('bishop.glb') ? await readFile(new URL('bishop.glb',dir)) : null
+const rook=files.includes('rook.glb') ? await readFile(new URL('rook.glb',dir)) : null
 const pinned=bishop && hash(bishop)===bishopLock.sha256['bishop.glb']
+const pinnedRook=rook && hash(rook)===rookLock.sha256['rook.glb']
+const rookLabel=pinnedRook ? 'Xe '+rookLock.take : rook ? 'Xe thử' : 'Xe'
 const knightLabel=hash(candidate)===knightLock.sha256['knight.glb'] ? 'Mã '+knightLock.take : 'Mã thử'
 const bishopLabel=pinned ? 'Tượng '+bishopLock.take : bishop ? 'Tượng thử' : 'Tượng'
-const payload='window.candidate="'+candidate.toString('base64')+'";'+(bishop?'window.bishop="'+bishop.toString('base64')+'";':'')
+const payload='window.candidate="'+candidate.toString('base64')+'";'
+  +(bishop?'window.bishop="'+bishop.toString('base64')+'";':'')
+  +(rook?'window.rook="'+rook.toString('base64')+'";':'')
+if (rook) assert.ok(pinned && hash(candidate)===knightLock.sha256['knight.glb'])
 assert.equal(hash(await readFile(new URL('candidate.js',dir))),hash(payload))
 const models=await readFile(new URL('../artifacts/m31/'+lock.take+'/models.js',root))
 assert.equal(hash(models),lock.sha256['models.js'])
@@ -297,17 +308,22 @@ try {
   await page.addScriptTag({url:'http://localhost/candidate.js'})
   await page.addScriptTag({content:bundle.output.find(o=>o.type==='chunk').code})
   const angles=presets.map(p=>p.elevation)
-  const {lineup,...result}=await page.evaluate(options=>window.probe(options),{angles,moves,halfCell:cell*500,bishopLabel,knightLabel})
+  const {lineup,...result}=await page.evaluate(options=>window.probe(options),{angles,moves,halfCell:cell*500,bishopLabel,knightLabel,rookLabel})
   const {pieces}=result
   if (bishop) result.bishopSHA256=hash(bishop)
-  if (pinned) {
-    assert.deepEqual(pieces.b.xyz.map(v=>+v.toFixed(7)),[bishopLock.widthMm,bishopLock.heightMm,bishopLock.depthMm])
-    assert.equal(+pieces.b.radius.toFixed(7),bishopLock.radiusMm)
+  if (rook) result.rookSHA256=hash(rook)
+  for (const [id,pin] of [['b',pinned && bishopLock],['r',pinnedRook && rookLock]]) {
+    if (!pin) continue
+    assert.deepEqual(pieces[id].xyz.map(v=>+v.toFixed(7)),[pin.widthMm,pin.heightMm,pin.depthMm])
+    assert.equal(+pieces[id].radius.toFixed(7),pin.radiusMm)
+    assert.equal(pieces[id].maxTeamDelta,0)
   }
   Object.assign(result,{
     chrome:browser.version(),take,knightScale,modelsSHA256:hash(models),candidateSHA256:hash(candidate),
     units:'mm, mm², giây. XYZ = rộng, cao, sâu. +Z hướng trước.',
-    centers:'XZ theo hộp bao, hộp bao đỉnh thấp ≤ 0,25 mm và trọng tâm ảnh đỉnh. Bỏ ngai, dùng ngựa và kỵ sĩ ở Mã. '+(bishop?'Ẩn sách và trượng khi đo tâm ảnh Tượng.':'Tốt, Tượng, Xe là lưới liền.'),
+    centers:'XZ theo hộp bao, hộp bao đỉnh thấp ≤ 0,25 mm và trọng tâm ảnh đỉnh. Bỏ ngai, dùng ngựa và kỵ sĩ ở Mã. '
+      +(bishop?'Ẩn sách và trượng khi đo tâm ảnh Tượng.':'Tốt, Tượng, Xe là lưới liền.')
+      +(rook?' Ẩn kiếm và khiên khi đo tâm ảnh Xe.':''),
     horseZones:'Phân vùng gần đúng theo xương có trọng số lớn nhất ở mỗi đỉnh. Đầu tính cả Poll.',
     motion:'b1c3, b8c6. Khoảng hở khi dịch ngang so với đỉnh quân cao nhất. Biên X/Z khi nâng, hạ và vẫn còn thấp. Lấy mẫu rời rạc.'
   })

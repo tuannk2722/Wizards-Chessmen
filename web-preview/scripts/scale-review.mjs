@@ -5,15 +5,16 @@ import { build } from 'vite'
 import lock from '../../assets/m33cd.json' with { type:'json' }
 import approved from '../../assets/characters/knight/scale.json' with { type:'json' }
 import bishopLock from '../../assets/characters/bishop/scale.json' with { type:'json' }
+import rookLock from '../../assets/characters/rook/scale.json' with { type:'json' }
 import parts from '../../assets/sources/parts.json' with { type:'json' }
 import { cell, knightScale } from '../game/dimensions.ts'
 import { hash, unpack } from './glb.mjs'
 
 const [name, flag, ...extra] = process.argv.slice(2)
 const verify = name === '--verify'
-const inherit = flag === '--from-approved' || flag === '--from-knight'
-assert.ok(!extra.length && (!flag || ((inherit || flag === '--bishop') && !verify)))
-const locked = [approved.take, bishopLock.take]
+const inherit = ['--from-approved','--from-bishop','--from-knight'].includes(flag)
+assert.ok(!extra.length && (!flag || ((inherit || flag === '--bishop' || flag === '--rook') && !verify)))
+const locked = [approved.take, bishopLock.take, rookLock.take]
 if (!verify) {
   assert.match(name, /^[a-z0-9][a-z0-9_-]{0,40}$/i)
   assert.ok(!locked.includes(name.toLowerCase()), 'Bản đã chốt. Dùng tên lượt mới.')
@@ -22,11 +23,13 @@ const web = new URL('../', import.meta.url)
 const source = new URL('../artifacts/m31/' + lock.take + '/', web)
 const root = new URL('../artifacts/scale-review/', web)
 const knightDir = new URL(approved.take + '/', root)
-const bishopDir = new URL(bishopLock.take + '/', root)
-assert.equal(bishopLock.status, 'approved')
-assert.equal(bishopLock.knightTake, approved.take)
-assert.equal(bishopLock.sourceTake, lock.take)
-assert.equal(bishopLock.cellMm, approved.cellMm)
+assert.equal(rookLock.bishopTake, bishopLock.take)
+for (const piece of [bishopLock,rookLock]) {
+  assert.equal(piece.status, 'approved')
+  assert.equal(piece.knightTake, approved.take)
+  assert.equal(piece.sourceTake, lock.take)
+  assert.equal(piece.cellMm, approved.cellMm)
+}
 assert.equal(lock.status, 'approved')
 assert.equal(approved.status, 'approved')
 assert.equal(approved.sourceTake, lock.take)
@@ -35,12 +38,24 @@ assert.equal(knightScale, approved.knightScale)
 const models = await readFile(new URL('models.js', source))
 assert.equal(hash(models), lock.sha256['models.js'])
 
+function staticModel(piece, glb) {
+  const { doc } = unpack(glb)
+  assert.ok(!doc.images && !doc.skins && !doc.animations)
+  assert.ok(doc.meshes.every(m=>m.primitives.every(p=>p.attributes.COLOR_0!=null)), 'Thiếu màu ngà')
+  const layers = Object.values(parts[piece]).flat()
+  assert.deepEqual(doc.nodes.filter(n=>n.mesh!=null).map(n=>n.name).sort(), layers.sort())
+  return 'window.' + piece + '="' + glb.toString('base64') + '";'
+}
+
 for (const take of verify ? locked : [name]) {
   const out = new URL(take + '/', root)
   const read = path => readFile(new URL(path, inherit ? knightDir : out))
-  const bishop = verify ? take === bishopLock.take : flag === '--from-approved' || flag === '--bishop'
-  if (!verify && !inherit && !bishop) {
-    assert.ok(!(await readdir(out)).includes('bishop.glb'), 'Dùng --bishop để giữ Tượng trong phòng.')
+  const rook = verify ? take === rookLock.take : flag === '--from-approved' || flag === '--rook'
+  const bishop = rook || (verify ? take === bishopLock.take : flag === '--from-bishop' || flag === '--bishop')
+  if (!verify && !inherit && !rook) {
+    const files = await readdir(out)
+    assert.ok(!files.includes('rook.glb'), 'Dùng --rook để giữ Xe trong phòng.')
+    assert.ok(bishop || !files.includes('bishop.glb'), 'Dùng --bishop để giữ Tượng trong phòng.')
   }
   const candidate = await read('knight.glb')
   const { doc } = unpack(candidate)
@@ -50,45 +65,46 @@ for (const take of verify ? locked : [name]) {
   const pinned = hash(candidate) === approved.sha256['knight.glb']
   const inputs = new Map()
   let addition = ''
-  let bishopTake = take
-  if (bishop) {
-    assert.ok(pinned, 'Tượng phải đặt cạnh Mã đã duyệt')
-    const readBishop = path => readFile(new URL(path, inherit ? bishopDir : out))
-    const glb = await readBishop('bishop.glb')
-    if (verify || inherit || hash(glb) === bishopLock.sha256['bishop.glb']) {
-      bishopTake = bishopLock.take
-      for (const [path, sha] of Object.entries(bishopLock.sha256)) {
-        const bytes = path === 'bishop.glb' ? glb : await readBishop(path)
-        assert.equal(hash(bytes), sha, path)
+  async function addStatic(piece, id, pin, required) {
+    assert.ok(pinned, 'Cần Mã đã duyệt')
+    const dir = new URL(pin.take + '/', root)
+    const readPiece = path => readFile(new URL(path, inherit ? dir : out))
+    const glb = await readPiece(piece+'.glb')
+    const sha = hash(glb)
+    const fixed = sha === pin.sha256[piece+'.glb']
+    if (required) assert.ok(fixed, piece+'.glb')
+    if (fixed) {
+      for (const [path, expected] of Object.entries(pin.sha256)) {
+        const bytes = path === piece+'.glb' ? glb : await readPiece(path)
+        assert.equal(hash(bytes), expected, path)
         inputs.set(path, bytes)
       }
-      const meta = JSON.parse(inputs.get('bishop.json'))
-      assert.equal(meta.blend, bishopLock.sha256['bishop.blend'])
-      assert.equal(meta.glb, bishopLock.sha256['bishop.glb'])
-      const checks = JSON.parse(await readFile(new URL('chrome-bishop/checks.json', bishopDir)))
-      assert.equal(checks.sha256, meta.glb)
+      const checks = JSON.parse(await readFile(new URL('chrome-'+piece+'/checks.json', dir)))
+      assert.equal(checks.sha256, sha)
       assert.ok(checks.data.shared && !checks.errors.length && !checks.issues.numErrors && !checks.issues.numWarnings)
       for (const key of ['width','depth','height','radius']) {
-        assert.equal(+checks.data.metrics.after.b[key].toFixed(7), bishopLock[key+'Mm'])
+        assert.equal(+checks.data.metrics.after[id][key].toFixed(7), pin[key+'Mm'])
       }
-      const lineup = JSON.parse(await readFile(new URL('metrics/result.json', bishopDir)))
-      assert.equal(lineup.take, bishopLock.take)
-      assert.equal(lineup.bishopSHA256, meta.glb)
+      const lineup = JSON.parse(await readFile(new URL('metrics/result.json', dir)))
+      assert.equal(lineup.take, pin.take)
+      assert.equal(lineup[piece+'SHA256'], sha)
+      assert.equal(lineup.bishopSHA256, bishopLock.sha256['bishop.glb'])
       assert.equal(lineup.candidateSHA256, approved.sha256['knight.glb'])
-      assert.equal(lineup.modelsSHA256, lock.sha256['models.js'])
-      assert.deepEqual(lineup.pieces.b.xyz, [bishopLock.widthMm, bishopLock.heightMm, bishopLock.depthMm])
-      assert.equal(lineup.pieces.b.radius, bishopLock.radiusMm)
-      assert.equal(lineup.pieces.b.maxTeamDelta, 0)
+      assert.equal(lineup.modelsSHA256, hash(models))
+      assert.deepEqual(lineup.pieces[id].xyz, [pin.widthMm, pin.heightMm, pin.depthMm])
+      assert.equal(lineup.pieces[id].radius, pin.radiusMm)
+      assert.equal(lineup.pieces[id].maxTeamDelta, 0)
     }
-    const { doc } = unpack(glb)
-    assert.ok(!doc.images && !doc.skins && !doc.animations)
-    assert.ok(doc.meshes.every(m=>m.primitives.every(p=>p.attributes.COLOR_0!=null)), 'Thiếu màu ngà')
-    const layers = Object.values(parts.bishop).flat()
-    assert.deepEqual(doc.nodes.filter(n=>n.mesh!=null).map(n=>n.name).sort(), layers.sort())
-    addition = 'window.bishop="' + glb.toString('base64') + '";'
-    console.log('Tượng', hash(glb))
+    const meta = JSON.parse(inputs.get(piece+'.json') ?? await readPiece(piece+'.json'))
+    assert.equal(meta.glb, sha, piece+'.glb')
+    assert.equal(meta.blend, hash(inputs.get(piece+'.blend') ?? await readPiece(piece+'.blend')), piece+'.blend')
+    addition += staticModel(piece,glb)
+    console.log(piece, sha)
+    return fixed ? pin.take : take
   }
-  if (verify || inherit) {
+  const bishopTake = bishop && await addStatic('bishop','b',bishopLock,verify || inherit || rook)
+  const rookTake = rook && await addStatic('rook','r',rookLock,verify || inherit)
+  if (verify || inherit || rook) {
     assert.ok(pinned, 'GLB không khớp bản Mã đã duyệt')
     for (const [path, sha] of Object.entries(approved.sha256)) {
       const bytes = path === 'knight.glb' ? candidate : await read(path)
@@ -118,11 +134,11 @@ for (const take of verify ? locked : [name]) {
   }
   const [bundle] = await build({
     root:fileURLToPath(web), configFile:false, publicDir:false,
-    define:{ WITH_BISHOP:JSON.stringify(bishop) },
+    define:{ WITH_BISHOP:JSON.stringify(bishop), WITH_ROOK:JSON.stringify(rook) },
     build:{ write:false, target:'es2022', lib:{entry:'study/scale-review.ts',formats:['iife'],name:'ScaleReview'} }
   })
   const html = await readFile(new URL('study/scale-review.html', web), 'utf8')
-  const label = bishop ? 'Tượng ' + bishopTake + ' · Mã ' + approved.take
+  const label = bishop ? (rook ? 'Xe ' + rookTake + ' · ' : '') + 'Tượng ' + bishopTake + ' · Mã ' + approved.take
     : pinned ? 'Mã ' + approved.take + ' · Đã duyệt' : 'Ứng viên'
   const room = {
     'models.js': models,

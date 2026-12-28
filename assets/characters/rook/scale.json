@@ -1,0 +1,18 @@
+{
+  "stage": "D",
+  "status": "approved",
+  "take": "d4",
+  "sourceTake": "m33cd-r1",
+  "knightTake": "b7",
+  "bishopTake": "c4",
+  "cellMm": 70,
+  "widthMm": 42.4660463,
+  "depthMm": 42.8588763,
+  "heightMm": 93.9963758,
+  "radiusMm": 23.5891693,
+  "sha256": {
+    "rook.blend": "5c1cf0bbc6eac5a4f7219fbba034dd7857c20029b92c0f7e1c99e2d1df09f49a",
+    "rook.json": "d6d2e667eefc2941288e8b82bf01da25e4bfec7b79228f96b7417cdf0777d835",
+    "rook.glb": "98b50e9fb2787423a7bd0e5af34f8605dfa2bdd1a981e8efa95f59ffdf4ee249"
+  }
+}

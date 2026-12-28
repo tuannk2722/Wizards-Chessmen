@@ -7,9 +7,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { hash, unpack } from '../scripts/glb.mjs'
 import { checkMountedMotion } from '../scripts/knight-samples.mjs'
 import approved from '../../assets/characters/knight/scale.json' with {type:'json'}
+import bishopLock from '../../assets/characters/bishop/scale.json' with {type:'json'}
+import rookLock from '../../assets/characters/rook/scale.json' with {type:'json'}
 
 const take=process.argv[2]
 assert.match(take,/^[a-z][a-z0-9-]{0,30}$/)
+assert.ok(![approved.take,bishopLock.take,rookLock.take].includes(take))
 const dir=new URL('../../artifacts/scale-review/'+take+'/',import.meta.url)
 const qa=new URL('chrome/',dir)
 const read=name=>readFile(new URL(name,dir))

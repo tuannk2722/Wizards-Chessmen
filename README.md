@@ -4,6 +4,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
+**Tỷ lệ D · Đã chốt [Xe d4](assets/characters/rook/scale.json).** [Phòng 3D](artifacts/scale-review/d4/index.html) · [Vai trái d3 và d4](artifacts/scale-review/d4/chrome-rook/d3-shoulder.jpg) · [Phía sau](artifacts/scale-review/d4/chrome-rook/d3-rear.jpg) · [Nhìn từ dưới](artifacts/scale-review/d4/chrome-rook/d3-bottom.jpg) · [Cổ tay phải](artifacts/scale-review/d4/chrome-rook/sword.jpg) · [Quai và tay trái](artifacts/scale-review/d4/chrome-rook/shield.jpg) · [Sáu quân](artifacts/scale-review/d4/approved/lineup.png) · [Kết quả](docs/validation/scale-rook.md) · [Cách dựng](#scale-rook)
+
 **Tỷ lệ C · Đã chốt [Tượng c4](assets/characters/bishop/scale.json).** [So trước và sau trong Chrome](artifacts/scale-review/c4/index.html) · [So sáu quân, năm góc](artifacts/scale-review/c4/metrics/lineup.png) · [Tay và đạo cụ](artifacts/scale-review/c4/chrome-bishop/hands.jpg) · [Độ rủ trước và sau](artifacts/scale-review/c4/drape.png) · [Hai bên và sau](artifacts/scale-review/c4/drape-sides.png) · [Mép áo](artifacts/scale-review/c4/seam.png) · [Kết quả](docs/validation/scale-bishop.md) · [Cách dựng](#scale-bishop)
 
 **Tỷ lệ A–B · Đã chốt [Mã b7](assets/characters/knight/scale.json).** [Mở phòng 3D](artifacts/scale-review/b7/index.html) · [So sáu quân](artifacts/scale-review/b7/metrics/lineup.png) · [Xem K01 ⇄ K03](artifacts/scale-review/b7/motion.mp4) · [Kiểm khóa và tạo lượt mới](#scale-review) · [Biên bản](docs/validation/scale-review.md)
@@ -33,18 +35,42 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
 
+<a id="scale-rook"></a>
+## D · Xe trong phòng tỷ lệ
+
+Mở [phòng d4](artifacts/scale-review/d4/index.html) bằng Chrome. Trang mở ở **Xe · Tư thế nghỉ**, r1 bên trái, d4 bên phải. Giữ tỷ lệ 100%. Ẩn **Khiên**, chọn **Vai trái · ngang**, **Vai trái · sau** hoặc **Vai trái · dưới**. Ẩn thêm **Kiếm**, chọn **Tay trái · nhìn ngang** hoặc **Tay trái · nếp khuỷu**. Tắt và bật **Tay áo trái** để xem cùng góc. Bấm **Hiện đủ** để soi **Khuỷu trái · sau khiên** và **Cạnh kiếm · chính diện**. Chọn **Cổ tay phải** rồi ẩn **Khiên**. Bấm **Hiện đủ**, ẩn **Kiếm** và chọn **Tay trái · nắm khiên**. **Mặt cắt · tay trái và đai** cắt qua thân để thấy mặt trong khiên. Đổi góc để bỏ mặt cắt. Kéo để xoay, cuộn để phóng. Chọn **Sáu quân một hàng** hoặc **Bàn cờ đầu ván** để xem trong nhóm.
+
+Dùng Node 24, phụ thuộc của `web-preview`, Chrome, Blender 5.3 và nguồn M3B để kiểm. Giữ ba thư mục `b7`, `c4`, `d4` trong `artifacts/scale-review/` cùng ảnh, số đo và hồ sơ xuất trên máy. Đối chứng dùng `artifacts/m31/m33cd-r1/models.js`. Lệnh `--verify` kiểm ba mốc tại chỗ. `--from-approved` tạo phòng mới với đúng cảnh, GLB, hồ sơ xuất và ba texture của Mã, dùng chung cho cả hai phe. Giữ ba thanh ở 100%. Mỗi lượt dùng tên mới và chạy mỗi bài kiểm một lần.
+
+```powershell
+$take = 'rook-next'
+$flags = @('--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '-t', '8')
+node web-preview/scripts/scale-review.mjs --verify
+node web-preview/scripts/scale-review.mjs $take --from-approved
+blender @flags -P blender/tools/check_scale_rook.py -- $take
+blender @flags -P blender/tools/check_scale_bishop.py -- $take
+blender @flags -P blender/tools/check_scale_knight.py -- $take check
+node web-preview/tests/scale-rook.mjs $take
+node web-preview/tests/scale-metrics.mjs $take
+node web-preview/tests/scale-bishop.mjs $take
+node web-preview/tests/scale-review.mjs $take
+npm.cmd --prefix web-preview run game:check
+```
+
+Nếu cần nghiên cứu lại cách dựng Xe, dùng tên khác với `node web-preview/scripts/scale-review.mjs $take --from-bishop`, chạy `blender @flags -P blender/tools/scale_rook.py -- $take` từ `assets/masters/m3b/centered/rook.blend` rồi ghép qua `node web-preview/scripts/scale-review.mjs $take --rook`. Bản xuất lại có thể khác d4. Giữ nguyên [khóa đã duyệt](docs/decisions/053-scale-rook.md).
+
 <a id="scale-bishop"></a>
 ## C · Tượng trong phòng tỷ lệ
 
 Mở [phòng c4](artifacts/scale-review/c4/index.html) bằng Chrome. Chọn **Tượng · Tư thế nghỉ** rồi chọn góc cận dưới khung hình. Ở bản sau, ẩn **Sách** và **Trượng** để xem **Mép áo trước**. Bấm **Hiện đủ** trước khi xem **Mặt cắt · ngón cái sau sách**. Riêng góc này cắt qua thân để lộ mặt sau. Đổi góc để trở về hình đầy đủ. Kéo xoay, cuộn phóng to. Giữ thanh Tượng và Mã ở 100% khi đối chiếu.
 
-Từ gốc kho, kiểm cả hai phòng đã chốt rồi tạo lượt mới bằng tên chưa có. `--from-approved` kế thừa đúng cảnh, GLB, hồ sơ xuất của b7 và c4 cùng ba texture Mã. Giữ các thư mục đã chốt, gồm cả số đo và biên bản kiểm, trên máy. Đối chứng dùng `artifacts/m31/m33cd-r1/models.js`. Cần Node 24, phụ thuộc của `web-preview`, Chrome, Blender 5.3 và nguồn M3B để kiểm. Mỗi lệnh kiểm có đầu ra riêng, chạy một lần cho mỗi lượt.
+Các lệnh sau kiểm riêng A–C. `--from-bishop` kế thừa b7 và c4. Lượt so đủ các quân đã duyệt dùng [quy trình kế thừa qua D](#scale-rook).
 
 ```powershell
-$take = 'review-next'
+$take = 'bishop-check'
 $flags = @('--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '-t', '6')
 node web-preview/scripts/scale-review.mjs --verify
-node web-preview/scripts/scale-review.mjs $take --from-approved
+node web-preview/scripts/scale-review.mjs $take --from-bishop
 blender @flags -P blender/tools/check_scale_bishop.py -- $take
 blender @flags -P blender/tools/check_scale_knight.py -- $take check
 node web-preview/tests/scale-metrics.mjs $take
@@ -64,7 +90,7 @@ Mở [index.html](artifacts/scale-review/b7/index.html) bằng Chrome từ thư 
 
 Trong **Mã · K01 ⇄ K03**, chọn góc bên, bật vòng xoay, thử cận yên, chân và tay cầm giáo. Dùng **Phát**, chọn tốc độ âm để chạy ngược hoặc kéo thanh thời gian. **Nghỉ** đưa Mã về K01. Có thể ẩn từng lớp. Bảng số đo luôn tính toàn quân ở tư thế nghỉ.
 
-Từ gốc kho, dùng Node 24 và phụ thuộc của `web-preview`. Kiểm phòng đã chốt bằng `node web-preview/scripts/scale-review.mjs --verify`. Giữ nguyên `artifacts/scale-review/b7/` và `artifacts/m31/m33cd-r1/models.js` ngoài Git. Các lệnh sau chỉ tái kiểm A–B. Khi chuẩn bị so quân tiếp theo, dùng [quy trình kế thừa cả b7 và c4](#scale-bishop). Các lệnh kiểm tiếp theo cần Chrome và Blender 5.3 trên PATH.
+Từ gốc kho, dùng Node 24 và phụ thuộc của `web-preview`. Kiểm phòng đã chốt bằng `node web-preview/scripts/scale-review.mjs --verify`. Giữ nguyên `artifacts/scale-review/b7/` và `artifacts/m31/m33cd-r1/models.js` ngoài Git. Các lệnh sau chỉ tái kiểm A–B. Khi chuẩn bị so quân tiếp theo, dùng [quy trình kế thừa b7, c4 và d4](#scale-rook). Các lệnh kiểm tiếp theo cần Chrome và Blender 5.3 trên PATH.
 
 ```powershell
 $take = 'knight-check'

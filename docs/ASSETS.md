@@ -4,7 +4,9 @@
 
 ## Ranh giới sản xuất
 
-**Phòng tỷ lệ C.** Theo [ADR-052](decisions/052-scale-bishop.md), dùng [khóa Tượng c4](../assets/characters/bishop/scale.json) cùng Mã b7 ở 100%. Giữ `artifacts/scale-review/c4/` với `bishop.blend`, `bishop.glb`, `bishop.json`, phòng, số đo và bằng chứng. [Tạo lượt mới](../README.md#scale-bishop) bằng `--from-approved`. Tượng giữ riêng thân, áo lễ, tay áo trái và phải, choàng, sách và trượng. Bản tĩnh chỉ dùng trong phòng tỷ lệ. Giữ nguồn M3B và Tượng trong ván r1.
+**Phòng tỷ lệ D.** Theo [ADR-053](decisions/053-scale-rook.md), dùng [khóa Xe d4](../assets/characters/rook/scale.json) cùng Tượng c4 và Mã b7 ở 100%. Giữ [bản đã duyệt](validation/scale-rook.md) trong `artifacts/scale-review/d4/`. [Tạo phòng mới](../README.md#scale-rook) bằng `--from-approved` để kế thừa nguyên tệp đã khóa. Giữ riêng thân liền bàn tay, vạt áo, hai ống tay, khiên liền quai và kiếm nguyên khối. `rook.json` ghi SHA, hai mức lưới, hệ trục hai bàn tay và ma trận xoay riêng của kiếm trong Blender. Giữ nguyên Xe của ván r1, kích thước chính thức thuộc E.
+
+**Phòng tỷ lệ C.** Theo [ADR-052](decisions/052-scale-bishop.md), dùng [khóa Tượng c4](../assets/characters/bishop/scale.json) cùng Mã b7 ở 100%. Giữ `artifacts/scale-review/c4/` với `bishop.blend`, `bishop.glb`, `bishop.json`, phòng, số đo và bằng chứng. [Kiểm riêng A–C](../README.md#scale-bishop) bằng `--from-bishop`. Tượng giữ riêng thân, áo lễ, tay áo trái và phải, choàng, sách và trượng. Bản tĩnh chỉ dùng trong phòng tỷ lệ. Giữ nguồn M3B và Tượng trong ván r1.
 
 **Phòng tỷ lệ A–B.** Dùng [khóa Mã b7](../assets/characters/knight/scale.json) theo [ADR-051](decisions/051-scale-knight.md). Giữ `artifacts/scale-review/b7/` gồm cảnh Blender, ba texture, GLB, hồ sơ xuất, phòng ngoại tuyến và bằng chứng. Khi kiểm riêng A–B, [tạo phòng từ b7](../README.md#scale-review). Hệ số 1,10 đã nằm trong tài sản. Thanh Mã ở 100%, bộ nạp áp dụng 0,87 một lần. M3.3C–D r1 tiếp tục dùng Mã r6/48 và các đầu vào đã khóa cho chiến đấu.
 
