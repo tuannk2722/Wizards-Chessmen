@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { AnimationMixer, LoopOnce, Vector3 } from 'three'
 
-export function checkMountedMotion({ scene, animations }, meta) {
+export function checkMountedMotion({ scene, animations }, meta, bindTargets) {
   const mixer = new AnimationMixer(scene)
   const meshes = scene.children.filter((m) => m.isSkinnedMesh)
   assert.equal(meshes.length, 12)
@@ -43,7 +43,7 @@ export function checkMountedMotion({ scene, animations }, meta) {
   ]
   // Capture the two closest rest vertices around each load-bearing interface.
   // The Blender BVH report checks the full face pairs independently.
-  const targets = [
+  const targets = bindTargets ?? [
     [-1, -3, 41],
     [-1, 4, 44],
     [-15.4, -4.5, 47],

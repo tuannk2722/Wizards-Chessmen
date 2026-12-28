@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 28/12/2026 khi chủ dự án giao các phần còn lại của M3.3. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 28/12/2026 khi chủ dự án chốt A–B của kế hoạch tỷ lệ sáu quân. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -29,6 +29,7 @@ Cập nhật ngày 28/12/2026 khi chủ dự án giao các phần còn lại c�
 | Phạm vi M3.3A | Phần Tốt đã thử của VIS-02–04, 06–07, ASSET-06–07, ANIM-03–04, 08, PHYS-01–02, 04–05, FX-01, NFR-03, 05–06. Chưa nghiệm thu toàn M3. |
 | Đã đóng ngày 28/12/2026 | Chủ dự án duyệt toàn bộ [r2](../assets/m33b.json) làm bản chuẩn nội bộ hiện hành của [M3.3B](validation/m33b.md) theo `Downloads/plan.md` và yêu cầu âm thanh bổ sung. Tốt ăn Tốt từ 1.e4 d5 2.exd5, bắt qua đường, hai phe, tiếp xúc, vỡ, quân kề, máy quay và phục hồi. Dùng nguồn trượt của Hậu cho cả sáu loại quân, tạo âm riêng theo PAWN_ATK_01. GAME-03, 06–07, ANIM-03–05, 07–08, 11, PHYS-01–05, FX-01–03, CAM-02–05, UX-03–05 và T-09. Giữ giới hạn của [ADR-049](decisions/049-pawn-combat-sound.md) và biên bản. Chưa nghiệm thu toàn M3. |
 | Đã đóng ngày 28/12/2026 | [M3.3C–D r1](validation/m33cd.md) theo [ADR-050](decisions/050-combat-pairs.md) và `Downloads/plan.md`. Hậu ăn Tốt và chiều ngược lại cùng ngai. Dùng chung đòn, mục tiêu, tiếp xúc, điều phối, kiểm thế cờ và tải toàn bàn. GAME-03, 06–07, ANIM-03–05, 07–08, 11, PHYS-01–05, FX-01–03, CAM-02–05, UX-03–05, T-03–06, 10, 12–13, 15–16 trong phạm vi này. Chủ dự án duyệt toàn bộ [r1](../assets/m33cd.json) làm chuẩn nội bộ. Giữ các giới hạn đã ghi và khóa cũ. Chưa nghiệm thu toàn M3. |
+| Đã chốt A–B ngày 28/12/2026 | Chủ dự án duyệt [phòng 3D và Mã b7](validation/scale-review.md) làm mốc so tỷ lệ trên ô 70 mm theo [ADR-051](decisions/051-scale-knight.md). Dùng [khóa b7](../assets/characters/knight/scale.json) ở 100% cho các quân tiếp theo. VIS-02–04, ANIM-04–05, CAM-01 trong phạm vi đối chiếu. Ván chuẩn vẫn là M3.3C–D r1. Tiếp theo là C · Tượng, chờ chủ dự án mở. Chưa mở C–F hoặc chốt tỷ lệ sản xuất của bộ sáu quân. |
 | Chưa mở | M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).

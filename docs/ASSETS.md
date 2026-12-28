@@ -4,6 +4,8 @@
 
 ## Ranh giới sản xuất
 
+**Phòng tỷ lệ A–B.** Dùng [khóa Mã b7](../assets/characters/knight/scale.json) theo [ADR-051](decisions/051-scale-knight.md). Giữ `artifacts/scale-review/b7/` gồm cảnh Blender, ba texture, GLB, hồ sơ xuất, phòng ngoại tuyến và bằng chứng. Khi chuẩn bị so quân kế tiếp, [tạo phòng mới từ b7](../README.md#scale-review). Hệ số 1,10 đã nằm trong tài sản. Thanh Mã ở 100%, bộ nạp áp dụng 0,87 một lần. M3.3C–D r1 tiếp tục dùng Mã r6/48 và các đầu vào đã khóa cho chiến đấu.
+
 [M3.3B](validation/m33b.md) dùng trực tiếp hai GLB Tốt và mảnh trong r2. Nguồn trượt là `Downloads/Queen_Move.wav`. Ba WAV Sound ở `artifacts/m33b/r1/source/` được kiểm SHA-256 trước khi [phối đòn](../web-preview/scripts/m33b-sound.mjs). Giữ nguồn ngoài Git. Không dùng âm hoặc hình ghi từ phiên QA để dựng ván.
 
 [Tốt M3.3A r2](decisions/048-pawn.md) dùng [khóa riêng](../assets/m33a.json). Dựng từ `assets/masters/m3b/centered/pawn.blend` theo [lệnh M3.3A](../README.md#m33a). Trong `artifacts/m33a/r2/`, `pawn.glb` có hai vật liệu dùng chung ba ảnh 1K. `fracture/chips.glb` chứa 12 mảnh. `fracture/gauge.glb` chỉ dùng đo. Giữ `model.blend`, `textures/`, `final/` và chứng cứ trong khóa. Bản Tốt màu đỉnh trong M3.1 và M3.2 dùng để đối chiếu khi xem r2.

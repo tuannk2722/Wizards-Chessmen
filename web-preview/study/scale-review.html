@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phòng duyệt tỷ lệ · Wizard’s Chessmen</title>
+  <link rel="stylesheet" href="index.css">
+  <script defer src="models.js"></script>
+  <script defer src="candidate.js"></script>
+  <script defer src="room.js"></script>
+</head>
+<body>
+<header>
+  <h1><span aria-hidden="true">♞</span> Phòng duyệt tỷ lệ</h1>
+  <select id="mode" aria-label="Bố cục">
+    <option value="line">Sáu quân một hàng</option><option value="pair">So từng cặp</option>
+    <option value="army">Hai phe · 32 quân</option><option value="start">Bàn cờ đầu ván</option>
+    <option value="middle">Bàn cờ giữa ván</option><option value="crowd">Cụm đông quân</option>
+    <option value="knight">Mã · K01 ⇄ K03</option>
+  </select>
+  <span id="pair" hidden><select id="a" aria-label="Quân trái"></select> × <select id="b" aria-label="Quân phải"></select></span>
+  <select id="side" aria-label="Phe"><option value="w">Ivory</option><option value="b">Crimson</option></select>
+  <select id="version" aria-label="Phiên bản">
+    <option value="after">{{knight}}</option><option value="before">Đối chứng</option><option value="split" selected>So trước / sau</option>
+  </select>
+</header>
+<main>
+  <div id="stage">
+    <canvas aria-label="Kéo để xoay, chuột phải để dịch, cuộn để phóng"></canvas>
+    <div id="split" hidden><span>Đối chứng</span><span>{{knight}}</span></div>
+    <div id="status" role="status">Đang nạp bàn cờ và các thế quân…</div>
+  </div>
+  <div id="motion" hidden>
+    <button id="play">Phát</button>
+    <select id="speed" aria-label="Tốc độ">
+      <option value="1">1×</option><option value=".25">¼×</option>
+      <option value="-1">−1×</option><option value="-.25">−¼×</option>
+    </select>
+    <input id="time" type="range" aria-label="Thời gian chuyển tiếp (ms)" min="0" max="720" step="1" value="0">
+    <output id="frame"></output>
+    <button id="rest">Nghỉ</button>
+  </div>
+  <div id="tools">
+    <select id="view" aria-label="Góc nhìn">
+      <optgroup label="Góc chơi">
+        <option value="63">Chính diện 63°</option><option value="48">Cận 48°</option>
+        <option value="30">Cận thấp 30°</option><option value="89.99">Đỉnh 89,99°</option>
+      </optgroup>
+      <optgroup label="Đối chiếu">
+        <option value="front">Trước</option><option value="oblique" selected>Chéo</option>
+        <option value="left">Bên trái</option><option value="right">Bên phải</option>
+        <option value="back">Sau</option><option value="under">Dưới đáy</option>
+      </optgroup>
+      <optgroup id="detail" label="Cận Mã">
+        <option value="rider">Kỵ sĩ</option><option value="grip">Tay cầm giáo</option>
+        <option value="saddle">Yên và hông</option><option value="feet">Chân và bàn đạp</option>
+      </optgroup>
+    </select>
+    <button id="home">Đặt lại góc</button>
+    <label><input id="guides" type="checkbox" checked> Ô 70 mm & vòng xoay</label>
+    <label><input id="mono" type="checkbox"> Đơn sắc</label>
+  </div>
+  <p>Kéo để xoay · Chuột phải để dịch · Cuộn để phóng · Bấm đúp để đặt lại góc</p>
+</main>
+<aside>
+  <section>
+    <h2>Số đo nghỉ <small>mm</small></h2>
+    <table>
+      <thead><tr><th><select id="piece" aria-label="Quân đo"></select></th><th>Trước</th><th>Sau</th></tr></thead>
+      <tbody id="metrics"></tbody>
+      <tbody id="area">
+        <tr><th colspan="3">Diện tích chiếu · Tốt mỗi bản = 100%</th></tr>
+      </tbody>
+      <tbody id="areas"></tbody>
+    </table>
+  </section>
+  <section id="experiment">
+    <h2>Tỷ lệ thử <button id="reset">Đặt lại</button></h2>
+    <div id="scales"></div>
+    <p id="alert" role="status"></p>
+  </section>
+  <section id="inspection" hidden>
+    <h2>Lớp Mã <button id="showAll">Hiện đủ</button></h2>
+    <div id="layers"></div>
+    <p>Trộn K01 và K03 tại chỗ theo nhịp nhảy của ván. Số đo dùng toàn cụm ở K01 F0.</p>
+  </section>
+  <section id="key">
+    <p><i></i> Giới hạn xoay 35 mm</p>
+    <p><i></i> Bán kính thực khi nghỉ</p>
+    <p>Đối chứng M3.3C–D r1. Mốc so sánh ở 100%. Thanh tỷ lệ chỉ áp dụng cho bản sau trong phiên này.</p>
+  </section>
+</aside>
+</body>
+</html>

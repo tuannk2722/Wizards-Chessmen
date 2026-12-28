@@ -4,6 +4,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
+**Tỷ lệ A–B · Đã chốt [Mã b7](assets/characters/knight/scale.json).** [Mở phòng 3D](artifacts/scale-review/b7/index.html) · [So sáu quân](artifacts/scale-review/b7/metrics/lineup.png) · [Xem K01 ⇄ K03](artifacts/scale-review/b7/motion.mp4) · [Kiểm khóa và tạo lượt mới](#scale-review) · [Biên bản](docs/validation/scale-review.md)
+
 **M3.3C–D · Đã chốt [r1](assets/m33cd.json).** [Mở ván](artifacts/m31/m33cd-r1/index.html) · [Cách thử hai chiều](#m33cd) · [Biên bản](docs/validation/m33cd.md)
 
 **M3.3B · Đã chốt [r2](assets/m33b.json).** Mở [ván mới](artifacts/m31/m33b-r2/index.html) trong Chrome, tắt **Đi tức thì**. Chơi `1.e4 d5 2.exd5`. [Nghe và so âm thanh](artifacts/m33b/r1/qa5/listen/index.html) · [Video](artifacts/m33b/r1/qa5/exd5.mp4) · [Kiểm lại](#m33b) · [Biên bản](docs/validation/m33b.md)
@@ -28,6 +30,32 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 | Làm sao tạo dáng, chuyển động và xử lý tiếp xúc? | [Sản xuất animation](docs/ANIMATION.md) · [Kế hoạch 6](docs/STAGE-6.md) |
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
+
+<a id="scale-review"></a>
+## Phòng duyệt tỷ lệ A–B
+
+Mã b7 giữ mức tăng 10%. Để thanh Mã ở **100%**. [Hai vai trước và sau khi sửa](artifacts/scale-review/b7/shoulders.jpg) · [Cận hai nách khi ẩn đạo cụ](artifacts/scale-review/b7/armpits.jpg) · [Hướng khiên](artifacts/scale-review/b7/shield.jpg) · [Cận tay cầm giáo](artifacts/scale-review/b7/wrist.jpg).
+
+Mở [index.html](artifacts/scale-review/b7/index.html) bằng Chrome từ thư mục b7, giữ các tệp cạnh trang. Chọn **So trước / sau**, **Sáu quân một hàng** rồi **Chính diện 63°** và **Đơn sắc**. Thử **So từng cặp** với Vua, Hậu và Tốt. Kéo để xoay, cuộn để phóng, dùng chuột phải để dịch. Phía trước giữ bộ M3.3C–D r1. Thanh tỷ lệ chỉ đổi bản sau trong phiên xem. **Đặt lại** trả các thanh về 100%.
+
+Trong **Mã · K01 ⇄ K03**, chọn góc bên, bật vòng xoay, thử cận yên, chân và tay cầm giáo. Dùng **Phát**, chọn tốc độ âm để chạy ngược hoặc kéo thanh thời gian. **Nghỉ** đưa Mã về K01. Có thể ẩn từng lớp. Bảng số đo luôn tính toàn quân ở tư thế nghỉ.
+
+Từ gốc kho, dùng Node 24 và phụ thuộc của `web-preview`. Kiểm phòng đã chốt bằng `node web-preview/scripts/scale-review.mjs --verify`. Giữ nguyên `artifacts/scale-review/b7/` và `artifacts/m31/m33cd-r1/models.js` ngoài Git. Khi chuẩn bị lượt mới, dùng tên chưa tồn tại và kế thừa đúng GLB, cảnh, texture và hồ sơ xuất của b7. Các lệnh kiểm tiếp theo cần Chrome và Blender 5.3 trên PATH.
+
+```powershell
+$take = 'review-next'
+$flags = @('--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '-t', '4')
+node web-preview/scripts/scale-review.mjs $take --from-approved
+blender @flags -P blender/tools/check_scale_knight.py -- $take check
+node web-preview/tests/scale-metrics.mjs $take
+node web-preview/tests/scale-review.mjs $take
+blender @flags -P blender/tools/check_scale_knight.py -- $take transition
+blender @flags -P blender/tools/check_scale_knight.py -- $take folds
+blender @flags -P blender/tools/check_scale_knight.py -- $take views
+npm.cmd --prefix web-preview run game:check
+```
+
+Để nghiên cứu lại cách tạo dáng từ M3B và r6/48, dùng tên khác và chạy `blender @flags -P blender/tools/scale_knight.py -- $take ready` rồi `node web-preview/scripts/scale-review.mjs $take`. Khi xuất lại, Blender có thể tính khác vài thành phần tiếp tuyến. Giữ khóa theo tệp đã duyệt. Ảnh ghép và MP4 là bằng chứng riêng của b7.
 
 <a id="m33cd"></a>
 ## M3.3C–D · Hậu và Tốt trong ván

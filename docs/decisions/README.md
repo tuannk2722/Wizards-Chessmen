@@ -25,6 +25,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 
 | Phạm vi | Đọc theo công việc |
 |---|---|
+| Tỷ lệ A–B · [Đã chốt b7](../validation/scale-review.md) | [051 · Mốc Mã cho phòng tỷ lệ](051-scale-knight.md) |
 | M3.3C–D · [Đã chốt r1](../validation/m33cd.md) | [050 · Ghép đòn và mục tiêu trong ván](050-combat-pairs.md) |
 | M3.3B · [Đã chốt r2 trong ván](../validation/m33b.md) | [049 · Tốt ăn Tốt và tiếng trượt dùng chung](049-pawn-combat-sound.md) |
 | Tốt [M3.3A r2](../validation/m33a.md#chot) | [048 · Hình thể, vật liệu, cú giáng và mẫu vỡ](048-pawn.md) |

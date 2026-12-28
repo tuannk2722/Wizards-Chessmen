@@ -1,0 +1,20 @@
+{
+  "stage": "A–B",
+  "status": "approved",
+  "take": "b7",
+  "sourceTake": "m33cd-r1",
+  "cellMm": 70,
+  "knightScale": 0.87,
+  "rest": "K01_Paw_Ground",
+  "frame": 0,
+  "jump": "K03_Fence_Jump",
+  "widthMm": 43.5272202,
+  "depthMm": 58.579141,
+  "heightMm": 91.8508963,
+  "radiusMm": 29.3599052,
+  "sha256": {
+    "preview.blend": "631162cf24b734fb0314673a6eb25a7f6a995f35eb4276e1e25b5fbe83ed6859",
+    "preview.json": "f4d5f12dfcaa3fc1f3726ab6ad394ec6267920acc6811102e307dea2a905ef78",
+    "knight.glb": "d5b5ffe132bd61f0bed575d74d3181101aef9c7ec1dead9c2c8a6aa94e9dab6c"
+  }
+}
