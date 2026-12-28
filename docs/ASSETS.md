@@ -4,7 +4,9 @@
 
 ## Ranh giới sản xuất
 
-**Phòng tỷ lệ A–B.** Dùng [khóa Mã b7](../assets/characters/knight/scale.json) theo [ADR-051](decisions/051-scale-knight.md). Giữ `artifacts/scale-review/b7/` gồm cảnh Blender, ba texture, GLB, hồ sơ xuất, phòng ngoại tuyến và bằng chứng. Khi chuẩn bị so quân kế tiếp, [tạo phòng mới từ b7](../README.md#scale-review). Hệ số 1,10 đã nằm trong tài sản. Thanh Mã ở 100%, bộ nạp áp dụng 0,87 một lần. M3.3C–D r1 tiếp tục dùng Mã r6/48 và các đầu vào đã khóa cho chiến đấu.
+**Phòng tỷ lệ C.** Theo [ADR-052](decisions/052-scale-bishop.md), dùng [khóa Tượng c4](../assets/characters/bishop/scale.json) cùng Mã b7 ở 100%. Giữ `artifacts/scale-review/c4/` với `bishop.blend`, `bishop.glb`, `bishop.json`, phòng, số đo và bằng chứng. [Tạo lượt mới](../README.md#scale-bishop) bằng `--from-approved`. Tượng giữ riêng thân, áo lễ, tay áo trái và phải, choàng, sách và trượng. Bản tĩnh chỉ dùng trong phòng tỷ lệ. Giữ nguồn M3B và Tượng trong ván r1.
+
+**Phòng tỷ lệ A–B.** Dùng [khóa Mã b7](../assets/characters/knight/scale.json) theo [ADR-051](decisions/051-scale-knight.md). Giữ `artifacts/scale-review/b7/` gồm cảnh Blender, ba texture, GLB, hồ sơ xuất, phòng ngoại tuyến và bằng chứng. Khi kiểm riêng A–B, [tạo phòng từ b7](../README.md#scale-review). Hệ số 1,10 đã nằm trong tài sản. Thanh Mã ở 100%, bộ nạp áp dụng 0,87 một lần. M3.3C–D r1 tiếp tục dùng Mã r6/48 và các đầu vào đã khóa cho chiến đấu.
 
 [M3.3B](validation/m33b.md) dùng trực tiếp hai GLB Tốt và mảnh trong r2. Nguồn trượt là `Downloads/Queen_Move.wav`. Ba WAV Sound ở `artifacts/m33b/r1/source/` được kiểm SHA-256 trước khi [phối đòn](../web-preview/scripts/m33b-sound.mjs). Giữ nguồn ngoài Git. Không dùng âm hoặc hình ghi từ phiên QA để dựng ván.
 

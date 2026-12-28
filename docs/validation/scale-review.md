@@ -6,7 +6,7 @@ Ngày 28/12/2026, trên nền `d8eadb4`. Chủ dự án mở riêng A và B tron
 
 ## Chốt A–B ngày 28/12/2026
 
-Theo [ADR-051](../decisions/051-scale-knight.md), chủ dự án duyệt bản đã mở lại hai bắp tay, sửa nách và đưa khiên về trước. [Khóa b7](../../assets/characters/knight/scale.json) dùng cho các lượt so tiếp theo, ở thanh 100%. Áp dụng cho hình thể, hai phe, K01 F0 và chuyển tiếp K03 trong phòng. Ván M3.3C–D r1 giữ nguyên. C · Tượng là quân tiếp theo, chờ chủ dự án mở.
+Theo [ADR-051](../decisions/051-scale-knight.md), chủ dự án duyệt bản đã mở lại hai bắp tay, sửa nách và đưa khiên về trước. [Khóa b7](../../assets/characters/knight/scale.json) dùng cho các lượt so tiếp theo, ở thanh 100%. Áp dụng cho hình thể, hai phe, K01 F0 và chuyển tiếp K03 trong phòng. Ván M3.3C–D r1 giữ nguyên. Sau khi [chốt C](scale-bishop.md), lượt mới kế thừa cả b7 và c4. Số đo dưới đây thuộc lần chốt A–B.
 
 - Đã đối chiếu nguồn r6/48, cảnh b7, ba texture, GLB, dữ liệu đóng gói và bộ r1. Lệnh `--verify` chỉ đọc bản chốt. Đã thử `--from-approved` trong thư mục mới. GLB và BLEND khớp từng byte. Báo cáo kiểm cả hai dạng, 49 khung cào đất, số đo toàn bộ quân trong Chrome và 73 mẫu tiếp xúc khi chuyển tiếp khớp với bản đã duyệt. Nhãn trong phòng đã cập nhật. Agent tự kiểm kỹ thuật, chủ dự án duyệt mỹ thuật.
 - Dựng lại độc lập từ r6/48 bằng Blender 5.3.0 với 5 luồng cho JSON glTF trùng hoàn toàn, lệch hai thành phần TANGENT của ngựa, lớn nhất 0,000100017. Với một luồng còn lệch thêm một thành phần ở lưới người. Cả hai bản xuất lại đều không khớp SHA-256. Giữ nguyên GLB đã duyệt và ngưỡng so GLB của kho. Tạo phòng mới bằng bản đã khóa để giữ nguyên dữ liệu.

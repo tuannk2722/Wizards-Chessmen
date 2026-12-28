@@ -8,6 +8,8 @@ import { center, contactShadow } from '../game/marks.ts'
 import { facing, planMotion } from '../game/motion.ts'
 import { perspectiveFit, presets } from '../game/view.ts'
 
+// The A–B room remains byte-identical when building without --bishop.
+declare const WITH_BISHOP:boolean
 const byId = (id:string) => document.getElementById(id)!
 const select = (id:string) => byId(id) as HTMLSelectElement
 const input = (id:string) => byId(id) as HTMLInputElement
@@ -36,6 +38,7 @@ type Version = 'before'|'after'
 const versions:Version[] = ['before','after']
 const isBoard = () => !!positions[mode.value]
 const isKnight = () => mode.value === 'knight'
+const isBishop = () => mode.value === 'bishop'
 const ratio = (type:string, which:Version) => which==='after' ? +input('scale-'+type).value/100 : 1
 
 function dimensions(group:T.Group) {
@@ -82,6 +85,7 @@ function projectedAreas(renderer:T.WebGLRenderer, models:Record<Version,Pieces>,
   }
   const before = Object.fromEntries(types.map(t=>[t,sample(models.before.create(t,'w'))]))
   const after:typeof before = {...before,n:sample(models.after.create('n','w'))}
+  if (WITH_BISHOP) after.b = sample(models.after.create('b','w'))
   renderer.setRenderTarget(null)
   target.dispose()
   return {before,after}
@@ -116,13 +120,30 @@ function equipment() {
 }
 
 const angles:Record<string,number[]> = {
-  // Yaw, elevation, then optional close-up height and span in metres.
+  // Yaw, elevation, then optional close-up height, span and local X/Z in metres.
   front:[0,0], back:[180,0], right:[-90,0], left:[90,0], oblique:[-32,17], under:[-20,-62],
   rider:[-26,5,.057,.062], grip:[-62,10,.048,.047], saddle:[-90,12,.036,.049], feet:[-80,-7,.025,.041],
 }
 
+function mountBishop(pieces:Pieces, scene:T.Group) {
+  const create = pieces.create
+  const templates = new Map<string,T.Group>()
+  for (const side of ['w','b']) {
+    // Reuse the game's stone palette on the seven individually inspectable layers.
+    const model = create('b',side)
+    const stone = (model.children[0] as T.Mesh).material as T.MeshStandardMaterial
+    model.clear().add(scene.clone())
+    model.traverse(mesh=>{
+      if (!(mesh instanceof T.Mesh)) return
+      mesh.material = stone
+    })
+    templates.set(side,model)
+  }
+  pieces.create = (type,side)=>type==='b' ? templates.get(side)!.clone() : create(type,side)
+}
+
 async function openRoom() {
-  const data = window as Window & {models?:Record<string,string>, candidate?:string}
+  const data = window as Window & {models?:Record<string,string>, candidate?:string, bishop?:string}
   const files = data.models, candidate = data.candidate
   if (!files || !candidate) throw Error('Thiếu models.js hoặc candidate.js')
   delete data.models
@@ -138,6 +159,12 @@ async function openRoom() {
     new GLTFLoader().parseAsync(read('board.glb'),''),
   ])
   if (!before.knight || !after.knight) throw Error('Thiếu K03')
+  if (WITH_BISHOP) {
+    if (!data.bishop) throw Error('Thiếu Tượng trong candidate.js')
+    const bishop = await new GLTFLoader().parseAsync(read('bishop.glb',data.bishop),'')
+    delete data.bishop
+    mountBishop(after,bishop.scene)
+  }
   const models = {before,after}
   const metrics = {before:measure(before),after:measure(after)}
   const studios = {before:studio(board.scene),after:studio(board.scene.clone())}
@@ -193,6 +220,9 @@ async function openRoom() {
       const group = new T.Group()
       const template = source.create(t,color)
       let figure = template
+      if (WITH_BISHOP && isBishop() && which==='after') {
+        figure.traverse(mesh=>{if (mesh instanceof T.Mesh) mesh.visible = !hidden.has(mesh.name)})
+      }
       if (isKnight()) {
         source.knight!.mount(template)
         figure = source.knight!.model
@@ -225,7 +255,7 @@ async function openRoom() {
       for (const m of position.men) put(m.type,m.color,center(m.square),facing(position,m))
     } else {
       const rows = mode.value==='army' ? ['rnbqkbnr','pppppppp','rnbqkbnr','pppppppp']
-        : [isKnight() ? 'n' : mode.value==='pair' ? select('a').value+select('b').value : types.join('')]
+        : [WITH_BISHOP && isBishop() ? 'b' : isKnight() ? 'n' : mode.value==='pair' ? select('a').value+select('b').value : types.join('')]
       const yaw = T.MathUtils.degToRad(-(angles[view.value]?.[0] ?? 0))
       rows.forEach((row,i)=>[...row].forEach((t,j)=>{
         const color = rows.length===4 && i<2 ? (side.value==='w'?'b':'w') : side.value
@@ -272,14 +302,18 @@ async function openRoom() {
     } else {
       // Both panes keep a common mm/pixel ratio, independent of the candidate dimensions.
       const [sx,sy] = mode.value==='line' ? [.465,.17] : mode.value==='army' ? [.64,.54]
-        : isKnight() ? [.119,.128] : [.182,.152]
-      const detailSpan = isKnight() && angles[view.value]?.[3]
+        : WITH_BISHOP && isBishop() ? [.084,.118] : isKnight() ? [.119,.128] : [.182,.152]
+      const detailSpan = ((WITH_BISHOP && isBishop()) || isKnight()) && angles[view.value]?.[3]
       scaleY = detailSpan ? detailSpan*Math.max(1,h/w) : Math.max(sy,sx*h/w)
     }
     ortho.top = scaleY/2
     ortho.bottom = -ortho.top
     ortho.right = ortho.top*w/h
     ortho.left = -ortho.right
+    if (WITH_BISHOP) {
+      // Only this cutaway hides the torso in front of the back cover.
+      ortho.near = isBishop() && view.value==='thumb' ? controls.getDistance()-.003 : .001
+    }
     ortho.updateProjectionMatrix()
     const shown:Version[] = both ? versions : [version.value as Version]
     shown.forEach((v,i)=>{
@@ -297,6 +331,10 @@ async function openRoom() {
     const azimuth = isBoard() ? T.MathUtils.degToRad(yaw)+(side.value==='w'?0:Math.PI) : 0
     controls.target.set(0,isBoard() ? preset?.distance ? 0 : -.036*boardScale*Math.sin(polar)
       : focus ?? .042*Math.sin(polar),0)
+    if (WITH_BISHOP && isBishop()) {
+      const [, ,height=.048, ,x=0,z=0] = angles[view.value] ?? []
+      controls.target.set(x,height,z).applyAxisAngle(new T.Vector3(0,1,0),-T.MathUtils.degToRad(yaw))
+    }
     ortho.zoom = 1
     ortho.position.setFromSphericalCoords(preset?.distance ?? 1.5,polar,azimuth).add(controls.target)
     controls.update()
@@ -362,8 +400,36 @@ async function openRoom() {
     types.forEach(t=>input('scale-'+t).value='100')
     refresh()
   }
-  after.knight.model.traverse(mesh=>{
-    if (!(mesh instanceof T.SkinnedMesh)) return
+  if (WITH_BISHOP) {
+    mode.add(new Option('Tượng · Tư thế nghỉ','bishop'))
+    mode.value='bishop'
+    select('a').value='b'
+    select('b').value='n'
+    Object.assign(layers,{
+      bishop_bodyfigure:'Cơ thể',bishop_bodyfabric:'Áo lễ',bishop_cope:'Áo choàng',
+      bishop_bodysleeveL:'Tay áo trái',bishop_bodysleeveR:'Tay áo phải',
+      bishop_book:'Sách',bishop_crozier:'Trượng',
+    })
+    const group = document.createElement('optgroup')
+    group.id = 'bishopDetail'
+    group.label = 'Cận Tượng'
+    function add(id:string,name:string,...angle:number[]) {
+      angles[id]=angle
+      group.append(new Option(name,id))
+    }
+    add('book','Tay phải · gáy sách',-32,8,.049,.031,-.008,.010)
+    add('crozier','Tay trái · trượng',32,8,.052,.031,.009,.011)
+    add('thumb','Mặt cắt · ngón cái sau sách',128,7,.049,.016,-.006,.010)
+    add('palm','Lòng tay · trượng',-52,7,.051,.016,.009,.012)
+    add('seam','Mép áo trước',0,0,.056,.050,0,.010)
+    add('cuffs','Lòng tay áo',0,-32,.047,.055,0,.010)
+    add('hem','Dưới gấu',0,-75,.010,.070)
+    add('rear63','Sau 63°',180,63)
+    view.append(group)
+  }
+  // Enumerate both sets of names once, without parenting the live jump rig to the study.
+  ;(WITH_BISHOP ? new T.Group().add(after.knight.model.clone(),after.create('b','w')) : after.knight.model).traverse(mesh=>{
+    if (!(mesh instanceof (WITH_BISHOP ? T.Mesh : T.SkinnedMesh))) return
     const label = document.createElement('label')
     const box = document.createElement('input')
     box.type='checkbox'
@@ -388,9 +454,26 @@ async function openRoom() {
     byId('pair').hidden = mode.value!=='pair'
     byId('motion').hidden = byId('detail').hidden = byId('inspection').hidden = !isKnight()
     for (const t of types) input('scale-'+t).parentElement!.hidden = isKnight() && t!=='n'
+    if (WITH_BISHOP) {
+      const bishop = isBishop()
+      byId('bishopDetail').hidden = !bishop
+      const panel = byId('inspection')
+      panel.hidden = !bishop && !isKnight()
+      panel.querySelector('h2')!.firstChild!.textContent = bishop ? 'Lớp Tượng' : 'Lớp Mã'
+      panel.querySelector('p')!.textContent = bishop
+        ? 'Ẩn lớp trên bản sau. Đối chứng là một lưới liền. Số đo dùng đủ bảy lớp.'
+        : 'Trộn K01 và K03 tại chỗ theo nhịp nhảy của ván. Số đo dùng toàn cụm ở K01 F0.'
+      byId('layers').querySelectorAll('input').forEach(box=>{
+        box.parentElement!.hidden = bishop!==box.value.startsWith('bishop_')
+      })
+      if (bishop) {
+        piece.value='b'
+        for (const t of types) input('scale-'+t).parentElement!.hidden = t!=='b'
+      }
+    }
     if (isKnight()) piece.value='n'
     if (mode.value==='pair') piece.value=select('a').value
-    view.value = isBoard() || mode.value==='army' ? '63' : 'oblique'
+    view.value = isBoard() || mode.value==='army' ? '63' : WITH_BISHOP && isBishop() ? 'front' : 'oblique'
     refresh(true)
   }
   select('a').onchange = select('b').onchange = event => {

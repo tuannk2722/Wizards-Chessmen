@@ -1,0 +1,17 @@
+{
+  "stage": "C",
+  "status": "approved",
+  "take": "c4",
+  "sourceTake": "m33cd-r1",
+  "knightTake": "b7",
+  "cellMm": 70,
+  "widthMm": 38.2027179,
+  "depthMm": 33.3930068,
+  "heightMm": 97.0025584,
+  "radiusMm": 22.2823859,
+  "sha256": {
+    "bishop.blend": "50cf140745830ffc69fe33a6f9f60fa48eeca88398ac11b188be39e20c5de061",
+    "bishop.json": "1c45c33dca882f2fdd0b1aa501b2cdf093cfbd56db006973a2f4d0555bbe4a96",
+    "bishop.glb": "b3db94db2559db31cfad482588e4d1b2da0126db4a1613c09d1ae7bed000515f"
+  }
+}

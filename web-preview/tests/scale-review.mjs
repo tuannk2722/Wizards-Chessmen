@@ -109,7 +109,7 @@ try {
     await choose('view',view)
     await shot(view)
   }
-  const boxes=page.locator('#layers input')
+  const boxes=page.locator('#layers input:visible')
   assert.equal(await boxes.count(),12)
   for (const [view,keep] of [
     ['oblique',['knight_riderfigure']],['under',['knight_riderfigure','knight_riderfabric']],

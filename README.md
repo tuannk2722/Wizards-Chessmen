@@ -4,6 +4,8 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
+**Tỷ lệ C · Đã chốt [Tượng c4](assets/characters/bishop/scale.json).** [So trước và sau trong Chrome](artifacts/scale-review/c4/index.html) · [So sáu quân, năm góc](artifacts/scale-review/c4/metrics/lineup.png) · [Tay và đạo cụ](artifacts/scale-review/c4/chrome-bishop/hands.jpg) · [Độ rủ trước và sau](artifacts/scale-review/c4/drape.png) · [Hai bên và sau](artifacts/scale-review/c4/drape-sides.png) · [Mép áo](artifacts/scale-review/c4/seam.png) · [Kết quả](docs/validation/scale-bishop.md) · [Cách dựng](#scale-bishop)
+
 **Tỷ lệ A–B · Đã chốt [Mã b7](assets/characters/knight/scale.json).** [Mở phòng 3D](artifacts/scale-review/b7/index.html) · [So sáu quân](artifacts/scale-review/b7/metrics/lineup.png) · [Xem K01 ⇄ K03](artifacts/scale-review/b7/motion.mp4) · [Kiểm khóa và tạo lượt mới](#scale-review) · [Biên bản](docs/validation/scale-review.md)
 
 **M3.3C–D · Đã chốt [r1](assets/m33cd.json).** [Mở ván](artifacts/m31/m33cd-r1/index.html) · [Cách thử hai chiều](#m33cd) · [Biên bản](docs/validation/m33cd.md)
@@ -31,6 +33,28 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 | Ghép clip với nước cờ, va chạm và hiệu ứng thế nào? | [Thiết kế game và trình diễn](docs/GAME.md) |
 | Kiểm tra và bàn giao gì? | [Quy trình QA](docs/QA.md) · [Biên bản](docs/validation) · [Mẫu bàn giao](.github/pull_request_template.md) |
 
+<a id="scale-bishop"></a>
+## C · Tượng trong phòng tỷ lệ
+
+Mở [phòng c4](artifacts/scale-review/c4/index.html) bằng Chrome. Chọn **Tượng · Tư thế nghỉ** rồi chọn góc cận dưới khung hình. Ở bản sau, ẩn **Sách** và **Trượng** để xem **Mép áo trước**. Bấm **Hiện đủ** trước khi xem **Mặt cắt · ngón cái sau sách**. Riêng góc này cắt qua thân để lộ mặt sau. Đổi góc để trở về hình đầy đủ. Kéo xoay, cuộn phóng to. Giữ thanh Tượng và Mã ở 100% khi đối chiếu.
+
+Từ gốc kho, kiểm cả hai phòng đã chốt rồi tạo lượt mới bằng tên chưa có. `--from-approved` kế thừa đúng cảnh, GLB, hồ sơ xuất của b7 và c4 cùng ba texture Mã. Giữ các thư mục đã chốt, gồm cả số đo và biên bản kiểm, trên máy. Đối chứng dùng `artifacts/m31/m33cd-r1/models.js`. Cần Node 24, phụ thuộc của `web-preview`, Chrome, Blender 5.3 và nguồn M3B để kiểm. Mỗi lệnh kiểm có đầu ra riêng, chạy một lần cho mỗi lượt.
+
+```powershell
+$take = 'review-next'
+$flags = @('--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '-t', '6')
+node web-preview/scripts/scale-review.mjs --verify
+node web-preview/scripts/scale-review.mjs $take --from-approved
+blender @flags -P blender/tools/check_scale_bishop.py -- $take
+blender @flags -P blender/tools/check_scale_knight.py -- $take check
+node web-preview/tests/scale-metrics.mjs $take
+node web-preview/tests/scale-bishop.mjs $take
+node web-preview/tests/scale-review.mjs $take
+npm.cmd --prefix web-preview run game:check
+```
+
+Nếu cần nghiên cứu lại cách dựng Tượng, tạo thư mục khác bằng `node web-preview/scripts/scale-review.mjs $take --from-knight`, chạy `blender @flags -P blender/tools/scale_bishop.py -- $take` từ nguồn `centered/bishop.blend`, sau đó `node web-preview/scripts/scale-review.mjs $take --bishop`. Không dùng bản xuất lại thay khóa c4.
+
 <a id="scale-review"></a>
 ## Phòng duyệt tỷ lệ A–B
 
@@ -40,12 +64,12 @@ Mở [index.html](artifacts/scale-review/b7/index.html) bằng Chrome từ thư 
 
 Trong **Mã · K01 ⇄ K03**, chọn góc bên, bật vòng xoay, thử cận yên, chân và tay cầm giáo. Dùng **Phát**, chọn tốc độ âm để chạy ngược hoặc kéo thanh thời gian. **Nghỉ** đưa Mã về K01. Có thể ẩn từng lớp. Bảng số đo luôn tính toàn quân ở tư thế nghỉ.
 
-Từ gốc kho, dùng Node 24 và phụ thuộc của `web-preview`. Kiểm phòng đã chốt bằng `node web-preview/scripts/scale-review.mjs --verify`. Giữ nguyên `artifacts/scale-review/b7/` và `artifacts/m31/m33cd-r1/models.js` ngoài Git. Khi chuẩn bị lượt mới, dùng tên chưa tồn tại và kế thừa đúng GLB, cảnh, texture và hồ sơ xuất của b7. Các lệnh kiểm tiếp theo cần Chrome và Blender 5.3 trên PATH.
+Từ gốc kho, dùng Node 24 và phụ thuộc của `web-preview`. Kiểm phòng đã chốt bằng `node web-preview/scripts/scale-review.mjs --verify`. Giữ nguyên `artifacts/scale-review/b7/` và `artifacts/m31/m33cd-r1/models.js` ngoài Git. Các lệnh sau chỉ tái kiểm A–B. Khi chuẩn bị so quân tiếp theo, dùng [quy trình kế thừa cả b7 và c4](#scale-bishop). Các lệnh kiểm tiếp theo cần Chrome và Blender 5.3 trên PATH.
 
 ```powershell
-$take = 'review-next'
+$take = 'knight-check'
 $flags = @('--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '-t', '4')
-node web-preview/scripts/scale-review.mjs $take --from-approved
+node web-preview/scripts/scale-review.mjs $take --from-knight
 blender @flags -P blender/tools/check_scale_knight.py -- $take check
 node web-preview/tests/scale-metrics.mjs $take
 node web-preview/tests/scale-review.mjs $take
