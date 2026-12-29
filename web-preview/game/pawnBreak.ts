@@ -1,7 +1,8 @@
 import { Box3, Group, MathUtils, Mesh, Object3D, Quaternion, Vector3 } from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { clip } from '../pawn/attack.ts'
-import { halfBoard } from './dimensions.ts'
+import { halfBoardMm } from './dimensions.ts'
+import { pieceFactor } from './pieceScale.ts'
 import type { pawnPath } from './pawnPath.ts'
 
 const steps=24
@@ -42,13 +43,17 @@ export function breakPawn(chips:Group,parts:ReturnType<typeof prepareChips>,pose
     world.timestep=1/hz
     world.lengthUnit=100
     world.integrationParameters.contact_natural_frequency=240
-    const edge=halfBoard*1000
+    const edge=halfBoardMm
     world.createCollider(RAPIER.ColliderDesc.cuboid(edge,3,edge).setTranslation(0,-3,0).setFriction(.88))
     const hit=pose(clip.impact)
     const center=hit.position.clone().setY(0).multiplyScalar(1000)
     const hammer=world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()
       .setTranslation(...hit.position.multiplyScalar(1000).toArray()).setRotation(hit.rotation))
-    world.createCollider(RAPIER.ColliderDesc.cuboid(16.6,24,11.6).setTranslation(0,24,0).setFriction(.04),hammer)
+    // M3.3A compression proxy in source mm. Its bottom follows the sole.
+    const factor=pieceFactor('p')
+    const halfHeight=24*factor
+    world.createCollider(RAPIER.ColliderDesc.cuboid(16.6*factor,halfHeight,11.6*factor)
+      .setTranslation(0,halfHeight,0).setFriction(.04),hammer)
     for(const {node,position,angle} of neighbours){
       const base=position.clone().multiplyScalar(1000)
       if(base.distanceTo(center)>150)continue

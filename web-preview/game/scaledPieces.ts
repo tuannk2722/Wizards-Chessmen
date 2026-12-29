@@ -4,9 +4,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { centered, freeze, jumpingKnight, singleMesh, stone } from '../scripts/m31-pieces.ts'
 import scale from '../../assets/scale.json' with {type:'json'}
 import { knightScale } from './dimensions.ts'
+import { pieceFactor } from './pieceScale.ts'
 
-export const queenFactor = scale.percent.q/100
-export const mountedFactor = knightScale*scale.percent.n/100
+export const queenFactor = pieceFactor('q')
+export const mountedFactor = knightScale*pieceFactor('n')
 
 // Bake transforms into the static layers once. Keep a flat list for the
 // neighbour volumes, ray tests and contact shadows shared by both attacks.
@@ -106,8 +107,8 @@ export async function loadPieces(load:Reader) {
       }
       centered(group)
       for(const mesh of group.children){
-        mesh.position.multiplyScalar(scale.percent[type]/100)
-        mesh.scale.multiplyScalar(scale.percent[type]/100)
+        mesh.position.multiplyScalar(pieceFactor(type))
+        mesh.scale.multiplyScalar(pieceFactor(type))
       }
       group.updateMatrixWorld(true)
       templates.set(group.name,group)

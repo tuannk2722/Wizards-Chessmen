@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import { cell } from './dimensions.ts'
+import metrics from './motionMetrics.json' with {type:'json'}
 import { center } from './marks.ts'
 import type { Man, Position, Transaction } from './match.ts'
 
@@ -36,11 +37,7 @@ export const bounds = typeof ROOM_LEGACY !== 'undefined' && ROOM_LEGACY ? {
   p:{x:17, z:11.8, d:22.2}, r:{x:25.7, z:21.9, d:42.2},
   b:{x:27.2, z:20.4, d:38.6}, q:{x:20.2, z:24.4, d:42.5},
   k:{x:23.4, z:24.7, d:45.3}, n:{x:16.6, z:33.5, d:42.7},
-} : {
-  p:{x:17, z:11.8, d:22.2}, r:{x:21.3, z:21.5, d:32.3},
-  b:{x:19.2, z:16.7, d:31.6}, q:{x:19, z:22.9, d:39.9},
-  k:{x:24.9, z:23.4, d:46.1}, n:{x:22.2, z:29.9, d:35.9},
-}
+} : metrics.bounds
 const pitch=1000*cell
 type Shift = { offset:Vector3, yaw:number }
 type Route = 'slide'|'diagonal'|'long-first'|'short-first'|'jump'|'castle'
@@ -156,7 +153,8 @@ export function planMotion({before,after,move}:Transaction) {
     // A bishop/queen leaving the back rank or a king escaping check
     // may be turned at any angle.
     const turned=(typeof ROOM_LEGACY !== 'undefined' && ROOM_LEGACY
-      ? {b:39.9,q:42.7,k:45.4} : {b:31.6,q:40.2,k:46.1}) as Partial<Record<Man['type'],number>>
+      ? {b:39.9,q:42.7,k:45.4}
+      : {b:metrics.bounds.b.turned,q:metrics.bounds.q.turned,k:metrics.bounds.k.turned}) as Partial<Record<Man['type'],number>>
     const extent=Math.abs(Math.sin(facing(before,mover)))>1e-6 ? turned[mover.type] : undefined
     clearCorners(before,extent ?? bounds[mover.type].d,others,start,delta,shifts)
   }

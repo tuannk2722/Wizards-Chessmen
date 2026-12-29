@@ -73,6 +73,8 @@ export class ShatterSystem {
     world.integrationParameters.contact_natural_frequency=240
     this.origin=new V().setFromMatrixPosition(pose)
     const {center,rotation}=this.board
+    this.inverse=rotation.clone().invert()
+    this.local=new V()
     this.floor=world.createCollider(RAPIER.ColliderDesc.cuboid(240,3,240)
       .setTranslation(...center.toArray()).setRotation(rotation).setFriction(.86))
     for(const {shapes,frames} of paths){
@@ -124,13 +126,13 @@ export class ShatterSystem {
     if(!this.world)return
     if(age>=lifetime)return this.clear()
     const goal=Math.floor(age*hz+1e-8)
-    const {edge,center,rotation}=this.board
-    const inverse=edge && rotation.clone().invert()
-    const local=edge && new V()
+    const {edge,center}=this.board
+    const {inverse,local}=this
     while(this.steps<goal){
       // Keep the sweep free near the target. Brake horizontal travel progressively
       // towards neighbouring squares without slowing gravity or clamping positions.
-      for(const {body} of this.live){
+      for(const {body,rim} of this.live){
+        if(edge && rim>=edge)continue
         const p=body.translation()
         const radius=Math.hypot(p.x-this.origin.x,p.z-this.origin.z)
         if(radius<=38 || body.isSleeping())continue
@@ -154,14 +156,16 @@ export class ShatterSystem {
       }
       this.steps++
     }
+    const size=1-T.MathUtils.smoothstep(age,lifetime-.25,lifetime)
     for(const {body,mesh,rim} of this.live){
+      mesh.visible=!edge || rim<edge
+      // Synchronise the final transform even on a frame that skipped the
+      // whole fade, so replay and single stepping end in the same state.
       mesh.position.copy(body.translation())
       mesh.quaternion.copy(body.rotation())
-      const size=1-T.MathUtils.smoothstep(age,lifetime-.25,lifetime)
-      mesh.visible=!edge || rim<edge
       mesh.scale.setScalar(edge ? size*(1-T.MathUtils.smoothstep(rim,edge-12,edge)) : size)
     }
-    if(this.live.every(p=>p.body.isSleeping()))this.clear()
+    if(this.live.every(p=>!p.mesh.visible || p.body.isSleeping()))this.clear()
   }
   clear(){
     for(const {mesh} of this.live)mesh.removeFromParent()

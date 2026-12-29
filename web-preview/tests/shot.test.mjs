@@ -11,7 +11,7 @@ function setup(pieces=[]) {
   camera.position.set(.6,1,.7)
   camera.lookAt(0,0,0)
   camera.updateMatrixWorld()
-  return {camera,pieces,obstructing:new Set(),impactTime:4,
+  return {camera,pieces,subjects:[figure(0,-.069),figure(0,0)],obstructing:new Set(),impactTime:4,
     attacker:new Vector3(0,0,-.069),target:new Vector3(),point:new Vector3(.017,.035,-.003),
     bounds:new Box3(new Vector3(-.026,0,-.026),new Vector3(.026,.08,.026))}
 }
@@ -89,13 +89,15 @@ test('CAM-03, CAM-05 · Keep the full approach in view and return to the same pr
         const axis=target.clone().sub(start).normalize()
         const attacker=target.clone().addScaledVector(axis,-.069)
         const point=target.clone().setY(.05)
-        const shot=createShot({...setup(),camera,start,attacker,target,point})
+        const subjects=[figure(start.x,start.z,.04,.09),figure(target.x,target.z,.05,.094)]
+        const shot=createShot({...setup(),camera,subjects,attacker,target,point})
         const side=eye=>axis.clone().cross(eye.position.clone().sub(attacker)).y
         assert.equal(shot.update(0,8,true),camera)
         for (let i=1;i<480;i++) {
           const t=i/60
           const q=start.clone().lerp(attacker,Math.min(1,Math.max(0,(t-.21)/1.31)))
-          const view=shot.update(t,8,true,q)
+          subjects[0].position.copy(q)
+          const view=shot.update(t,8,true)
           assert.ok(side(view)*side(camera)>-1e-10)
           for (const pos of [q,target]) for (const y of [0,.09]) {
             const p=pos.clone().setY(y).project(view)

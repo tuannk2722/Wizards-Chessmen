@@ -1,6 +1,6 @@
 # Thiết kế game và hệ thống trình diễn
 
-[Ván F chờ nghiệm thu](validation/scale-f.md) sử dụng [bộ tỷ lệ E](../assets/scale.json) và [Vua r11](decisions/055-king-lap.md) ở cả hai phe. [Bộ nạp](../web-preview/game/scaledPieces.ts) đặt tâm từng cụm tại tâm ô và lấy đáy làm gốc cao độ. Đường nhường, nhập thành và khung nhảy dùng đường bao đo lại. M3.3C–D r1 vẫn là ván đối chứng.
+[Ván F đã chốt ở f-r4](validation/scale-runtime.md) sử dụng [bộ tỷ lệ E](../assets/scale.json) và [Vua r11](decisions/055-king-lap.md) ở cả hai phe. [Bộ nạp](../web-preview/game/scaledPieces.ts) đặt tâm từng cụm tại tâm ô và lấy đáy làm gốc cao độ. Đường nhường, nhập thành và khung nhảy dùng đường bao đo lại khi dựng. [ADR-056](decisions/056-scale-runtime.md) quy định khung máy chiến đấu, bóng tĩnh và cách thu mảnh ở mép. M3.3C–D r1 vẫn là ván đối chứng.
 
 Hành vi đích theo [SPEC](SPEC.md) và [các yêu cầu GAME, UX, ANIM, PHYS, FX, CAM, NFR](REQUIREMENTS.md). [M3.2 r6](validation/m32-r6.md#chot) kế thừa [M3.1 r6b](validation/m31-70.md), dùng [chess.js qua mô-đun luật](decisions/043-game.md), giao diện React và bàn Three.js qua React Three Fiber. Quân trượt ở tư thế nghỉ, riêng Mã có động tác nhảy K03 khi bị chặn cả hai lối. Ván nằm trong bộ nhớ. Chưa chốt API công khai hay schema lưu trữ. [Bước 0](validation/step0.md) là đối chứng riêng cho clip.
 

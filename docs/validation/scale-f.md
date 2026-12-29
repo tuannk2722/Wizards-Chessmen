@@ -1,6 +1,6 @@
 # F · Đồng bộ sáu quân trong ván
 
-Ngày 29/12/2026, chủ dự án duyệt [Vua r11](king-lap.md) rồi mở F theo §12–13 của `Downloads/plan.md`. Bản hiện tại là [f-r2 ngoại tuyến](../../artifacts/m31/f-r2/index.html). Chờ chủ dự án duyệt mỹ thuật và hiệu năng. [Danh sách tệp](../../assets/scale-f.json) ghi dấu SHA-256 để so bản dựng. Giữ [ván M3.3C–D r1](m33cd.md) và các phòng A–E. Không phát sinh chi phí dịch vụ.
+Ngày 29/12/2026, chủ dự án duyệt [Vua r11](king-lap.md) rồi mở F theo §12–13 của `Downloads/plan.md`. Biên bản này ghi [f-r2 ngoại tuyến](../../artifacts/m31/f-r2/index.html) tại `048eab1`. Xem [f-r4 và cách kiểm hiện hành](scale-runtime.md). Chủ dự án đã duyệt f-r4. Các kết quả bên dưới là lịch sử f-r2 và f-r1. [Danh sách tệp](../../assets/scale-f.json) ghi dấu SHA-256 để so bản dựng. Giữ [ván M3.3C–D r1](m33cd.md) và các phòng A–E. Không phát sinh chi phí dịch vụ.
 
 Phạm vi VIS-02–04, VIS-06, ASSET-03, 06–07, ANIM-03–06, PHYS, FX, CAM và T-10–16, T-19 trong các hành vi đã có. Không mở thêm cặp chiến đấu.
 
@@ -63,13 +63,15 @@ Chưa đạt NFR-03 ở 60 FPS. Đã thử giảm tam giác cho bóng trong [c�
 
 [Đo riêng f-r1](../../artifacts/m33c/qa-f-live/result.json) trên i7-1255U, Intel UHD Graphics, Chrome 159.0.8154.113, Direct3D 11, DPR 1, bật bóng. Tải mất 6,52 giây. Tám lượt Hậu và Tốt với 30–32 quân cho 25,20–41,93 FPS, thời gian khung hình p95 từ 37,1 đến 60,4 ms. Đỉnh 4.036.751 tam giác tính cả các lượt vẽ. Cảnh chậm nhất là Qxe5+ ở 2× trên bàn đủ 32 quân. Sai lệch thời điểm va chạm so với âm thanh cao nhất 42,4 ms. Các phép đo hồi quy f-check cho Tốt ăn Tốt 28,35–36,92 FPS và Hậu ăn Mã ở thế ít quân 39,89 FPS. Có tác vụ khác chạy cùng các lượt hồi quy. Không dùng số này làm chuẩn toàn bàn.
 
-**Giới hạn NFR-03**. Chưa đạt mục tiêu 60 FPS và có cảnh dưới mức dự phòng 30 FPS. Chưa đo trên GPU rời hoặc một cấu hình chất lượng thấp riêng. Chưa nghiệm thu F. Rapier và Three.js còn cảnh báo API cũ trong môi trường kiểm.
+**Giới hạn NFR-03**. Chưa đạt mục tiêu 60 FPS và có cảnh dưới mức dự phòng 30 FPS. Chưa đo trên GPU rời hoặc một cấu hình chất lượng thấp riêng. Ở lượt f-r1, F còn chờ nghiệm thu. Rapier và Three.js còn cảnh báo API cũ trong môi trường kiểm.
 
 ### Dọn dữ liệu
 
 Sau khi kiểm bản dựng lại, chuyển 102 mục tạm của lượt Vua và F vào Thùng rác Windows, tổng 1.024.352.973 byte. [Danh sách cục bộ](../../artifacts/king-lap/cleanup-r11.json) ghi từng đường dẫn. Giữ r8–r9 làm bằng chứng, r11, góc so vai, hồi quy 4A, nguồn F, bản để duyệt và các kết quả đo. Kiểm lại 96 đường dẫn ảnh của r11. Không dọn nguồn hoặc mốc cũ.
 
-## Dựng và kiểm
+## Dựng và kiểm f-r2 ở commit 048eab1
+
+Dùng mã ở `048eab1` trong bản làm việc riêng cho các lệnh lịch sử bên dưới. Với mã hiện hành dùng [quy trình f-r4](scale-runtime.md) hoặc chạy `node web-preview/tests/scale-f.mjs f-r2` để kiểm lại gói đối chứng.
 
 Từ gốc kho, giữ nguồn và khóa cũ, `artifacts/king-lap/r11`, các phòng b7, c4, d4, E, `artifacts/scale-review/f-king3/lap.glb` và `artifacts/m2/f-b7/16.{bin,json}`. Không ghi đè các lượt đã có. Node 24, Blender 5.3, Chrome và FFmpeg trên PATH.
 

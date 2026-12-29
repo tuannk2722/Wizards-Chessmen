@@ -6,15 +6,15 @@ import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 import { chromium } from 'playwright-core'
 import { Box3,Triangle,Vector3 } from 'three'
-import { workDir } from '../scripts/m31-lock.mjs'
+import { gameDir, runtime } from '../scripts/m31-lock.mjs'
 import { clip } from '../pawn/attack.ts'
 import { hash } from '../scripts/glb.mjs'
 import { capture } from './m33c-video.mjs'
 
-const [take,run='qa1',mode='full']=process.argv.slice(2)
+const [take=runtime.take,run='qa1',mode='full']=process.argv.slice(2)
 assert.match(run,/^qa[a-z0-9_-]{0,38}$/i)
-assert.ok(['full','live','cycles','controls','video'].includes(mode))
-const dir=workDir(take)
+assert.ok(['full','live','cycles','controls','video','profile'].includes(mode))
+const dir=gameDir(take)
 const manifest=JSON.parse(await readFile(new URL('manifest.json',dir)))
 const {combat,thronePawn}=manifest
 const base=new URL('../../artifacts/m33c/',import.meta.url), out=new URL(run+'/',base)
@@ -218,6 +218,44 @@ async function live(){
   await page.setViewportSize({width:1280,height:800})
 }
 
+// Keep the same page, models, lighting, audio and camera code. Compare
+// full shadow redraws with depth reuse in both orders, without readPixels.
+async function profile(){
+  await page.evaluate(()=>{
+    const {gl,scene}=probe
+    const cache=scene.getObjectByName('Static shadows')
+    if(!cache)throw Error('Thiếu bộ nhớ đệm bóng')
+    const layers=scene.children.find(o=>o.isDirectionalLight && o.castShadow).shadow.camera.layers
+    const draw=gl.render
+    gl.render=function(scene,cam){
+      if(!cache.visible || probe.reuse)return draw.call(this,scene,cam)
+      const mask=layers.mask
+      cache.visible=false
+      layers.set(0)
+      try{return draw.call(this,scene,cam)}
+      finally{layers.mask=mask;cache.visible=true}
+    }
+  })
+  for(const reuse of [false,true,true,false]){
+    await page.evaluate(value=>{probe.reuse=value},reuse)
+    await setup(opening)
+    await fight('Qxd5',1,'far')
+    for(const san of ['c4','a6']){await play(san);await verify()}
+    await fight('cxd5',1)
+    for(const row of result.live.slice(-2)){
+      row.reuse=reuse
+      const triangles=row.frames.map(f=>f.triangles).sort((a,b)=>a-b)
+      row.metrics.medianTriangles=triangles[Math.floor(triangles.length/2)]
+    }
+  }
+  for(const san of ['Qxd5','cxd5']){
+    const rows=result.live.filter(row=>row.san===san)
+    assert.ok(rows.every(r=>r.before===rows[0].before && r.after===rows[0].after))
+    const counts=reuse=>rows.filter(r=>r.reuse===reuse).map(r=>r.metrics.medianTriangles)
+    assert.ok(Math.max(...counts(true))<Math.min(...counts(false)))
+  }
+}
+
 async function controls(){
   for(const [line,san] of [[opening,'Qxd5'],[reverse,'cxd5']]){
     await setup(line)
@@ -295,6 +333,25 @@ async function controls(){
 
 async function cycles(){
   await settings(2,'Tắt âm')
+  // A synthetic click may deliver pointermove and pointerdown in one frame,
+  // never drawing the hover plane until a later cycle. Upload it explicitly
+  // before tracking allocations so every sample covers the same resources.
+  const canvas=await page.locator('canvas').boundingBox()
+  const memory=()=>page.evaluate(()=>({...probe.gl.info.memory}))
+  const before=await memory()
+  await page.evaluate(()=>{
+    const plane=probe.scene.children.find(o=>o.isMesh && o.renderOrder===4)
+    const original=plane.onAfterRender
+    plane.onAfterRender=function(...args){
+      probe.hoverDrawn=true
+      this.onAfterRender=original
+      original.apply(this,args)
+    }
+  })
+  await page.mouse.move(canvas.x+canvas.width/2,canvas.y+canvas.height/2)
+  await wait(()=>probe.hoverDrawn)
+  result.hover={before,after:await memory()}
+  await page.mouse.move(0,0)
   // Long steps cross the impact without ever landing on its exact frame.
   // Query geometry counts only after React's deferred disposal of markings.
   await page.evaluate(()=>{probe.scene.__r3f.root.getState().clock.getDelta=()=>.12})
@@ -307,10 +364,10 @@ async function cycles(){
       const {frames,audio}=await samples()
       check(frames,san==='Qxd5')
       assert.deepEqual(audio,[])
-      const memory=await page.evaluate(()=>new Promise(resolve=>requestIdleCallback(()=>
-        resolve({...probe.gl.info.memory}),{timeout:500})))
-      result.cycles.push({i,san,frames:frames.length,memory})
-      if(i>1)assert.deepEqual(memory,result.cycles.at(-3).memory)
+      await page.evaluate(()=>new Promise(resolve=>requestIdleCallback(()=>resolve(),{timeout:500})))
+      const current=await memory()
+      result.cycles.push({i,san,frames:frames.length,memory:current})
+      if(i>1)assert.deepEqual(current,result.cycles.at(-3).memory)
     }
   }
   console.log(result.cycles.length,'impacts')
@@ -407,6 +464,7 @@ try{
     return {gpu:ctx.getParameter(ctx.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),
       dpr:gl.getPixelRatio(),shadows:gl.shadowMap.enabled,memory:gl.info.memory}
   })
+  if(mode==='profile')await profile()
   if(mode==='full'||mode==='live')await live()
   if(mode==='full'||mode==='controls')await controls()
   if(mode==='full'||mode==='cycles'){

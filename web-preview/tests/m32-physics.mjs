@@ -1,33 +1,18 @@
 import assert from 'node:assert/strict'
-import {readFile,writeFile} from 'node:fs/promises'
+import {writeFile} from 'node:fs/promises'
 import * as T from 'three'
 import {workDir} from '../scripts/m31-lock.mjs'
-import {loadPieces} from '../game/scaledPieces.ts'
+import {combatFixture} from './combat-fixture.mjs'
 import {ShatterSystem} from '../study/shatter.js'
 import {Match} from '../game/match.ts'
 import {center} from '../game/marks.ts'
 import {closestContact,encounter} from '../game/duel.ts'
 import {loadCombat} from '../game/combat.ts'
 
-// Exercise the actual combat path on CPU. Only texture decoding and the dust
-// canvas are stubbed. Observe Rapier here, without shipping a debug API.
-globalThis.self=globalThis
-globalThis.window=globalThis
-Uint8Array.fromBase64??=value=>Uint8Array.from(Buffer.from(value,'base64'))
-globalThis.createImageBitmap=async()=>({})
-globalThis.document={createElement:()=>({getContext:()=>({
-  createRadialGradient:()=>({addColorStop(){}}),fillRect(){}
-})})}
 const [take,name='physics']=process.argv.slice(2)
 const dir=workDir(take)
 assert.match(name,/^[a-z0-9_-]+$/i)
-const data=async file=>{
-  const raw=await readFile(new URL(file,dir),'utf8')
-  return JSON.parse(raw.slice(raw.indexOf('=')+1,-1))
-}
-const models=await data('models.js')
-const pieces=await loadPieces(async file=>Uint8Array.fromBase64(models[file]).buffer)
-const pack=await data('combat.js')
+const {pieces,pack,board}=await combatFixture(dir)
 const {delay,options}=pack.metadata
 const contact=closestContact(options.far,3*Math.PI/4)
 let system
@@ -40,20 +25,10 @@ const combat=await loadCombat(pack,pieces)
 const camera=new T.PerspectiveCamera(36,1.4,.01,4)
 camera.position.set(0,1,-.8)
 camera.lookAt(0,0,0)
-const scene=new T.Scene(), group=new T.Group(), shadows=new T.Group()
-scene.add(group,shadows)
 const game=new Match(encounter)
 const tx=game.commit(game.position,{from:'b8',to:'e5'})
-for(const man of tx.before.men){
-  const model=pieces.create(man.type,man.color)
-  model.userData.id=man.id
-  model.position.copy(center(man.square))
-  group.add(model)
-  const foot=new T.Group()
-  foot.userData.at=man.square
-  shadows.add(foot)
-}
-const fight=combat.play(tx,scene,camera,group,shadows)
+const {scene,group,feet}=board(tx)
+const fight=combat.play(tx,scene,camera,group,feet)
 const marker=.21+(contact.impactFrame+delay)/30
 const update=t=>fight.update(t,{cinematic:false,muted:true,speed:1,volume:0},false)
 update(marker-.01)
@@ -95,6 +70,39 @@ fight.stop()
 assert.equal(game.position,tx.after)
 const hits=Object.fromEntries(Object.entries(pawns).map(([s,p])=>[s,[...p.hits]]))
 assert.ok(Object.values(hits).some(ids=>ids.length>0))
-const result={hits,steps,radius}
+// The attack-local Z axis runs along the edge here. A test in the local
+// frame, or only at render cadence, can miss an off-board excursion.
+const edgeGame=new Match('6k1/8/8/8/8/6K1/8/Nq6 b - - 0 1')
+const edgeTx=edgeGame.commit(edgeGame.position,{from:'b1',to:'a1'})
+function edgeRun(stride){
+  const {scene,group,feet}=board(edgeTx)
+  const play=combat.play(edgeTx,scene,camera,group,feet)
+  const hit=closestContact(options.straight,Math.PI*1.5)
+  const retired=new Set()
+  const v=new T.Vector3()
+  for(let i=0;i<=180;i+=stride){
+    play.update((hit.impactFrame-12)/30+i/360+1e-9,{cinematic:false,muted:true,speed:1,volume:0},false)
+    assert.equal(system.steps,i)
+    assert.equal(system.live.length,16)
+    for(const [index,{body,mesh}] of system.live.entries()){
+      assert.equal(body.isEnabled(),mesh.visible)
+      if(!mesh.visible)retired.add(index)
+      else{
+        assert.ok(!retired.has(index))
+        mesh.getWorldPosition(v)
+        assert.ok(Math.max(Math.abs(v.x),Math.abs(v.z))<.28)
+      }
+    }
+  }
+  play.stop()
+  assert.equal(system.world,null)
+  assert.ok(retired.size>0)
+  return [...retired].sort((a,b)=>a-b)
+}
+const retired=edgeRun(1)
+assert.deepEqual(edgeRun(180),retired)
+combat.dispose()
+pieces.dispose(new T.Group())
+const result={hits,steps,radius,retired}
 await writeFile(new URL(name+'.json',dir),JSON.stringify(result,null,2),{flag:'wx'})
 console.log(result)

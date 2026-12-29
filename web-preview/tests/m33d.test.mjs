@@ -11,7 +11,8 @@ import { Match } from '../game/match.ts'
 import { center,squares } from '../game/marks.ts'
 import { pairing } from '../game/pairs.ts'
 import { planMotion } from '../game/motion.ts'
-import { planDuel } from '../game/duel.ts'
+import { planDuel,planThrone } from '../game/duel.ts'
+import headings from '../../assets/animations/scale-knight.json' with {type:'json'}
 import { planPawnFight,pawnPath } from '../game/pawnPath.ts'
 import { breakPawn } from '../game/pawnBreak.ts'
 import { attack,clip } from '../pawn/attack.ts'
@@ -68,9 +69,21 @@ test('T-13 · two sides, all 30 pairs, corners, edges, diagonal, near and far',(
       if(actor==='p'){
         assert.equal(planPawnFight(tx).victim.type,victim)
       }else{
-        const plan=planDuel(tx,contacts.thronePawn.far.attackReach)
-        const hit=contacts.thronePawn[plan.kind]
-        assert.ok(Math.abs(plan.target.distanceTo(plan.attacker)*1000-hit.attackReach)<1e-6)
+        const {plan,selected:hit,heading}=planThrone(tx,headings,contacts.thronePawn)
+        const kind=path==='d4e5'?'diagonal':path==='d4e4'?'straight':'far'
+        const reach=kind==='diagonal'?70*Math.SQRT2:kind==='straight'?70:victim==='n'?76:69
+        assert.equal(plan.kind,kind)
+        assert.ok(Math.abs(plan.target.distanceTo(plan.attacker)*1000-reach)<1e-6)
+        assert.ok(Math.abs(hit.attackReach-reach)<1e-6)
+        if(victim==='n'){
+          const score=deg=>Math.cos(deg*Math.PI/180+plan.yaw-plan.defending)
+          assert.ok(headings[kind].includes(hit))
+          assert.equal(heading,hit.knightYaw)
+          assert.ok(headings[kind].every(c=>score(c.knightYaw)<=score(heading)+1e-9))
+        }else{
+          assert.equal(hit,contacts.thronePawn[kind])
+          assert.equal(heading,180)
+        }
         assert.ok(hit.impactFrame>93 && hit.impactFrame<95)
         assert.equal(hit.visibility.probes.length,5)
         assert.ok(hit.visibility.views.every(row=>row.length===12 && row.every(Number.isFinite)))
@@ -200,6 +213,10 @@ test('PHYS · shared pawn cells in a rotated throne stage retire at the real boa
       if(mesh.visible)assert.ok(Math.max(Math.abs(p.x),Math.abs(p.z))<280)
     }
     const outside=system.live.filter(part=>!part.mesh.visible).length
+    for(const {body,mesh} of system.live)if(!mesh.visible){
+      assert.equal(body.isEnabled(),false)
+      assert.equal(mesh.scale.x,0)
+    }
     assert.ok(outside>=retired)
     retired=outside
   }

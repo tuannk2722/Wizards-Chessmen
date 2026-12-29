@@ -5,7 +5,7 @@ import { BoxGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Texture, Ve
 import { disposeModels } from '../game/scaledPieces.ts'
 import { Match } from '../game/match.ts'
 import { perspectiveFit, presets, jumpFit } from '../game/view.ts'
-import { workDir } from '../scripts/m31-lock.mjs'
+import { gameDir, runtime, workDir } from '../scripts/m31-lock.mjs'
 import { center, squareAt, squares } from '../game/marks.ts'
 import { bounds, facing, planMotion } from '../game/motion.ts'
 
@@ -22,8 +22,14 @@ test('Shared meshes, promoted clones and textures are released exactly once',()=
 
 test('T-19 · Keep approved game outputs and inputs read-only',()=>{
   for (const name of ['r5','R5','r6b','R6B','measure70','BOARD','pieces','../r5','r6b.','r6b/final',
-    'm32-r6','M32-R6','m32-r6.','m32-r6/qa','m33b-r2','M33B-R2','m33cd-r1','M33CD-R1'])
+    'm32-r6','M32-R6','m32-r6.','m32-r6/qa','m33b-r2','M33B-R2','m33cd-r1','M33CD-R1',
+    'f-r2','F-R2',runtime.take,runtime.take.toUpperCase()])
     assert.throws(()=>workDir(name))
+  assert.equal(runtime.status,'approved')
+  assert.equal(gameDir().href,gameDir(runtime.take).href)
+  assert.ok(gameDir().pathname.endsWith('/m31/'+runtime.take+'/'))
+  assert.ok(gameDir('f-r2').pathname.endsWith('/m31/f-r2/'))
+  assert.throws(()=>gameDir('../'+runtime.take))
   assert.ok(workDir('play01').pathname.endsWith('/m31/play01/'))
 })
 

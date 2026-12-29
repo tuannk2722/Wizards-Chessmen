@@ -9,6 +9,7 @@ import { cell, boardScale } from './dimensions'
 import { facing, planMotion } from './motion'
 import { pawnSlide } from './pawnPath'
 import type { Playback } from './duelAudio'
+import { shadowCache } from './shadowCache'
 
 type Props = {
   models: Models
@@ -250,6 +251,9 @@ function Scene(props:Props) {
   const fresh=useRef(true)
   const elapsed=useRef(0)
   const shadow=useMemo(()=>contactShadow(),[])
+  const light=useRef<T.DirectionalLight>(null)
+  const cache=useMemo(shadowCache,[])
+  useEffect(()=>()=>cache.dispose(),[cache])
   useEffect(()=>()=>shadow.dispose(),[shadow])
   const current=move?.before ?? position
   const men=current.men
@@ -288,7 +292,10 @@ function Scene(props:Props) {
         done(move)
       }
     }
+    const reset=move && gl.shadowMap.type===T.PCFShadowMap
+      ? cache.begin(light.current!,group.current!,move.move.from,gl.domElement) : null
     return ()=>{
+      reset?.()
       if(plan && elapsed.current<(duel.current?.duration ?? plan.duration))models.stone.reset()
       if(duel.current){
         const camera=duel.current.stop()
@@ -296,7 +303,7 @@ function Scene(props:Props) {
         if(get().camera!==camera)set({camera})
       }
     }
-  },[move,position,gl,invalidate,models,scene,get,set])
+  },[move,position,gl,invalidate,models,scene,get,set,cache])
   useLayoutEffect(()=>{
     models.stone.pause(paused)
     if(paused)models.combat?.audio.stop()
@@ -348,9 +355,13 @@ function Scene(props:Props) {
     if(elapsed.current>=plan.duration){models.stone.finish();done(move)}
     else invalidate()
   },-1)
+  useFrame(()=>{
+    if(move && gl.shadowMap.needsUpdate)cache.update(scene,group.current!)
+  })
   return <>
+    <primitive object={cache.root} dispose={null}/>
     <hemisphereLight args={[0xf4f8ff,0xb1c7ce,1.56]}/>
-    <directionalLight position={[-.33,.84,.29]} color={0xfff1df} intensity={2.24}
+    <directionalLight ref={light} position={[-.33,.84,.29]} color={0xfff1df} intensity={2.24}
       castShadow shadow-mapSize={[1536,1536]} shadow-normalBias={.00032} shadow-bias={-.00012}
       shadow-camera-left={-.53} shadow-camera-right={.53} shadow-camera-top={.53} shadow-camera-bottom={-.53}
       shadow-camera-near={.1} shadow-camera-far={2} shadow-radius={3}/>

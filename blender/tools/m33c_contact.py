@@ -18,6 +18,10 @@ assert re.fullmatch(r"[a-z][\w-]*", take)
 out = scan.ROOT / "artifacts/m33c" / take
 out.mkdir(parents=True)
 balanced = "--balance" in flags
+balance = json.loads((scan.ROOT / "assets/scale.json").read_bytes()) if balanced else None
+pawn_scale = balance["percent"]["p"] / 100 if balanced else 1
+cell = balance["cellMm"] if balanced else 70
+assert math.isfinite(pawn_scale) and pawn_scale > 0
 queen, chair, body, _ = scan.load_scene(balanced=balanced)
 scene = bpy.context.scene
 for obj in set(scene.objects) - queen:
@@ -39,14 +43,14 @@ def center(points):
     return mid
 
 
-bind = -center(points)
+bind = -center(points) * pawn_scale
 scene.frame_set(0)
 seated = [v for obj in body + [chair] for v in scan.vertices(obj)]
 mid = center(seated)
 crown = max(seated, key=lambda p: p.z) - mid
 print("Crown mm", scan.xyz(crown), "pawn offset", scan.xyz(bind), flush=True)
 # Face the blow. Test the actual sole over the off-centre crown.
-sole = scan.bvh([p + bind for p in points], mesh[1])
+sole = scan.bvh([p * pawn_scale + bind for p in points], mesh[1])
 for heading in [180] + [180 + sign * d for d in range(5, 181, 5) for sign in (-1, 1)]:
     point = Matrix.Rotation(math.radians(heading), 3, "Z") @ Vector((crown.x, crown.y, 0))
     gap = sole.find_nearest(point)[3]
@@ -57,9 +61,9 @@ print("Sole gap", gap, flush=True)
 seat = scan.xyz(chair.matrix_world.translation * 1000 - mid)
 configs = {
     # The shorter pawn cannot define the framing of a standing queen.
-    key: dict(framing={"height": .055, "distance": .33 if r < 90 else .36}, attackReach=r, knightScale=1, bindOffset=scan.xyz(bind),
+    key: dict(framing={"height": .055, "distance": .33 if r < 90 else .36}, attackReach=r, knightScale=pawn_scale, bindOffset=scan.xyz(bind),
               **({"seatOffset": seat} if key != "far" else {}))
-    for key, r in (("far", 69), ("straight", 70), ("diagonal", math.hypot(70, 70)))
+    for key, r in (("far", 69), ("straight", cell), ("diagonal", math.hypot(cell, cell)))
 }
 yaw = 180
 pending = {
@@ -106,7 +110,7 @@ if "--views" in flags:
             obj.parent = base
     base.matrix_world = (Matrix.Rotation(math.radians(heading), 4, "Z")
                          @ Matrix.Translation(-mid / 1000))
-    pawn.matrix_world = Matrix.Translation((0, 0, crown.z / 1000))
+    pawn.matrix_world = Matrix.Translation(bind / 1000) @ Matrix.Scale(pawn_scale, 4)
     bpy.context.view_layer.update()
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.render.resolution_x = scene.render.resolution_y = 400
@@ -131,7 +135,7 @@ if "--views" in flags:
         cam.location = aim + Vector(direction).normalized() * .35
         cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
         for label, lift in [("before", 9.119), ("touch", 0), ("after", (.8 * 1.036 - 1) * crown.z)]:
-            pawn.location.z = (crown.z + lift) / 1000
+            pawn.location.z = (bind.z + crown.z + lift) / 1000
             for obj in body + [chair]:
                 obj.hide_render = lift < 0
             scene.render.filepath = str(out / "views" / "reverse" / f"{name}-{label}.jpg")

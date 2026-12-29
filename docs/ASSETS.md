@@ -1,6 +1,6 @@
 # Hợp đồng tài sản và hồ sơ các mốc 0–5
 
-[Dáng nghỉ Vua r11](decisions/055-king-lap.md) có [khóa Master và M2](../assets/characters/king/lap.json) riêng. [F](validation/scale-f.md) lấy từ BLEND M2 đúng dấu khóa, giữ chín lớp người và trang phục, giảm lưới ba đạo cụ. Đầu vào của ván và gói để duyệt ghi tại [scale-f.json](../assets/scale-f.json). Giữ nguồn 4D và hai bản r11.
+[Dáng nghỉ Vua r11](decisions/055-king-lap.md) có [khóa Master và M2](../assets/characters/king/lap.json) riêng. [F](validation/scale-runtime.md) lấy từ BLEND M2 đúng dấu khóa, giữ chín lớp người và trang phục, giảm lưới ba đạo cụ. [Khóa f-r4](../assets/scale-f-runtime.json) kế thừa đầu vào và bảy tệp từ [đối chứng f-r2](../assets/scale-f.json), ghi riêng game.js, manifest.json và bằng chứng. Giữ nguồn 4D và hai bản r11.
 
 Đọc [trạng thái đang áp dụng](SPEC.md) trước. Các mục từ bài thử gắn xương trở đi ghi bối cảnh từng mốc. Câu mở mốc và kết quả từng lần thử trong phần đó chỉ áp dụng tại thời điểm ghi. Tra lệnh tại [README](../README.md).
 

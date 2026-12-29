@@ -67,12 +67,17 @@ test('CAM-03 · Giữ cả đỉnh cung bật và đế trong khung, trả góc 
     camera.position.setFromSphericalCoords(2,.6,yaw)
     camera.lookAt(0,0,0)
     camera.updateMatrixWorld()
-    const shot=createShot({camera,attacker:start,target,point:target.clone().setY(.059),
+    const block=new T.BoxGeometry(.034,.059,.024).translate(0,.0295,0)
+    const subjects=[new T.Mesh(block),new T.Mesh(block)]
+    subjects[1].position.copy(target)
+    const shot=createShot({camera,subjects,attacker:start,target,point:target.clone().setY(.059),
       bounds:new T.Box3().setFromCenterAndSize(target.clone().setY(.0295),new V(.034,.059,.024)),
       obstructing:new Set(),pieces:[],impactTime:44/30,approachTime:.4,flight:{top:.164,apexTime:38/30}})
     for(let i=0;i<duration*60;i++){
       const {position,rotation}=pose(i/2)
-      const view=shot.update(i/60,duration,true,position)
+      subjects[0].position.copy(position)
+      subjects[0].quaternion.copy(rotation)
+      const view=shot.update(i/60,duration,true)
       for(const y of [0,.059]){
         const p=new V(0,y,0).applyQuaternion(rotation).add(position).project(view)
         assert.ok(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))<1)

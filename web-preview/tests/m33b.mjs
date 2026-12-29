@@ -4,11 +4,11 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { workDir } from '../scripts/m31-lock.mjs'
+import { gameDir, runtime } from '../scripts/m31-lock.mjs'
 import { clip } from '../pawn/attack.ts'
 
-const [take,run='qa1']=process.argv.slice(2)
-const dir=workDir(take)
+const [take=runtime.take,run='qa1']=process.argv.slice(2)
+const dir=gameDir(take)
 assert.match(run,/^qa[a-z0-9_-]{0,38}$/i)
 const base=new URL('../../artifacts/m33b/r1/',import.meta.url)
 const out=new URL(run+'/',base)

@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { workDir } from '../scripts/m31-lock.mjs'
 import { bounds } from '../game/motion.ts'
+import metrics from '../game/motionMetrics.json' with {type:'json'}
 
 const [take,run='qa'] = process.argv.slice(2)
 const dir=workDir(take)
@@ -104,7 +105,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',msg=>{if(msg.type()==='error' && !msg.text().includes('ERR_FAILED'))errors.push(msg.text().slice(0,200))})
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('external request')})
-  await page.addInitScript(()=>{
+  await page.addInitScript(height=>{
     // Observe the production render through Three's DevTools event, no game-side test API.
     window.__THREE_DEVTOOLS__=new EventTarget()
     window.__THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
@@ -139,7 +140,7 @@ try{
                   for(let i=0;i<mesh.geometry.attributes.position.count;i++){
                     mesh.getVertexPosition(i,point).applyMatrix4(mesh.matrixWorld)
                     const r=Math.hypot(point.x-n.position.x,point.z-n.position.z)
-                    if(point.y<=.098)lowRadius=Math.max(lowRadius,r)
+                    if(point.y<=height)lowRadius=Math.max(lowRadius,r)
                     radius=Math.max(radius,r)
                     bottom=Math.min(bottom,point.y)
                     top=Math.max(top,point.y)
@@ -153,7 +154,7 @@ try{
         }
       }
     })
-  })
+  },metrics.height/1000)
   await page.goto(url)
   await ready()
   await verify()
@@ -192,7 +193,9 @@ try{
   assert.equal(results.dimensions.points,81)
   for(const [type,p] of Object.entries(results.dimensions.pieces)){
     const b=bounds[type]
-    assert.ok(p.x<=b.x && p.z<=b.z && p.d<=b.d && p.r<35 && p.h<97.01 && Math.abs(p.base)<.001,
+    for(const key of ['x','z','d','h','r'])
+      assert.ok(b[key]>=p[key] && b[key]-p[key]<.1,type+' '+key)
+    assert.ok(p.r<35 && p.h<=metrics.height && Math.abs(p.base)<.001,
       type+JSON.stringify(p))
   }
   results.initial=await page.evaluate(()=>{
@@ -265,7 +268,7 @@ try{
   assert.ok(air.some(p=>p.bottom>.125)) // K03 folds the legs above the root's 121 mm peak.
   // b7 has a static root offset. The board owns all travel during K03.
   assert.ok(air.every(p=>Math.abs(p.advance-air[0].advance)<1e-8 &&
-    p.bottom>-.000001 && p.lowRadius<.035 && p.radius<.056 && p.top<.227))
+    p.bottom>-.000001 && p.lowRadius<.035 && p.radius<metrics.jump.radius/1000 && p.top<metrics.jump.top/1000))
   await restart()
   // Sample the two sharp bends at half speed so a busy frame cannot
   // skip the brief visit to the elbow of the L.
@@ -312,7 +315,8 @@ try{
   await shot('en-passant')
   assert.equal(await page.locator('.player.w .captures b').innerText(),'+1')
   await restart()
-  await play('a2a4','h7h5','a4a5','h5h4','a5a6','h4h3','a6b7','h3g2')
+  const race=['a2a4','h7h5','a4a5','h5h4','a5a6','h4h3','a6b7','h3g2']
+  await play(...race)
   await square('b7')
   await square('a8')
   await shot('promotion')
@@ -328,6 +332,36 @@ try{
     assert.deepEqual(await page.locator('.captures b').allTextContents(),[name==='Mã'?'+7':'+6'])
   }
   await shot('promoted')
+  // Leave both destination files empty for a quiet promotion. On capture
+  // take the corner rooks. Compare actual GPU inputs with a surviving peer.
+  results.promotions=[]
+  for(const capture of [true,false])for(const [kind,name] of Object.entries({q:'Hậu',r:'Xe',b:'Tượng',n:'Mã'})){
+    await restart()
+    if(!capture)await play('g1f3','b8c6')
+    await play(...race)
+    for(const step of capture?['b7a8','g2h1']:['b7b8','g2g1']){
+      const squareTo=step.slice(2),model=chess.turn()+kind
+      await square(step.slice(0,2))
+      await square(squareTo)
+      await page.locator('.choices button').filter({hasText:name}).click()
+      const move=chess.move(step+kind)
+      assert.equal(!!move.captured,capture)
+      await verify()
+      const same=await page.evaluate(({squareTo,model})=>{
+        const men=[]
+        inspect.scene.traverse(node=>{if(node.userData.square)men.push(node)})
+        const man=men.find(m=>m.userData.square===squareTo)
+        const ref=men.find(m=>m.name===model && m!==man)
+        return man?.name===model && !!ref && man.scale.equals(ref.scale) &&
+          man.children.length===ref.children.length && man.children.every((m,i)=>{
+            const other=ref.children[i]
+            return m.geometry===other.geometry && m.material===other.material && m.matrix.equals(other.matrix)
+          })
+      },{squareTo,model})
+      assert.ok(same,step+kind)
+      results.promotions.push({squareTo,model,capture})
+    }
+  }
   console.log('promotions')
   await restart()
   await play('e2e4','d7d5','f1b5')
@@ -355,15 +389,15 @@ try{
   for(const [name,elevation] of [['close',48],['low',30],['top',89.99],['front',63]]){
     await click('Góc chơi')
     await checkView(0,elevation)
-    const view=await page.evaluate(()=>{
+    const view=await page.evaluate(height=>{
       const {cam,scene,renderer}=inspect
       const project=(x,y,z)=>scene.position.clone().set(x,y,z).project(cam)
-      const edge=Math.max(...[-.28,.28].flatMap(x=>[-.28,.28].flatMap(z=>[0,.098].flatMap(y=>{
+      const edge=Math.max(...[-.28,.28].flatMap(x=>[-.28,.28].flatMap(z=>[0,height].flatMap(y=>{
         const p=project(x,y,z)
         return [Math.abs(p.x),Math.abs(p.y)]
       }))))
       return {edge,near:renderer.domElement.clientWidth*project(.245,.05,.245).x}
-    })
+    },metrics.height/1000)
     assert.ok(view.edge<1)
     results.views.push({name,...view})
     await shot(name)

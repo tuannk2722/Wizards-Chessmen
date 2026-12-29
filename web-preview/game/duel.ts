@@ -28,6 +28,22 @@ export function closestContact<T extends {knightYaw:number}>(contacts:T[],relati
   return contacts.reduce((best,c)=>distance(c)<distance(best) ? c : best)
 }
 
+type Range=ReturnType<typeof planDuel>['kind']
+type Measured={attackReach:number}
+
+// Select reach before planning the slide. Only after that can the defender's
+// absolute direction be compared with headings measured in attack space.
+export function planThrone<N extends Measured & {knightYaw:number}, P extends Measured & {targetYaw:number}>(
+  tx:Transaction,knight:Record<Range,N[]>,pawn:Record<Range,P>){
+  const pair=pairing(tx)
+  if(pair?.attack!=='throne')throw Error('Sai cặp đánh bằng ngai')
+  const stone=pair.target==='p'
+  const plan=planDuel(tx,stone?pawn.far.attackReach:knight.far[0].attackReach)
+  const selected=stone ? pawn[plan.kind] : closestContact(knight[plan.kind],plan.defending-plan.yaw)
+  const heading='targetYaw' in selected ? selected.targetYaw : selected.knightYaw
+  return {plan,selected,heading,stone}
+}
+
 // Positions in metres. The clip, its swept volume and Rapier share one
 // attack-local frame in millimetres, with +Z pointing at the destination.
 export function planDuel(tx:Transaction,reach:number) {

@@ -1,6 +1,9 @@
 import type { Color } from './match'
 import type { PerspectiveCamera, OrthographicCamera, Vector3 } from 'three'
 import { boardScale, halfBoard } from './dimensions.ts'
+import metrics from './motionMetrics.json' with {type:'json'}
+
+declare const ROOM_LEGACY:boolean
 
 // Angles in degrees, relative to the player. Elevation is measured from the board.
 export const presets = [
@@ -34,9 +37,9 @@ export function dragAngles(yaw:number,elevation:number,dx:number,dy:number) {
 export function jumpFit(camera:PerspectiveCamera|OrthographicCamera, endpoints:Vector3[]) {
   const pivot=-camera.projectionMatrix.elements[9]
   let scale=1
-  // b7 at 102% reaches 225.24 mm, with a 54.79 mm radial sweep.
-  for (const p of endpoints) for(const dx of [-.056,.056]) for(const dz of [-.056,.056]){
-    const v=p.clone().set(p.x+dx,.227,p.z+dz).project(camera)
+  const radius=metrics.jump.radius/1000
+  for (const p of endpoints) for(const dx of [-radius,radius]) for(const dz of [-radius,radius]){
+    const v=p.clone().set(p.x+dx,metrics.jump.top/1000,p.z+dz).project(camera)
     if (Math.abs(v.x)>.98) scale=Math.min(scale,.98/Math.abs(v.x))
     if (Math.abs(v.y)>.98) scale=Math.min(scale,(Math.sign(v.y)*.98-pivot)/(v.y-pivot))
   }
@@ -44,12 +47,13 @@ export function jumpFit(camera:PerspectiveCamera|OrthographicCamera, endpoints:V
 }
 
 // Frame the stone base and both ranks in perspective. Bounds in metres come
-// from the board mesh and the tallest piece (97 mm), independent of the ply.
+// from the board mesh and the tallest piece, independent of the ply.
 export function perspectiveFit(width:number,height:number,yaw:number,elevation:number,distance:number,fill:number) {
   const s=Math.sin(elevation), c=Math.cos(elevation)
   const sin=Math.sin(yaw), cos=Math.cos(yaw)
   let halfWidth=0, top=0, bottom=0
-  for(const [extent,low,high] of [[.308*boardScale,-.089*boardScale,.018*boardScale],[halfBoard,0,.098]]){
+  for(const [extent,low,high] of [[.308*boardScale,-.089*boardScale,.018*boardScale],
+      [halfBoard,0,typeof ROOM_LEGACY !== 'undefined' && ROOM_LEGACY ? .098 : metrics.height/1000]]){
     for(const x of [-extent,extent]) for(const z of [-extent,extent]) for(const y of [low,high]){
       const along=x*sin+z*cos
       const depth=distance-along*c-y*s

@@ -4,15 +4,17 @@ import {readFile} from 'node:fs/promises'
 import * as T from 'three'
 import {loadPieces} from '../game/scaledPieces.ts'
 import {bounds,planMotion} from '../game/motion.ts'
+import metrics from '../game/motionMetrics.json' with {type:'json'}
 import {Match} from '../game/match.ts'
-import {source as sourceLock,verifyReview,workDir} from '../scripts/m31-lock.mjs'
+import {source as sourceLock,verifyRuntime,gameDir,runtime} from '../scripts/m31-lock.mjs'
 import {hash,unpack} from '../scripts/glb.mjs'
 import scale from '../../assets/scale.json' with {type:'json'}
-import review from '../../assets/scale-f.json' with {type:'json'}
+import archive from '../../assets/scale-f.json' with {type:'json'}
 
-const dir=workDir(process.argv[2]??review.take)
+const take=process.argv[2]??runtime.take
+const dir=gameDir(take)
 const read=file=>readFile(new URL(file,dir))
-const manifest=await verifyReview(dir)
+const manifest=await verifyRuntime(take)
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({})
 const data=JSON.parse((await read('models.js')).toString().slice('window.models='.length,-1))
@@ -31,7 +33,7 @@ for(const file of extra){
   if(file!=='board.glb')assert.equal(data[file+'.sha256'],manifest[file].sha256,file)
 }
 const king=unpack(Buffer.from(data['lap.glb'],'base64'))
-const raw=Object.keys(review.sha256).find(file=>file.endsWith('/lap.glb'))
+const raw=Object.keys(archive.sha256).find(file=>file.endsWith('/lap.glb'))
 const source=unpack(await readFile(new URL('../../'+raw,import.meta.url)))
 assert.equal(king.doc.meshes.length,12)
 for(const key of ['scenes','nodes','meshes','accessors'])assert.deepEqual(king.doc[key],source.doc[key])
@@ -60,19 +62,24 @@ function measure(man){
       r=Math.max(r,Math.hypot(v.x,v.z))
     }
   }
-  const {x,y,z}=box.max
-  assert.ok(Math.max(Math.abs(x+box.min.x),Math.abs(z+box.min.z),Math.abs(box.min.y))<.001,man.name)
-  return {x,z,d,r,h:y}
+  const {min,max}=box
+  assert.ok(Math.max(Math.abs(max.x+min.x),Math.abs(max.z+min.z),Math.abs(min.y))<.001,man.name)
+  return {x:Math.max(max.x,-min.x),z:Math.max(max.z,-min.z),d,r,h:max.y}
 }
 const measurements={}
 for(const type of 'pnbrqk'){
   const value=measure(pieces.create(type,'w'))
   assert.deepEqual(value,measure(pieces.create(type,'b')))
-  const limit=bounds[type]
-  assert.ok(value.x<=limit.x && value.z<=limit.z && value.d<=limit.d,type)
-  assert.ok(value.r<=scale.cellMm/2-2 && value.h<98,type)
+  assert.deepEqual(bounds[type],metrics.bounds[type])
+  for(const [axis,actual] of Object.entries({...value,turned:value.r*Math.SQRT2})){
+    const slack=bounds[type][axis]-actual
+    assert.ok(slack>=0 && slack<.1,type+' '+axis+' '+slack)
+  }
+  // Regression threshold for F only.
+  assert.ok(value.r<=scale.cellMm/2-2,type)
   measurements[type]=value
 }
+assert.equal(metrics.height,Math.ceil(Math.max(...Object.values(measurements).map(v=>v.h))))
 
 const game=new Match()
 const tx=game.commit(game.position,{from:'g1',to:'f3'})
@@ -82,8 +89,10 @@ rig.mount(pieces.create('n','w'))
 const v=new T.Vector3()
 let restZ
 let lowRadius=0,bottom=Infinity,top=0,radius=0,horizontal=Infinity,minF=0,maxF=0
-for(let f=0;f<=120;f++){
- const {jump,position}=plan.sample(plan.depart+plan.travel*f/120).find(p=>p.man.square==='g1')
+const intervals=metrics.jump.samples-1
+assert.ok(intervals>=120)
+for(let f=0;f<=intervals;f++){
+ const {jump,position}=plan.sample(plan.depart+plan.travel*f/intervals).find(p=>p.man.square==='g1')
  rig.sample(jump.frame,jump.weight)
  const z=rig.model.getObjectByName('KnightRoot').position.z
  restZ??=z
@@ -95,15 +104,17 @@ for(let f=0;f<=120;f++){
    for(let i=0;i<mesh.geometry.attributes.position.count;i++){
      mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld)
      const r=Math.hypot(v.x,v.z), y=v.y+position.y
-     if(y<=.098 && r>lowRadius){lowRadius=r;minF=f}
-     if(f/120>=.26 && f/120<=.74)horizontal=Math.min(horizontal,y)
+     if(y<=metrics.height/1000 && r>lowRadius){lowRadius=r;minF=f}
+     if(f/intervals>=.26 && f/intervals<=.74)horizontal=Math.min(horizontal,y)
      radius=Math.max(radius,r)
      bottom=Math.min(bottom,y)
      if(y>top){top=y;maxF=f}
    }
  })
 }
-assert.ok(lowRadius<.035 && bottom>=-1e-7 && radius<.056 && top<.227)
+assert.ok(lowRadius<scale.cellMm/2000 && bottom>=-1e-7 && horizontal>metrics.height/1000)
+assert.equal(metrics.jump.radius,Math.ceil(1000*radius)+1)
+assert.equal(metrics.jump.top,Math.ceil(1000*top)+1)
 assert.ok(horizontal>.102)
 pieces.dispose(new T.Group())
 console.log(JSON.stringify({measurements,jump:{lowRadius,bottom,top,radius,horizontal,minF,maxF}},null,2))

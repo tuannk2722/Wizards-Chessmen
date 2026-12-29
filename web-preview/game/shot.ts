@@ -1,6 +1,7 @@
 import { Box3, MathUtils, Mesh, OrthographicCamera, PerspectiveCamera, Raycaster, Spherical,
   Vector3, type Material, type Object3D } from 'three'
 import { cell } from './dimensions.ts'
+import { shotBounds } from './shotBounds.ts'
 
 type View = PerspectiveCamera | OrthographicCamera
 // Blender samples, in the same local millimetres as the shatter pose.
@@ -10,7 +11,7 @@ export type Visibility = {
 }
 type Setup = {
   camera:View
-  start?:Vector3
+  subjects:[Object3D,Object3D]
   attacker:Vector3
   target:Vector3
   point:Vector3
@@ -119,7 +120,8 @@ function sightLines({pieces,obstructing,windows,bounds,point,target,attacker,imp
 // Never overwrite either player's camera. R3F renders the temporary camera
 // returned by update(), including when the player takes over during a pause.
 export function createShot(setup:Setup) {
-  const {attacker,target,point,bounds,pieces,obstructing,impactTime,start=attacker,approachTime=1.52}=setup
+  const {attacker,target,point,bounds,pieces,obstructing,impactTime,approachTime=1.52}=setup
+  const fitSubjects=shotBounds(setup.subjects)
   let board=setup.camera
   const axis=target.clone().sub(attacker).setY(0).normalize()
   const center=attacker.clone().lerp(target,.5).setY(setup.framing?.height ?? point.y)
@@ -188,14 +190,15 @@ export function createShot(setup:Setup) {
     view.lookAt(focus)
     view.updateMatrixWorld()
   }
-  function frame(time:number,blend:number,approaching?:Vector3) {
-    const direction=board.getWorldDirection(new Vector3()).negate()
-    const initial=new Spherical().setFromVector3(direction)
+  const direction=new Vector3(),startFocus=new Vector3(),tracked=new Vector3(),navigation=new Spherical()
+  function frame(time:number,blend:number) {
+    board.getWorldDirection(direction).negate()
+    const initial=navigation.setFromVector3(direction)
     // Navigation always points at the middle file and rank, with a vertical
     // offset for the orthographic presets.
     const radius=Math.sin(initial.phi)<1e-6 ? board.position.length()
       : Math.hypot(board.position.x,board.position.z)/Math.sin(initial.phi)
-    const startFocus=board.position.clone().addScaledVector(direction,-radius)
+    startFocus.copy(board.position).addScaledVector(direction,-radius)
     const angle=shot.orbit.theta-initial.theta
     // From overhead, orient the board first so tilting down cannot carry the
     // eye across the attack line on the way into or out of the close-up.
@@ -203,24 +206,13 @@ export function createShot(setup:Setup) {
     orbit.phi=lerp(initial.phi,shot.orbit.phi,overhead?smoothstep(blend,.45,1):blend)
     orbit.radius=lerp(radius,distance(),blend)
     const track=.17*smoothstep(time,impactTime-.5,impactTime)
-    focus.lerpVectors(startFocus,center.clone().lerp(point,track),blend)
+    focus.lerpVectors(startFocus,tracked.copy(center).lerp(point,track),blend)
     const sideDistance=normal.dot(direction.setFromSpherical(orbit).add(focus).sub(attacker))
     if (sideDistance<0) focus.addScaledVector(normal,-sideDistance)
     renderOrbit()
     const p=board.projectionMatrix.elements
     const flat=board instanceof OrthographicCamera
-    let height=lerp((flat?1:radius)/p[5],slope*distance(),blend)
-    // A diagonal can span almost 700 mm. Widen the moving frame only while
-    // the sliding queen is still far from the measured combat position.
-    if (blend<1) {
-      const queen=approaching ?? start.clone().lerp(attacker,smoothstep(time,.21,approachTime))
-      const needed=Math.max(...[queen,target].map(pos=>{
-        const local=pos.clone().setY(.047).applyMatrix4(view.matrixWorldInverse)
-        const depth=Math.max(.05,lerp(orbit.radius,-local.z,flat?blend:1))
-        return Math.max((Math.abs(local.x)+.04)/aspect(),Math.abs(local.y)+.056)*orbit.radius/depth
-      }))
-      height=lerp(height,Math.max(height,needed),smoothstep(blend,0,.05)*(1-smoothstep(blend,.97,1)))
-    }
+    const height=lerp((flat?1:radius)/p[5],slope*distance(),blend)
     view.aspect=aspect()
     view.zoom=orbit.radius*slope/height
     view.updateProjectionMatrix()
@@ -232,14 +224,23 @@ export function createShot(setup:Setup) {
       m[11]=-blend
       m[14]=lerp(orbit.radius*p[14],m[14],blend)
       m[15]=orbit.radius*(1-blend)
-    } else m[9]=p[9]*(1-blend)
+    } else {
+      m[8]=p[8]*(1-blend)
+      m[9]=p[9]*(1-blend)
+    }
+    // Ease out of a player's deliberate crop. Keep the impact area framed
+    // even after the target is replaced by fragments.
+    const scale=lerp(1,fitSubjects(view),smoothstep(blend,0,.05))
+    m[0]*=scale
+    m[5]*=scale
+    view.zoom*=scale
     view.projectionMatrixInverse.copy(view.projectionMatrix).invert()
   }
 
-  function update(time:number,duration:number,enabled:boolean,approaching?:Vector3) {
+  function update(time:number,duration:number,enabled:boolean) {
     const blend=smoothstep(time,0,settle)*(1-smoothstep(time,duration-retreat,duration))
     active=enabled && !released && safe && (manual || blend>0)
-    if (active && !manual) frame(time,blend,approaching)
+    if (active && !manual) frame(time,blend)
     const fade=smoothstep(time,0,.15)*smoothstep(duration-time,0,.15)
     faded.clear()
     for (const piece of pieces) {

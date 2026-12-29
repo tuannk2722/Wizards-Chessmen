@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import validator from 'gltf-validator'
 import { hash, unpack } from './glb.mjs'
-import { source as sourceLock, lock, verifyCombatInputs, verifyReviewInputs, workDir } from './m31-lock.mjs'
+import { source as sourceLock, lock, verifyCombatInputs, verifyScaleInputs, workDir } from './m31-lock.mjs'
 import { boardScale, cell, knightScale } from '../game/dimensions.ts'
 import { dressKing } from './scale-pack.mjs'
+import { measureMotion } from './motion-metrics.mjs'
 import { combatAssets } from './m32.mjs'
 import { stoneSounds } from './m33b-sound.mjs'
 import queen from '../../assets/animations/m33c-queen.json' with {type:'json'}
@@ -16,6 +17,7 @@ import revision from '../../assets/scale-f.json' with {type:'json'}
 import lap from '../../assets/characters/king/lap.json' with {type:'json'}
 import pawn from '../../assets/m33a.json' with {type:'json'}
 import { clip } from '../pawn/attack.ts'
+import { verifyPawnContacts } from './pawn-contacts.mjs'
 
 // Repackage the approved board without resampling geometry, UVs or textures.
 // Only the JSON chunk changes. All three meshes are identity root nodes in r5.
@@ -35,13 +37,15 @@ function resizeBoard(source) {
 const web = new URL('../', import.meta.url)
 const base = new URL('../artifacts/m31/', web)
 const [take='play-'+Date.now(), boardDir=sourceLock.board, piecesDir=sourceLock.pieces] = process.argv.slice(2)
-const out = workDir(take)
+const measureOnly = take==='--measure-motion'
+if(measureOnly)assert.equal(process.argv.length,3)
+const out = measureOnly ? null : workDir(take)
 await verifyCombatInputs()
 for(const name of [boardDir,piecesDir]) assert.match(name, /^[a-z0-9][a-z0-9_-]{0,40}$/i)
 assert.equal(pawn.status,'approved')
 assert.deepEqual(clip,pawn.clip)
 const data = {}, manifest = {}
-await verifyReviewInputs()
+await verifyScaleInputs()
 assert.equal(scale.cellMm,cell*1000)
 const lapPath=Object.keys(revision.sha256).find(file=>file.endsWith('/lap.glb'))
 assert.ok(lapPath,'Thiếu bản xuất Vua r11')
@@ -69,6 +73,7 @@ for(const [name,expected] of Object.entries(inputs)){
   const source = await readFile(updates[name] ?? new URL(name===queenFile?'../m33c/'+queen.take+'/queen.glb':dir+'/'+name, base))
   assert.equal(hash(source),expected,name)
   const bytes = board ? resizeBoard(source) : name==='lap.glb' ? dressKing(source,king) : source
+  if(name==='pawn.glb') verifyPawnContacts(scale,measurements,bytes)
   const sha256 = hash(bytes)
   if(name.endsWith('.glb')) {
     const { doc } = unpack(bytes)
@@ -83,6 +88,15 @@ for(const [name,expected] of Object.entries(inputs)){
   manifest[name] = { sha256, bytes:bytes.length }
   data[name] = bytes.toString('base64')
 }
+const metricsFile=new URL('game/motionMetrics.json',web)
+const motion=await measureMotion(data)
+if(measureOnly){
+  await writeFile(metricsFile,JSON.stringify(motion,null,2)+'\n')
+  console.log(fileURLToPath(metricsFile))
+  process.exit(0)
+}
+assert.deepEqual(motion,JSON.parse(await readFile(metricsFile)),
+  'Đường bao khác số đo từ gói ván. Kiểm nguồn rồi chạy node web-preview/scripts/m31.mjs --measure-motion')
 const combat=await combatAssets(manifest['knight.glb'].sha256)
 const {move,attack,sources}=await stoneSounds(combat.metadata.audio.sources['Queen_Move.wav'])
 for(const [name,samples] of Object.entries({'move.f32':move,'pawn.f32':attack})){
@@ -100,7 +114,7 @@ await mkdir(out)
 await writeFile(new URL('board70.glb',out),Buffer.from(data['board.glb'],'base64'))
 const script = bundle.output.find(o=>o.type==='chunk')
 await writeFile(new URL('game.js',out),script.code)
-await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,...measurements,scale,kingTake:lap.take,combat:combat.metadata,
+await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,...measurements,scale,motion,kingTake:lap.take,combat:combat.metadata,
   pawn:{clip,sources,rate:48000}},null,2))
 await writeFile(new URL('combat.js',out),combat.script)
 await copyFile(new URL('game/index.html',web),new URL('m32.html',out))

@@ -22,7 +22,7 @@ export function loadPawnFight(targets:Targets,pieces:Pieces){
   const points=Array.from({length:xyz.count},(_,i)=>
     new T.Vector3().fromBufferAttribute(xyz,i).multiply(template.scale).add(template.position).multiplyScalar(1000))
   const height=Math.max(...points.map(p=>p.y))
-  const sole=points.filter(p=>p.y<8)
+  const sole=points.filter(p=>p.y<8*template.scale.y)
   const strikes={p:attack(sole,height),q:attack(sole,contact.crown[1])}
   const stage=new T.Group(),dust=pawnDust(stage)
   const zero=new T.Vector3()
@@ -86,7 +86,7 @@ export function loadPawnFight(targets:Targets,pieces:Pieces){
     chips.visible=false
     dust.update(0,hit.y,start,target,camera)
     scene.add(stage)
-    const shot=createShot({camera,attacker:start,target,point:hit.clone()
+    const shot=createShot({camera,subjects:[pawn,victim],attacker:start,target,point:hit.clone()
         .applyAxisAngle(new T.Vector3(0,1,0),plan.defending).multiplyScalar(.001).add(target),
       bounds:new T.Box3().setFromObject(victim),obstructing:new Set(),pieces:others.map(o=>o.node),
       impactTime:clip.impact/clip.fps,approachTime:.4,
@@ -109,7 +109,7 @@ export function loadPawnFight(targets:Targets,pieces:Pieces){
         node.rotation.y=turn(turn(initial,angle,ease(frame,0,6)),final,face)
         foot.position.copy(node.position).y=.0001
       }
-      const view=shot.update(seconds,duration,settings.cinematic,position)
+      const view=shot.update(seconds,duration,settings.cinematic)
       for(const {node,foot} of others)foot.visible=shot.shadow(node)
       dust.update(frame,hit.y,start,target,view)
       return view

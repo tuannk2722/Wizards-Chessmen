@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 29/12/2026 khi mở riêng tư thế nghỉ của Vua sau E. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 29/12/2026 khi chốt F ở f-r4. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -34,7 +34,7 @@ Cập nhật ngày 29/12/2026 khi mở riêng tư thế nghỉ của Vua sau E. 
 | Đã chốt D · Xe ngày 29/12/2026 | Chủ dự án duyệt [hình thể và tư thế nghỉ phòng thủ Xe d4](validation/scale-rook.md) theo §6.3 và §12 của `Downloads/plan.md`. VIS-02, 04, 06 và phần tĩnh của ASSET-03, 06–07. Theo [ADR-053](decisions/053-scale-rook.md), phòng tỷ lệ kế thừa [Xe d4](../assets/characters/rook/scale.json), Tượng c4 và Mã b7 ở 100% cho cả hai phe. Giữ nguyên ván M3.3C–D r1. |
 | Đã chốt E ngày 29/12/2026 | Chủ dự án duyệt [bộ tỷ lệ duy nhất](../assets/scale.json) theo ảnh cá nhân hóa trong phòng E. Tốt 100%, Mã b7 102%, Tượng c4 100%, Xe d4 100%, Hậu 94%, Vua 95%. [ADR-054](decisions/054-scale.md) áp dụng chung cho hai phe và mọi tư thế. [Biên bản E](validation/scale-balance.md) kiểm cả đứng và ngồi, 16 Tốt và bốn góc chơi. VIS-02–04, VIS-06 và CAM-01 trong phòng tỷ lệ. Giữ ván M3.3C–D r1. |
 | Đã chốt Vua r11 ngày 29/12/2026 | Chủ dự án duyệt [dáng nghỉ cầm kiếm](validation/king-lap.md) gồm thế cầm r9 và hai vạt choàng r11. [ADR-055](decisions/055-king-lap.md) áp dụng từ F cho hai phe ở tỷ lệ E. Phần tĩnh của ANIM-03, ASSET-03, ASSET-07, VIS-02 và VIS-06. |
-| Đang mở ngày 29/12/2026 | Chủ dự án mở [F · Đồng bộ sáu quân trong ván](validation/scale-f.md) theo §12–13 của kế hoạch tỷ lệ. Kiểm chuyển động, bốn cặp chiến đấu, mảnh vỡ, âm thanh, camera và hiệu năng toàn bàn. Bản f-r2 đã qua kiểm tra đồng bộ hai phe. Chưa đạt mục tiêu 60 FPS, chờ chủ dự án nghiệm thu F. Giữ M3.3C–D r1 làm đối chứng. |
+| Đã chốt F ngày 29/12/2026 | Chủ dự án duyệt toàn bộ [f-r4](validation/scale-runtime.md) theo §12–13 của kế hoạch tỷ lệ. [Khóa F](../assets/scale-f-runtime.json) áp dụng cho ván hai phe với tỷ lệ E, Vua r11, Tượng c4, Xe d4 và bốn cặp chiến đấu. Áp dụng [ADR-056](decisions/056-scale-runtime.md). Giữ [f-r2](validation/scale-f.md) và M3.3C–D r1 để đối chiếu. Mục tiêu NFR-03 ở 60 FPS còn mở về kỹ thuật. |
 | Chưa mở | M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).

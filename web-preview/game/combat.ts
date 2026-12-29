@@ -6,13 +6,14 @@ import { ShatterSystem, readCells } from '../study/shatter.js'
 import { sweptParts, type Targets } from './fracture.ts'
 import { freshStone } from './pawnDust.ts'
 import contactsData from '../../assets/animations/scale-pawn.json' with {type:'json'}
-import { closestContact, planDuel, travel, turn } from './duel.ts'
+import { planThrone, travel, turn } from './duel.ts'
 import { duelAudio, type Playback } from './duelAudio.ts'
-import { halfBoard } from './dimensions.ts'
+import { halfBoardMm } from './dimensions.ts'
 import { mountedFactor as knightScale, queenFactor } from './scaledPieces.ts'
 import type { loadPieces } from './scaledPieces.ts'
 import type { Transaction } from './match.ts'
 import { createShot, type Visibility } from './shot.ts'
+import { warmShotBounds } from './shotBounds.ts'
 
 type Pieces=Awaited<ReturnType<typeof loadPieces>>
 type Camera=T.PerspectiveCamera|T.OrthographicCamera
@@ -227,12 +228,13 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
       stage.name='Warmup'
       scene.add(stage,pawn)
       dress(pieces.create('q','b'),n)
+      warmShotBounds(queen,rig.model)
       sample(contact.impactFrame)
       system.strike({root:prepared,parts,surface:(n.children[0] as T.Mesh).material,fracture,pose},point,dir,1,paths)
       shards.add(...prepared.children)
       // Exercise the first burst of simultaneous hull contacts before the
       // first capture, including the broad phase for a neighbouring piece.
-      system.floor!.setHalfExtents(new V(halfBoard*1000,3,halfBoard*1000))
+      system.floor!.setHalfExtents(new V(halfBoardMm,3,halfBoardMm))
       system.world!.createCollider(RAPIER.ColliderDesc.cuboid(17,29.5,11.8).setTranslation(-49,29.5,119))
       system.update(.2)
       particles(.01,point,dir,fracture.color)
@@ -250,11 +252,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
   }
 
   function play(tx:Transaction,scene:T.Scene,camera:Camera,group:T.Group,contacts:T.Group) {
-    const stone=tx.move.captured==='p'
-    const plan=planDuel(tx,stone?throneContacts.far.attackReach:far.attackReach)
-    const selected=stone ? throneContacts[plan.kind]
-      : closestContact(metadata.options[plan.kind],plan.defending-plan.yaw)
-    const heading='targetYaw' in selected ? selected.targetYaw : selected.knightYaw
+    const {plan,selected,heading,stone}=planThrone(tx,metadata.options,throneContacts)
     const {contact,offset:seatOrigin,paths,point,dir,yaw,bind,pose}=prepareHit(selected,heading)
     const interior=stone ? core : fracture
     stage.name=stone ? 'Queen × Pawn' : 'Queen × Knight'
@@ -291,7 +289,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
     const bounds=new T.Box3().setFromObject(victim,true)
     const local=(p:T.Vector3)=>stage.worldToLocal(p.clone())
     system.board.center=local(new V(0,-.003,0))
-    system.board.edge=stone ? halfBoard*1000 : 0
+    system.board.edge=halfBoardMm
     system.board.rotation=stage.quaternion.clone().invert()
     const windows=new Map<T.Object3D,[number,number]>()
     const others=plan.others.map(({man,from,initial,final,shift})=>{
@@ -325,14 +323,14 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
     // or display the fragments until the clock crosses Impact.
     system.strike({root:prepared,parts:stone?pawnParts!:parts,surface,fracture:interior,pose},
       point,dir,contact.force,paths)
-    system.floor!.setHalfExtents(new V(halfBoard*1000,3,halfBoard*1000))
+    system.floor!.setHalfExtents(new V(halfBoardMm,3,halfBoardMm))
     for(const {mid,half,orientation} of others){
       if(mid.distanceTo(victim.position)>180)continue
       system.world!.createCollider(RAPIER.ColliderDesc.cuboid(half.x,half.y,half.z)
         .setTranslation(mid.x,mid.y,mid.z).setRotation(new T.Quaternion().setFromRotationMatrix(orientation))
         .setFriction(.7).setRestitution(.1))
     }
-    const shot=createShot({camera,start:plan.start,attacker:plan.attacker,target:plan.target,
+    const shot=createShot({camera,subjects:[queen,victim],attacker:plan.attacker,target:plan.target,
       point:stage.localToWorld(point.clone()),bounds,pieces:others.map(o=>o.node),
       obstructing:new Set(windows.keys()),windows,visibility:selected.visibility,
       framing:'framing' in selected ? selected.framing : undefined,
@@ -366,7 +364,6 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
         queen.position.z+=z
       }
       qFoot.position.copy(stage.localToWorld(new V(0,0,z))).y=.0001
-      return qFoot.position
     }
     function update(seconds:number,settings:Playback,paused:boolean) {
       const frame=first+Math.max(0,(seconds-lead)*30)
@@ -392,8 +389,8 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
       if(struck)system.update(age)
       nFoot.visible=!struck
       particles(age,point,dir,interior.color)
-      const current=animate(frame)
-      const view=shot.update(seconds,duration,settings.cinematic,current)
+      animate(frame)
+      const view=shot.update(seconds,duration,settings.cinematic)
       for(const {node,foot} of others)foot.visible=shot.shadow(node)
       if(paused || (adjacent && frame<marker-9))audio.stop()
       else {

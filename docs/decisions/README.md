@@ -29,6 +29,7 @@ Ngày 17/12/2026 chốt ô 60 mm và Mã sâu khoảng 55 mm. [Kiểm toán](../
 | Tỷ lệ C · [Đã chốt c4](../validation/scale-bishop.md) | [052 · Mốc Tượng cho phòng tỷ lệ](052-scale-bishop.md) |
 | Tỷ lệ D · [Đã chốt d4](../validation/scale-rook.md) | [053 · Mốc Xe cho phòng tỷ lệ](053-scale-rook.md) |
 | Tỷ lệ E · [Đã chốt sáu quân](../validation/scale-balance.md) | [054 · Một bộ tỷ lệ cho cả hai phe](054-scale.md) |
+| F · [Đã chốt f-r4](../validation/scale-runtime.md) | [056 · Khung máy, bóng đổ và biên bàn](056-scale-runtime.md) |
 | Vua · [Đã chốt r11](../validation/king-lap.md) | [055 · Kiếm trong bao đặt trên đùi khi ngồi](055-king-lap.md) |
 | M3.3C–D · [Đã chốt r1](../validation/m33cd.md) | [050 · Ghép đòn và mục tiêu trong ván](050-combat-pairs.md) |
 | M3.3B · [Đã chốt r2 trong ván](../validation/m33b.md) | [049 · Tốt ăn Tốt và tiếng trượt dùng chung](049-pawn-combat-sound.md) |

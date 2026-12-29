@@ -1,10 +1,10 @@
 # Wizard’s Chessmen
 
-Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 có Hậu ăn Mã, Hậu ăn Tốt, Tốt ăn Hậu cùng ngai, Tốt ăn Tốt, bắt qua đường và tiếng trượt cho cả sáu loại quân.
+Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn F (f-r4) có Hậu ăn Mã, Hậu ăn Tốt, Tốt ăn Hậu cùng ngai, Tốt ăn Tốt, bắt qua đường và tiếng trượt cho cả sáu loại quân.
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
-**F · [Mở ván f-r2 với sáu quân để duyệt](artifacts/m31/f-r2/index.html)** · [Đo hình thể, kiểm trong ván và cách dựng](docs/validation/scale-f.md). Từ F, `npm.cmd --prefix web-preview run game -- <tên-lượt-mới>` dựng ván dùng tỷ lệ E và Vua r11. Các lệnh dựng lại ván cũ bên dưới ứng với mã tại mốc tương ứng. Dùng `871046b` cho M3.3C–D r1. Dùng `game:check` để kiểm các khóa đã duyệt cùng f-r2. Dùng `game:check -- <tên-lượt-mới>` để so chín tệp vừa dựng với f-r2.
+**F · Đã chốt [f-r4](assets/scale-f-runtime.json)** · [Mở ván trong Chrome](artifacts/m31/f-r4/index.html) · [Kiểm máy quay, mảnh vỡ, hiệu năng và cách dựng](docs/validation/scale-runtime.md) · [Đối chiếu f-r2](docs/validation/scale-f.md). Dùng `npm.cmd --prefix web-preview run game -- <tên-lượt-mới>` để dựng ván với tỷ lệ E và Vua r11. Dùng `game:check` để kiểm các khóa cũ, f-r2, f-r4 và bằng chứng đã chốt. Chạy `node web-preview/tests/scale-f.mjs` để đo lại sáu quân trên f-r4. Dùng tên mới cho mọi lệnh ghi dữ liệu. Dùng `game:check -- <tên-lượt-mới>` để so chín tệp vừa dựng với f-r4. Các lệnh dựng lại ván cũ ứng với mã tại mốc tương ứng. Dùng `048eab1` cho f-r2 và `871046b` cho M3.3C–D r1.
 
 **Vua ngồi cầm kiếm · Đã chốt [r11](assets/characters/king/lap.json).** [So r9 và r11](artifacts/king-lap/r11/master/compare.png) · [Mở 3D Master](artifacts/king-lap/r11/master/index.html) · [Mở 3D M2](artifacts/king-lap/r11/m2/index.html) · [Số đo và cách dựng](docs/validation/king-lap.md)
 
@@ -293,7 +293,7 @@ Kiểm [khóa M3.1 r6b](assets/m31-70.json) và [khóa đối chiếu r5](assets
 
 Git không lưu tệp lớn. Khi chuyển máy, giữ các thư mục `board`, `pieces`, `r5`, `r6b`, `measure70` ở `artifacts/m31/` cùng nguồn và chứng cứ của [r5](docs/validation/m31.md) và [r6b](docs/validation/m31-70.md).
 
-Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. **Để dựng lại đúng r6b bằng khối lệnh bên dưới**, dùng mã ở commit `88ea006` trong bản làm việc riêng với nguồn ngoài Git. Ở commit đó, `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Mã hiện hành dựng [ván F](docs/validation/scale-f.md). Khi cần dựng lại r5, dùng mã ở commit `4216138`.
+Sau [thiết lập](#setup), dùng Node 24, npm 11, Chrome và gói phụ thuộc trong `web-preview` theo lockfile. Chạy `npm.cmd --prefix web-preview ci` khi cần khôi phục gói. **Để dựng lại đúng r6b bằng khối lệnh bên dưới**, dùng mã ở commit `88ea006` trong bản làm việc riêng với nguồn ngoài Git. Ở commit đó, `game:check -- <lượt>` so 7 tệp với r6b, gồm cả bàn GLB rời. Mã hiện hành dựng [ván F](docs/validation/scale-runtime.md). Khi cần dựng lại r5, dùng mã ở commit `4216138`.
 
 ~~~powershell
 $take = 'play01'
