@@ -150,7 +150,7 @@ for (const take of verify ? locked : [name]) {
   }
   const [bundle] = await build({
     root:fileURLToPath(web), configFile:false, publicDir:false,
-    define:{ WITH_BISHOP:JSON.stringify(bishop), WITH_ROOK:JSON.stringify(rook), WITH_BALANCE:JSON.stringify(balance) },
+    define:{ ROOM_LEGACY:'true', WITH_BISHOP:JSON.stringify(bishop), WITH_ROOK:JSON.stringify(rook), WITH_BALANCE:JSON.stringify(balance) },
     build:{ write:false, target:'es2022', lib:{entry:'study/scale-review.ts',formats:['iife'],name:'ScaleReview'} }
   })
   const html = await readFile(new URL('study/scale-review.html', web), 'utf8')

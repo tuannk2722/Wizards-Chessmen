@@ -34,8 +34,9 @@ export function dragAngles(yaw:number,elevation:number,dx:number,dy:number) {
 export function jumpFit(camera:PerspectiveCamera|OrthographicCamera, endpoints:Vector3[]) {
   const pivot=-camera.projectionMatrix.elements[9]
   let scale=1
-  for (const p of endpoints) for(const dx of [-.046,.046]) for(const dz of [-.046,.046]){
-    const v=p.clone().set(p.x+dx,.216,p.z+dz).project(camera)
+  // b7 at 102% reaches 225.24 mm, with a 54.79 mm radial sweep.
+  for (const p of endpoints) for(const dx of [-.056,.056]) for(const dz of [-.056,.056]){
+    const v=p.clone().set(p.x+dx,.227,p.z+dz).project(camera)
     if (Math.abs(v.x)>.98) scale=Math.min(scale,.98/Math.abs(v.x))
     if (Math.abs(v.y)>.98) scale=Math.min(scale,(Math.sign(v.y)*.98-pivot)/(v.y-pivot))
   }

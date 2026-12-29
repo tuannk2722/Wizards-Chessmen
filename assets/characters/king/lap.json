@@ -1,0 +1,21 @@
+{
+  "status": "approved",
+  "take": "r11",
+  "stage": "King Lap",
+  "scaleTake": "e-approved",
+  "percent": 95,
+  "frame": 0,
+  "cellMm": 70,
+  "sha256": {
+    "master/king.blend": "685ad07ac4583b927690b48b227bf2da3102ed67a80c0640b95fdd11aa8ca937",
+    "master/king.glb": "95ac2b9f7f01705c624b65c7ee2df3b1a16350e50de9bfdc1cccb9a54976e0d7",
+    "master/index.html": "4cac6d086bc670bc6d05558ab89155343f119341d8b5991460f7d0f17dae3738",
+    "master/checks.json": "e646dbf544a57f3be449eadb5ea9892b7bdd2b1be3103c642f6c95009d889491",
+    "master/compare.png": "bfd8532706674555d0428321fc26ef3639e201e1985a01aef0c617a6eaa63e09",
+    "m2/king.blend": "85d3d0c2d37035bd9eeddd73a5ebc4a43d2cf66441e9ddedfa63d6bb9aa23d41",
+    "m2/king.glb": "34ba85582cf13ec41c8849b7f6d42986bfb8cc2e6cbdc05053ba912cf56b4f6e",
+    "m2/index.html": "2dbdf8bf8967a3bfb0372261e3e1ba2bb6786e00e2344046618c730d135c6a53",
+    "m2/checks.json": "8e05017709a410accd455efd41ffd55e1748ab450a9deb7653adfa14f1e0ede3",
+    "m2/compare.png": "4407de0d775dfb00f812de640ece552086fa31c2ddeda8c81a71d4c131a82eed"
+  }
+}

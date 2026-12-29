@@ -4,6 +4,10 @@ Game cờ vua 3D cho hai người trên cùng máy. Bản chuẩn M3.3C–D r1 c
 
 **Bắt đầu ở [đặc tả và trạng thái](docs/SPEC.md).** Agent đọc [AGENTS.md](AGENTS.md) trước khi làm. Chủ dự án có thể xem [cách so phương pháp và nghiệm thu 6A–6E](docs/STAGE-6.md) mà không cần chỉnh rig.
 
+**F · [Mở ván sáu quân để duyệt](artifacts/m31/f-r1/index.html)** · [Đo hình thể, kiểm trong ván và cách dựng](docs/validation/scale-f.md). Từ F, `npm.cmd --prefix web-preview run game -- <tên-lượt-mới>` dựng ván dùng tỷ lệ E và Vua r11. Các lệnh dựng lại ván cũ bên dưới ứng với mã tại mốc tương ứng. Dùng `871046b` cho M3.3C–D r1. Lệnh `game:check` không tham số vẫn kiểm các khóa cũ.
+
+**Vua ngồi cầm kiếm · Đã chốt [r11](assets/characters/king/lap.json).** [So r9 và r11](artifacts/king-lap/r11/master/compare.png) · [Mở 3D Master](artifacts/king-lap/r11/master/index.html) · [Mở 3D M2](artifacts/king-lap/r11/m2/index.html) · [Số đo và cách dựng](docs/validation/king-lap.md)
+
 **Tỷ lệ E · Đã chốt [sáu quân](assets/scale.json).** [Mở phòng chuẩn E](artifacts/scale-review/e-approved/index.html) · [Bảng tỷ lệ](artifacts/scale-review/e-approved/balance/scale.png) · [Ngồi](artifacts/scale-review/e-approved/balance/rest-front.jpg) · [Đứng](artifacts/scale-review/e-approved/balance/stand-front.jpg) · [Biên bản](docs/validation/scale-balance.md) · [Cách thử](#scale-balance)
 
 **Tỷ lệ D · Đã chốt [Xe d4](assets/characters/rook/scale.json).** [Phòng 3D](artifacts/scale-review/d4/index.html) · [Vai trái d3 và d4](artifacts/scale-review/d4/chrome-rook/d3-shoulder.jpg) · [Phía sau](artifacts/scale-review/d4/chrome-rook/d3-rear.jpg) · [Nhìn từ dưới](artifacts/scale-review/d4/chrome-rook/d3-bottom.jpg) · [Cổ tay phải](artifacts/scale-review/d4/chrome-rook/sword.jpg) · [Quai và tay trái](artifacts/scale-review/d4/chrome-rook/shield.jpg) · [Sáu quân](artifacts/scale-review/d4/approved/lineup.png) · [Kết quả](docs/validation/scale-rook.md) · [Cách dựng](#scale-rook)

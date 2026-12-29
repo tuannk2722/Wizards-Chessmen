@@ -1,5 +1,7 @@
 # Sản xuất chuyển động cho tượng chạm cổ
 
+Trong [ván F](validation/scale-f.md), Vua trượt và xoay nguyên cụm theo [ADR-055](decisions/055-king-lap.md). Mã dùng cùng hệ số 0,87 × 1,02 ở K01, K03, tư thế chịu đòn và lúc vỡ. Hậu giữ 94% khi ngồi, đứng lên, đánh, ngồi lại và vỡ cùng ngai. Đọc điểm chạm từ [Hậu ăn Mã](../assets/animations/scale-knight.json) và [hai chiều Hậu với Tốt](../assets/animations/scale-pawn.json). Giữ số đo cũ cho bản đối chứng.
+
 [Tốt M3.3A r2](decisions/048-pawn.md) dùng một gốc cứng cho cả hai phe. Đế đạt đỉnh bằng cao độ chạm cộng 46 mm ở F38, chạm F44 và dừng F49 ở 30 Hz. Trong [cảnh Blender](validation/m33a.md#chot) tương ứng F76, F88 và F98 ở 60 Hz. Đòn rời mang sẵn dịch chuyển gốc cho mục tiêu Tốt. Dùng [quỹ đạo theo chiều cao](../web-preview/pawn/attack.ts) để dựng lại với mục tiêu khác.
 
 Dựng chuyển động Hậu trên Master Rig Front. Duyệt hiển thị mới ở [Hậu M2](decisions/040-queen-m2.md) với 16 clip 6C gốc. Dùng 20k cho hồi quy các bài đã khóa.

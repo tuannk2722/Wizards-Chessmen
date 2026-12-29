@@ -3,11 +3,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { prepareChips } from './pawnBreak.ts'
 import { freshStone } from './pawnDust.ts'
+import { queenFactor } from './scaledPieces.ts'
 
 // A target owns its cut surfaces and local pivots. The impulse belongs to
 // the attack. Keep the board-space original when adapting to the throne's mm.
 export async function fracture(bytes:ArrayBuffer,type:'p'|'q'){
   const [{scene:chips}]=await Promise.all([new GLTFLoader().parseAsync(bytes,''),RAPIER.init()])
+  if(type==='q'){
+    for(const node of chips.children)node.position.multiplyScalar(queenFactor)
+    const geometries=new Set<T.BufferGeometry>()
+    chips.traverse(o=>{if(o instanceof T.Mesh)geometries.add(o.geometry)})
+    for(const geometry of geometries)geometry.scale(queenFactor,queenFactor,queenFactor)
+  }
   const parts=prepareChips(chips,type)
   const fresh=freshStone()
   chips.name=type==='p'?'PawnShards':'QueenShards'

@@ -36,7 +36,7 @@ def checked(path, digest):
     return raw
 
 
-def load_scene():
+def load_scene(*, balanced=False):
     """Import only the approved return and knight GLBs into an empty CLI scene."""
     if not bpy.app.background:
         raise RuntimeError("Use a separate Blender background process")
@@ -63,7 +63,20 @@ def load_scene():
         )
 
     queen = load(folder / "recovery/motion.glb", hashes["recovery/motion.glb"])
-    knight = load(ROOT / "artifacts/m31/pieces/knight.glb", manifest["knight"])
+    if balanced:
+        scale = json.loads((ROOT / "assets/scale.json").read_bytes())
+        pin = json.loads((ROOT / "assets/characters/knight/scale.json").read_bytes())
+        assert scale["knightTake"] == pin["take"]
+        knight = load(ROOT / "artifacts/scale-review" / pin["take"] / "knight.glb", pin["sha256"]["knight.glb"])
+        anchor = bpy.data.objects.new("QueenScale", None)
+        scene.collection.objects.link(anchor)
+        for obj in queen:
+            if not obj.parent:
+                obj.parent = anchor
+        anchor.scale = (scale["percent"]["q"] / 100,) * 3
+        queen.add(anchor)
+    else:
+        knight = load(ROOT / "artifacts/m31/pieces/knight.glb", manifest["knight"])
     for obj in knight:
         if obj.type == "ARMATURE":
             obj.data.pose_position = "REST"

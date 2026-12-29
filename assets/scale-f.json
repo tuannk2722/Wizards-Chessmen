@@ -1,0 +1,26 @@
+{
+  "stage": "F",
+  "status": "review",
+  "kingTake": "r11",
+  "sha256": {
+    "artifacts/scale-review/f-king3/lap.glb": "eb50cae253e58ffc8e44974efe01a80a76bb61a0003d397b0f31c74416593943",
+    "artifacts/m2/f-b7/16.bin": "4cec067fb09ecf8f80be4a1639d556d33759b39b282e621def254558b2f1f4aa",
+    "artifacts/m2/f-b7/16.json": "8ba3e3345e67ffe397f41972d435e38a77d3efc85ef336539838d66344d8b787",
+    "assets/animations/scale-pawn.json": "acac4c9b34d169b37c653d18d7297bd4c1afa4c27a31832dcdf291f953d2343f",
+    "assets/animations/scale-knight.json": "b9e8f37b9bf2c381de5393322517719a6ac4b587e7724a5786e7c5bfce4bbf83",
+    "assets/scale.json": "1b8bea41f21c11ed32ac764a77f15321ada942aa7885b3b1a7a6c9f0c66d5460",
+    "assets/characters/king/lap.json": "3e8d789dcec4273f6dda118b92a3f0720eebb0346eca50902beb5813a0a48fe3"
+  },
+  "take": "f-r1",
+  "files": {
+    "board70.glb": "5c6aaf6b69fe4f4fd8b8a6d77890d46f686e5a184deb6d15864486ae60b34d06",
+    "chess.js-LICENSE.txt": "0b3a3c2b4432a26bb18f9d06f5bba4de015bcc980306b7db28b06025495e2186",
+    "combat.js": "d173c5d753caf3399e0ea516facba26eba474b7cb6e57ad39409cfd4c3988cd4",
+    "game.css": "3eb589698e71b4eb83543c2377ba22eec3a3f7a3a1fb1262671942caa03877c4",
+    "game.js": "b02a6ac4b3db75b8d39fcb3d9890a9ff0ad6defca2398da66912dadc399ac0f2",
+    "index.html": "5a3f970b305457571d062eb7dfafa6a62be761b276f8dc33da793a33181a3a00",
+    "m32.html": "5a3f970b305457571d062eb7dfafa6a62be761b276f8dc33da793a33181a3a00",
+    "manifest.json": "9887b13e25a1136e5fc631a7b5d6506ba8539bd36e3892158ee25941e5952781",
+    "models.js": "880b50fc1c683cebaf2069feb39c773a4fbfb8cf37bd7ba4a838774eab88850e"
+  }
+}

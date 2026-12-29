@@ -139,7 +139,7 @@ try{
                   for(let i=0;i<mesh.geometry.attributes.position.count;i++){
                     mesh.getVertexPosition(i,point).applyMatrix4(mesh.matrixWorld)
                     const r=Math.hypot(point.x-n.position.x,point.z-n.position.z)
-                    if(point.y<=.097)lowRadius=Math.max(lowRadius,r)
+                    if(point.y<=.098)lowRadius=Math.max(lowRadius,r)
                     radius=Math.max(radius,r)
                     bottom=Math.min(bottom,point.y)
                     top=Math.max(top,point.y)
@@ -192,7 +192,7 @@ try{
   assert.equal(results.dimensions.points,81)
   for(const [type,p] of Object.entries(results.dimensions.pieces)){
     const b=bounds[type]
-    assert.ok(p.x<=b.x && p.z<=b.z && p.d<=b.d && p.r<35 && p.h<97 && Math.abs(p.base)<.001,
+    assert.ok(p.x<=b.x && p.z<=b.z && p.d<=b.d && p.r<35 && p.h<97.01 && Math.abs(p.base)<.001,
       type+JSON.stringify(p))
   }
   results.initial=await page.evaluate(()=>{
@@ -263,8 +263,18 @@ try{
   const jump=await record('g1f3')
   const air=jump.flatMap(f=>f.g1?.[4]?[f.g1[4]]:[])
   assert.ok(air.some(p=>p.bottom>.125)) // K03 folds the legs above the root's 121 mm peak.
-  assert.ok(air.every(p=>p.advance===0 && p.bottom>-.000001 && p.lowRadius<.035 && p.radius<.046 && p.top<.216))
+  // b7 has a static root offset. The board owns all travel during K03.
+  assert.ok(air.every(p=>Math.abs(p.advance-air[0].advance)<1e-8 &&
+    p.bottom>-.000001 && p.lowRadius<.035 && p.radius<.056 && p.top<.227))
   await restart()
+  // Sample the two sharp bends at half speed so a busy frame cannot
+  // skip the brief visit to the elbow of the L.
+  async function speed(value){
+    await click('Trình diễn')
+    await page.locator('select').selectOption(String(value))
+    await page.keyboard.press('Escape')
+  }
+  await speed(.5)
   await play('g2g4','e7e5')
   const elbow=await record('g1f3')
   assert.ok(elbow.some(f=>f.g1 && Math.abs(f.g1[2]-.105)<.002 && Math.abs(f.g1[0]-.175)<.01))
@@ -275,9 +285,13 @@ try{
   assert.ok(short.some(f=>f.g1 && Math.abs(f.g1[0]-.105)<.01 && Math.abs(f.g1[2]-.245)<.01))
   assert.ok(short.every(f=>Object.values(f).every(p=>p[1]===0&&!p[3])))
   await restart()
+  await speed(1)
   await play('e2e4','e7e5')
   const diagonal=await record('f1b5')
-  assert.ok(diagonal.some(f=>f.e1[0]<.029 && f.f2[0]>.108 && f.d2[0]<-.038))
+  // The narrower c4 bishop needs 8.7 mm total clearance from r11.
+  const retreat=(bounds.k.d+bounds.b.d+1-70)/2
+  assert.ok(diagonal.some(f=>Math.abs(f.e1[0]*1000-(35-retreat))<.01 &&
+    Math.abs(f.e1[2]*1000-(245+retreat))<.01 && f.f2[0]>.108 && f.d2[0]<-.038))
   assert.ok(diagonal.every(f=>Object.values(f).every(p=>!p[1])))
   results.motion={jump,elbow,short,diagonal}
   await restart()

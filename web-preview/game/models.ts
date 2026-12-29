@@ -1,5 +1,5 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { loadPieces } from '../scripts/m31-pieces.ts'
+import { loadPieces } from './scaledPieces.ts'
 import { loadCombat } from './combat.ts'
 import { loadPawnFight } from './pawnFight'
 import { fracture, type Targets } from './fracture'

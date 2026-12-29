@@ -17,7 +17,8 @@ take, *flags = sys.argv[sys.argv.index("--") + 1:]
 assert re.fullmatch(r"[a-z][\w-]*", take)
 out = scan.ROOT / "artifacts/m33c" / take
 out.mkdir(parents=True)
-queen, chair, body, _ = scan.load_scene()
+balanced = "--balance" in flags
+queen, chair, body, _ = scan.load_scene(balanced=balanced)
 scene = bpy.context.scene
 for obj in set(scene.objects) - queen:
     bpy.data.objects.remove(obj, do_unlink=True)
@@ -56,7 +57,7 @@ print("Sole gap", gap, flush=True)
 seat = scan.xyz(chair.matrix_world.translation * 1000 - mid)
 configs = {
     # The shorter pawn cannot define the framing of a standing queen.
-    key: dict(framing=dict(height=.055, distance=.33 if r < 90 else .36), attackReach=r, knightScale=1, bindOffset=scan.xyz(bind),
+    key: dict(framing={"height": .055, "distance": .33 if r < 90 else .36}, attackReach=r, knightScale=1, bindOffset=scan.xyz(bind),
               **({"seatOffset": seat} if key != "far" else {}))
     for key, r in (("far", 69), ("straight", 70), ("diagonal", math.hypot(70, 70)))
 }
@@ -89,7 +90,7 @@ assert not pending, pending.keys()
 assert gap < 0.01
 data = {"thronePawn": contacts, "crown": scan.xyz(crown), "queenYaw": heading}
 (out / "check.json").write_text(json.dumps({"gap": gap, "throne": errors}, indent=2))
-asset = scan.ASSETS / "m33c.json"
+asset = scan.ASSETS / ("scale-pawn.json" if balanced else "m33c.json")
 if "--create" in flags:
     with asset.open("x", newline="\n") as f:
         f.write(json.dumps(data, separators=(",", ":")).replace("],[", "],\n[") + "\n")

@@ -2,7 +2,7 @@
 
 ## Trạng thái điều hành
 
-Cập nhật ngày 29/12/2026 sau khi chốt E của kế hoạch tỷ lệ sáu quân. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
+Cập nhật ngày 29/12/2026 khi mở riêng tư thế nghỉ của Vua sau E. Đây là nơi duy nhất ghi phạm vi đang mở. Các tài liệu khác mô tả quy trình, yêu cầu hoặc kết quả tại thời điểm ghi.
 
 | Trạng thái | Nội dung và bằng chứng |
 |---|---|
@@ -33,7 +33,9 @@ Cập nhật ngày 29/12/2026 sau khi chốt E của kế hoạch tỷ lệ sáu
 | Đã chốt C · Tượng ngày 28/12/2026 | Chủ dự án duyệt [hình thể và tư thế nghỉ Tượng c4](validation/scale-bishop.md) cho VIS-02, 04, 06 và phần hình học của ASSET-03, 06–07. [ADR-052](decisions/052-scale-bishop.md) áp dụng [khóa c4](../assets/characters/bishop/scale.json) cùng Mã b7 ở 100% cho lượt so tiếp theo. Giữ ván M3.3C–D r1. |
 | Đã chốt D · Xe ngày 29/12/2026 | Chủ dự án duyệt [hình thể và tư thế nghỉ phòng thủ Xe d4](validation/scale-rook.md) theo §6.3 và §12 của `Downloads/plan.md`. VIS-02, 04, 06 và phần tĩnh của ASSET-03, 06–07. Theo [ADR-053](decisions/053-scale-rook.md), phòng tỷ lệ kế thừa [Xe d4](../assets/characters/rook/scale.json), Tượng c4 và Mã b7 ở 100% cho cả hai phe. Giữ nguyên ván M3.3C–D r1. |
 | Đã chốt E ngày 29/12/2026 | Chủ dự án duyệt [bộ tỷ lệ duy nhất](../assets/scale.json) theo ảnh cá nhân hóa trong phòng E. Tốt 100%, Mã b7 102%, Tượng c4 100%, Xe d4 100%, Hậu 94%, Vua 95%. [ADR-054](decisions/054-scale.md) áp dụng chung cho hai phe và mọi tư thế. [Biên bản E](validation/scale-balance.md) kiểm cả đứng và ngồi, 16 Tốt và bốn góc chơi. VIS-02–04, VIS-06 và CAM-01 trong phòng tỷ lệ. Giữ ván M3.3C–D r1. |
-| Chưa mở | F đồng bộ kỹ thuật và nghiệm thu trong ván, M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
+| Đã chốt Vua r11 ngày 29/12/2026 | Chủ dự án duyệt [dáng nghỉ cầm kiếm](validation/king-lap.md) gồm thế cầm r9 và hai vạt choàng r11. [ADR-055](decisions/055-king-lap.md) áp dụng từ F cho hai phe ở tỷ lệ E. Phần tĩnh của ANIM-03, ASSET-03, ASSET-07, VIS-02 và VIS-06. |
+| Đang mở ngày 29/12/2026 | Chủ dự án mở [F · Đồng bộ sáu quân trong ván](validation/scale-f.md) theo §12–13 của kế hoạch tỷ lệ. Kiểm chuyển động, bốn cặp chiến đấu, mảnh vỡ, âm thanh, camera và hiệu năng toàn bàn. Chờ chủ dự án nghiệm thu ván F. Giữ M3.3C–D r1 làm đối chứng. |
+| Chưa mở | M3.4–M3.5, đổi hình thể hoặc khóa Hậu và Vua, mua gói, thuê người, chuyển game-ready và phát hành. |
 
 Khi nhận chỉ định mới, ghi ngày, yêu cầu, phần được mở và giới hạn vào bảng trên. Nếu chỉ mở một bài, giữ nguyên phần khác. Khi đóng, liên kết biên bản, phiên bản, ngoại lệ, phạm vi đã duyệt và phần còn chờ. Không suy ra mốc sau tự mở. Xử lý mâu thuẫn theo [AGENTS](../AGENTS.md).
 

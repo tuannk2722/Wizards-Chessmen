@@ -2,7 +2,7 @@ import { MathUtils, Quaternion, Vector3 } from 'three'
 import { attack, clip, origin, target as end } from '../pawn/attack.ts'
 import { travel, turn } from './duel.ts'
 import { pairing } from './pairs.ts'
-import contact from '../../assets/animations/m33c.json' with {type:'json'}
+import contact from '../../assets/animations/scale-pawn.json' with {type:'json'}
 import { center } from './marks.ts'
 import { facing, planMotion } from './motion.ts'
 import type { Transaction } from './match.ts'

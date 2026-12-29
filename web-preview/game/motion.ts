@@ -30,10 +30,16 @@ export function facing(position:Position, man:Man) {
 // Outward-rounded bounds in mm of the centred, forward-facing F0 meshes,
 // including chairs, weapons and the scaled knight. Checked against vertices in Chrome.
 // x,z limit movement towards neighbours. d bounds |x|+|z| for diagonal sweeps.
-export const bounds = {
+// Only the archived comparison rooms reproduce the pre-F motion planner.
+declare const ROOM_LEGACY:boolean
+export const bounds = typeof ROOM_LEGACY !== 'undefined' && ROOM_LEGACY ? {
   p:{x:17, z:11.8, d:22.2}, r:{x:25.7, z:21.9, d:42.2},
   b:{x:27.2, z:20.4, d:38.6}, q:{x:20.2, z:24.4, d:42.5},
   k:{x:23.4, z:24.7, d:45.3}, n:{x:16.6, z:33.5, d:42.7},
+} : {
+  p:{x:17, z:11.8, d:22.2}, r:{x:21.3, z:21.5, d:32.3},
+  b:{x:19.2, z:16.7, d:31.6}, q:{x:19, z:22.9, d:39.9},
+  k:{x:24.9, z:23.4, d:46.1}, n:{x:22.2, z:29.9, d:35.9},
 }
 const pitch=1000*cell
 type Shift = { offset:Vector3, yaw:number }
@@ -149,7 +155,8 @@ export function planMotion({before,after,move}:Transaction) {
     route='diagonal'
     // A bishop/queen leaving the back rank or a king escaping check
     // may be turned at any angle.
-    const turned={b:39.9,q:42.7,k:45.4} as Partial<Record<Man['type'],number>>
+    const turned=(typeof ROOM_LEGACY !== 'undefined' && ROOM_LEGACY
+      ? {b:39.9,q:42.7,k:45.4} : {b:31.6,q:40.2,k:46.1}) as Partial<Record<Man['type'],number>>
     const extent=Math.abs(Math.sin(facing(before,mover)))>1e-6 ? turned[mover.type] : undefined
     clearCorners(before,extent ?? bounds[mover.type].d,others,start,delta,shifts)
   }
@@ -186,7 +193,7 @@ export function planMotion({before,after,move}:Transaction) {
         if(t<=bend) position.lerp(elbow,ease(t/bend))
         else position.copy(elbow).lerp(to,ease((t-bend)/(1-bend)))
       } else if (man===mover && route==='jump') {
-        // The highest F0 is 96.986 mm. Clear it before moving horizontally,
+        // The highest F0 is just over 97 mm. Clear it before moving horizontally,
         // then arc over the obstruction and land vertically inside the target.
         const flight=ease((t-.26)/.48)
         position.lerp(to,flight)

@@ -13,9 +13,9 @@ import { pairing } from '../game/pairs.ts'
 import { planMotion } from '../game/motion.ts'
 import { planDuel } from '../game/duel.ts'
 import { planPawnFight,pawnPath } from '../game/pawnPath.ts'
-import { prepareChips,breakPawn } from '../game/pawnBreak.ts'
+import { breakPawn } from '../game/pawnBreak.ts'
 import { attack,clip } from '../pawn/attack.ts'
-import contacts from '../../assets/animations/m33c.json' with {type:'json'}
+import contacts from '../../assets/animations/scale-pawn.json' with {type:'json'}
 import { hash } from '../scripts/glb.mjs'
 import pawn from '../../assets/m33a.json' with {type:'json'}
 import queen from '../../assets/animations/m33c-queen.json' with {type:'json'}
@@ -109,8 +109,9 @@ test('PHYS · crown, throne and stone during crush, skipped frames, board edge a
   await RAPIER.init()
   globalThis.self=globalThis
   globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}})
-  const chips=await load('m33c/'+queen.take+'/queen.glb',queen.sha256)
-  const parts=prepareChips(chips,'q')
+  const bytes=await readFile(new URL('../../artifacts/m33c/'+queen.take+'/queen.glb',import.meta.url))
+  assert.equal(hash(bytes),queen.sha256)
+  const {chips,parts,dispose}=await fracture(new Uint8Array(bytes).buffer,'q')
   const block=await load('m33a/'+pawn.take+'/pawn.glb',pawn.sha256['pawn.glb'])
   const xyz=block.children[0].geometry.attributes.position
   const sole=Array.from({length:xyz.count},(_,i)=>new Vector3().fromBufferAttribute(xyz,i).multiplyScalar(1000))
@@ -161,6 +162,7 @@ test('PHYS · crown, throne and stone during crush, skipped frames, board edge a
     console.log(from,to,{lowest,inside})
     assert.ok(lowest>=-1e-7 && inside<.1)
   }
+  dispose()
 })
 
 test('PHYS · shared pawn cells in a rotated throne stage retire at the real board edge',async()=>{

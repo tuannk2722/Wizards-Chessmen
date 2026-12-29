@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Targets } from './fracture.ts'
-import contact from '../../assets/animations/m33c.json' with {type:'json'}
+import contact from '../../assets/animations/scale-pawn.json' with {type:'json'}
 import { attack,clip } from '../pawn/attack.ts'
 import type { loadPieces } from '../scripts/m31-pieces.ts'
 import type { Transaction } from './match.ts'

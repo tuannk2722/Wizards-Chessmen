@@ -1,5 +1,7 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
+Với [ván F](validation/scale-f.md), dùng `node web-preview/tests/scale-f.mjs` để kiểm gói chờ duyệt, đầu vào, hai phe và cú nhảy. Đo các lượt Chrome lần lượt khi lấy hiệu năng. Giữ riêng kết quả chuyển động, âm thanh, vật lý và kiểm bằng mắt. Các lệnh so byte M3.3C–D dưới đây dùng bản dựng từ `871046b`.
+
 Với [M3.3C–D](validation/m33cd.md), chạy [nhóm kiểm cặp](../README.md#m33cd). Kiểm SHA đầu vào, đo tiếp xúc từ GLB trong Blender, ghép và so mặt ngoài Hậu cùng ngai, kiểm 30 cặp từ thế hợp lệ và 4 cặp đã có đòn. Quay và đo hình riêng với phép đo thời gian thật. Kiểm lại hai chiều, rìa bàn, tạm dừng, tua nhanh, khôi phục và mất từng bộ mảnh. Chạy từng lượt Chrome riêng khi đo hiệu năng. Dùng `game:check -- <lượt>` để so chín tệp với r1. Giữ lệnh so byte M3.3B cho mã ở `3704e66`.
 
 Ở commit `3704e66` của [M3.3B](validation/m33b.md), chạy [nhóm kiểm Tốt trong ván](../README.md#m33b). Dùng `game:check` kiểm các khóa và `game:check -- <lượt>` so chín tệp dựng lại với r2. Kiểm hai phe và hai hướng, bắt qua đường, ô rìa, thế đông, xoay chiếu, từng đỉnh âm ở 48 kHz, trạng thái sau bỏ qua, ẩn tab, mất âm và thiếu mảnh. Đo độ lệch hình tại thời điểm gửi khung vẽ trong lượt thật. Tách video lấy mẫu đều và trang đối chiếu âm. Dùng mã ở `24f1418` khi cần dựng lại đúng từng byte các gói A và M3.2 bên dưới.

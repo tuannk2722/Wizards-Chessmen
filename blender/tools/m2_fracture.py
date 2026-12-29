@@ -15,8 +15,14 @@ ROOT = Path(__file__).resolve().parents[2]
 take = sys.argv[-1]
 assert re.fullmatch(r"[\w-]+", take)
 out = ROOT / "artifacts/m2" / take
-raw = (ROOT / "artifacts/knight-runtime/r6/48/knight.glb").read_bytes()
-lock = json.loads((ROOT / "assets/characters/knight/runtime.json").read_bytes())
+balanced = "--balance" in sys.argv
+if balanced:
+    lock = json.loads((ROOT / "assets/characters/knight/scale.json").read_bytes())
+    raw = (ROOT / "artifacts/scale-review" / lock["take"] / "knight.glb").read_bytes()
+    out.mkdir()
+else:
+    raw = (ROOT / "artifacts/knight-runtime/r6/48/knight.glb").read_bytes()
+    lock = json.loads((ROOT / "assets/characters/knight/runtime.json").read_bytes())
 digest = hashlib.sha256(raw).hexdigest()
 assert digest == lock["sha256"]["knight.glb"]
 size = struct.unpack_from("<I", raw, 12)[0]
@@ -156,7 +162,7 @@ def partition(count):
 
 
 parts = [source(m["primitives"][0]) for m in doc["meshes"]]
-for n in (16, 24):
+for n in ((16,) if balanced else (16, 24)):
     partition(n)
 for mesh, _ in parts:
     mesh.free()

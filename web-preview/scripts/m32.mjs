@@ -3,10 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { hash, unpack } from './glb.mjs'
 import { slideTiming, soundtrack } from './m2-sound.mjs'
 import lock from '../../assets/animations/m2.json' with { type:'json' }
-import contact from '../../assets/animations/m32.json' with { type:'json' }
-import near from '../../assets/animations/m32-near.json' with { type:'json' }
-import headings from '../../assets/animations/m32-yaw.json' with { type:'json' }
-import views from '../../assets/animations/m32-views.json' with { type:'json' }
+import options from '../../assets/animations/scale-knight.json' with { type:'json' }
+import revision from '../../assets/scale-f.json' with { type:'json' }
 
 // The return export contains the complete attack, without Probe55. Verify the
 // original 195 channels before using it as a single 155-frame clip.
@@ -18,7 +16,8 @@ export async function combatAssets(knight) {
     return bytes
   }
   const manifest=JSON.parse(await read('demo/manifest.json'))
-  assert.equal(manifest.knight,knight)
+  const contact=options.far[0]
+  const near={straight:options.straight[0],diagonal:options.diagonal[0]}
   const source=unpack(await read('../../6e/m2/motion.glb',manifest.queen))
   const motion=await read('recovery/motion.glb')
   const full=unpack(motion)
@@ -47,10 +46,11 @@ export async function combatAssets(knight) {
     }
     tangent(full).set(tangent(source))
   }
-  const {cells,source:origin}=JSON.parse(await read('16.json'))
+  const fragments=name=>read('../f-b7/'+name,revision.sha256['artifacts/m2/f-b7/'+name])
+  const {cells,source:origin}=JSON.parse(await fragments('16.json'))
   assert.equal(origin,knight)
   assert.equal(cells.length,16)
-  const shards=await read('16.bin')
+  const shards=await fragments('16.bin')
   const {delay,slides}=slideTiming(contact.attackReach)
   slides[0].mm=3*Math.hypot(70,70)-contact.attackReach
   const {pcm,info}=await soundtrack(contact.impactFrame+delay,230+delay,slides)
@@ -58,16 +58,14 @@ export async function combatAssets(knight) {
   // Near attacks seek into the same PCM after the first slide has ended.
   const quiet=pcm.subarray((info.impactStart-24000)*8,info.impactStart*8)
   assert.ok(quiet.every(byte=>byte===0),'Approach overlaps the impact cue')
-  const options={}
-  for(const [kind,base] of Object.entries({far:contact,...near})){
-    options[kind]=[base,...headings[kind]].map(variant=>{
-      const visibility=views[kind][variant.knightYaw]
+  for(const variants of Object.values(options)){
+    for(const variant of variants){
+      const {visibility}=variant
       assert.equal(visibility.probes.length,5)
       assert.ok(variant.impactFrame>93 && variant.impactFrame<95)
       for(const sign of [-1,1])for(const high of [false,true])
         assert.ok(visibility.views.some(([a,e])=>Math.sign(a)===sign && (e>=50)===high))
-      return {...base,...variant,visibility}
-    })
+    }
   }
   const metadata={contact,near,options,delay,slides,cells,audio:info,source:manifest.queen,return:manifest.recovery.hash,
     files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,{bytes:v.length,sha256:hash(v)}]))}

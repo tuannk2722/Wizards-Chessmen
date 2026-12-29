@@ -7,7 +7,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 const $ = id => document.getElementById(id)
 const asset = $('asset'), view = $('view'), clothes = $('clothes')
 const output = document.querySelector('output')
+const lap = $('lap-data') && JSON.parse($('lap-data').textContent)
 const layers = {
+  ...lap?.props,
   Body: ['Cơ thể', 0xe6c39d], Crown: ['Vương miện', 0xeac071], HairBeard: ['Tóc và râu', 0xb78b67],
   Tunic: ['Áo thân', 0x98a7c2], Belt: ['Đai', 0xc68d78], Sleeve_L: ['Tay áo trái', 0x84c6ab],
   Sleeve_R: ['Tay áo phải', 0x84c6ab], Robe: ['Tà dưới', 0x97bdcf], Cloak: ['Áo choàng', 0x8c92b4]
@@ -47,7 +49,20 @@ async function main() {
   rim.position.set(3, 1, -3)
   const under = new T.DirectionalLight(0xffe8cc, .65)
   under.position.set(0, -4, 1)
-  scene.add(key, rim, under, new T.HemisphereLight(0xeaf7ff, 0xa1978b, 1.5))
+  scene.add(key, rim, under, new T.HemisphereLight(0xeaf7ff, 0xa1978b, lap ? .98 : 1.5))
+  if (lap) {
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = T.PCFShadowMap
+    key.castShadow = true
+    key.position.set(-.08, .18, .12)
+    key.target.position.set(0, .04, .014)
+    scene.add(key.target)
+    key.shadow.mapSize.set(2048, 2048)
+    key.shadow.camera = new T.OrthographicCamera(-.06, .06, .06, -.06, .08, .31)
+    key.shadow.normalBias = .0001
+    key.shadow.bias = -.00032
+    key.shadow.radius = .95
+  }
   let framing = false
   const draw = () => { if (!framing) renderer.render(scene, camera) }
   orbit.addEventListener('change', draw)
@@ -120,6 +135,7 @@ async function main() {
       if (id === 'king') {
         for (const name of Object.keys(layers)) {
           const mesh = object.getObjectByName(name)
+          if (lap) mesh.castShadow = mesh.receiveShadow = true
           mesh.material = mesh.material.clone()
           colors.set(name, mesh.material.color.clone())
         }
@@ -153,11 +169,11 @@ async function main() {
     $('stats').dataset.mm = JSON.stringify(dimensions)
     const king = id === 'king'
     $('panel').hidden = !king
-    const target = king ? [0, 3, 55] : [center.x, -center.z, center.y]
-    const extent = king ? 122 : size.length() * 1.08
+    const target = king ? (lap?.target ?? [0, 3, 55]) : [center.x, -center.z, center.y]
+    const extent = king ? (lap?.extent ?? 122) : size.length() * 1.08
     poses = Object.fromEntries(angles.map((label, i) => [45*i, [label, 45*i, target, extent]]))
     if (king) {
-      Object.assign(poses, details)
+      Object.assign(poses, lap?.views ?? details)
       if (playback) {
         for (const id of ['handR','handL','palmR','palmL']) poses[id][3] = 24
         poses.grip = ['Chuôi kiếm', 0, [0, 0, 0], 24]

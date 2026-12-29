@@ -5,10 +5,11 @@ import RAPIER from '@dimforge/rapier3d-compat'
 import { ShatterSystem, readCells } from '../study/shatter.js'
 import { sweptParts, type Targets } from './fracture.ts'
 import { freshStone } from './pawnDust.ts'
-import contactsData from '../../assets/animations/m33c.json' with {type:'json'}
+import contactsData from '../../assets/animations/scale-pawn.json' with {type:'json'}
 import { closestContact, planDuel, travel, turn } from './duel.ts'
 import { duelAudio, type Playback } from './duelAudio.ts'
-import { halfBoard, knightScale } from './dimensions.ts'
+import { halfBoard } from './dimensions.ts'
+import { mountedFactor as knightScale, queenFactor } from './scaledPieces.ts'
 import type { loadPieces } from '../scripts/m31-pieces.ts'
 import type { Transaction } from './match.ts'
 import { createShot, type Visibility } from './shot.ts'
@@ -33,10 +34,11 @@ const throneContacts=contactsData.thronePawn
 const V=T.Vector3
 const {smoothstep}=T.MathUtils
 const prepare=.21
+const scaled=(values:number[])=>values.map(value=>value*queenFactor)
 const seat=[
   {box:[18.8,14.8,12.4],offset:[0,14.8,-9.5],skin:.35},
   {box:[17.5,12,3.5],offset:[0,41.3,-18.2],skin:.35}
-]
+].map(({box,offset,skin})=>({box:scaled(box),offset:scaled(offset),skin:skin*queenFactor}))
 
 function makeDust() {
   const canvas=document.createElement('canvas')
@@ -74,7 +76,7 @@ function makeDust() {
 export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,targets:Targets={}) {
   const knight=pieces.knight
   const {contact:far,near,delay,slides,cells}=metadata
-  if(!knight || cells.length!==16 || [far,near.straight,near.diagonal].some(c=>c.knightScale!==knightScale))
+  if(!knight || cells.length!==16 || [far,near.straight,near.diagonal,...Object.values(metadata.options).flat()].some(c=>Math.abs(c.knightScale-knightScale)>1e-9))
     throw Error('Sai cụm Mã')
   async function bytes(name:string) {
     const file=metadata.files[name]
@@ -97,7 +99,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
   const root=gltf.scene, chair=root.getObjectByName('ThroneMesh') as T.Mesh
   const clip=gltf.animations[0]
   if(!chair || clip?.tracks.length!==195)throw Error('Thiếu đòn Hậu')
-  queen.scale.setScalar(1000)
+  queen.scale.setScalar(1000*queenFactor)
   queen.add(root)
   root.traverse(m=>{
     if(!(m instanceof T.Mesh))return
@@ -135,7 +137,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
   const steps=Math.round(system.hz*system.lifetime)
   const bindings=[
     {node:chair,shapes:seat},
-    {node:root.getObjectByName('Root')!,shapes:[{cylinder:[33,15],offset:[0,33,0]}]}
+    {node:root.getObjectByName('Root')!,shapes:[{cylinder:scaled([33,15]),offset:scaled([0,33,0])}]}
   ]
   const tracks=Array.from({length:steps+2+Math.ceil((lastHit-firstHit)*system.hz/30)},(_,i)=>{
     sample(firstHit+i*30/system.hz)
@@ -171,7 +173,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
         new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationFromQuaternion(rotation))))
     }
     const body=root.getObjectByName('Root')!.getWorldPosition(new V())
-    sweep.push(new OBB(body.add(new V(0,44,0)),new V(21,44,21)))
+    sweep.push(new OBB(body.add(new V(0,44*queenFactor,0)),new V(21,44,21).multiplyScalar(queenFactor)))
   }
   const fracture=new T.MeshStandardMaterial({roughness:.98,side:T.DoubleSide})
   stage.scale.setScalar(.001)
@@ -370,7 +372,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
         foot.position.copy(node.position).y=.0001
       }
       if(!struck){
-        const w=adjacent ? smoothstep(frame,first,rise+18) : smoothstep(frame,3,38)
+        const w=adjacent ? smoothstep(frame,first,rise) : smoothstep(frame,3,38)
         victim.rotation.y=turn(plan.defending-plan.yaw,yaw,w)
         if(!stone)rig.brace(w,rest.clone().lerp(bind.clone().multiplyScalar(.001),w))
         if(frame>=marker){

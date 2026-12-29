@@ -9,7 +9,10 @@ import { boardScale } from '../game/dimensions.ts'
 import { combatAssets } from './m32.mjs'
 import { stoneSounds } from './m33b-sound.mjs'
 import queen from '../../assets/animations/m33c-queen.json' with {type:'json'}
-import measurements from '../../assets/animations/m33c.json' with {type:'json'}
+import measurements from '../../assets/animations/scale-pawn.json' with {type:'json'}
+import scale from '../../assets/scale.json' with {type:'json'}
+import revision from '../../assets/scale-f.json' with {type:'json'}
+import lap from '../../assets/characters/king/lap.json' with {type:'json'}
 import pawn from '../../assets/m33a.json' with {type:'json'}
 import { clip } from '../pawn/attack.ts'
 
@@ -37,13 +40,32 @@ for(const name of [boardDir,piecesDir]) assert.match(name, /^[a-z0-9][a-z0-9_-]{
 assert.equal(pawn.status,'approved')
 assert.deepEqual(clip,pawn.clip)
 const data = {}, manifest = {}
+for(const [path,sha] of Object.entries(revision.sha256))
+  assert.equal(hash(await readFile(new URL('../'+path,web))),sha,path)
+assert.equal(lap.status,'approved')
+assert.equal(lap.take,revision.kingTake)
+assert.equal(lap.scaleTake,scale.take)
+assert.equal(lap.percent,scale.percent.k)
+for(const [path,sha] of Object.entries(lap.sha256))
+  assert.equal(hash(await readFile(new URL('../artifacts/king-lap/'+lap.take+'/'+path,web))),sha,path)
+const lapPath='artifacts/scale-review/f-king3/lap.glb'
+const updates={'lap.glb':new URL('../'+lapPath,web)}
+const hashes={'lap.glb':revision.sha256[lapPath]}
+for(const name of ['rook','bishop','knight']){
+  const pin=JSON.parse(await readFile(new URL('../assets/characters/'+name+'/scale.json',web)))
+  assert.equal(pin.status,'approved')
+  assert.equal(pin.take,scale[name+'Take'])
+  const file=name==='knight'?'knight.glb':name+'-'+pin.take+'.glb'
+  updates[file]=new URL('../artifacts/scale-review/'+pin.take+'/'+name+'.glb',web)
+  hashes[file]=pin.sha256[name+'.glb']
+}
 const queenFile='fracture/queen.glb'
-const inputs={...sourceLock.inputs,[queenFile]:queen.sha256,'pawn.glb':pawn.sha256['pawn.glb'],
+const inputs={...sourceLock.inputs,...hashes,[queenFile]:queen.sha256,'pawn.glb':pawn.sha256['pawn.glb'],
   'fracture/chips.glb':pawn.sha256['fracture/chips.glb']}
 for(const [name,expected] of Object.entries(inputs)){
   const board = name==='board.glb'
   const dir=pawn.sha256[name] ? '../m33a/'+pawn.take : board?boardDir:piecesDir
-  const source = await readFile(new URL(name===queenFile?'../m33c/'+queen.take+'/queen.glb':dir+'/'+name, base))
+  const source = await readFile(updates[name] ?? new URL(name===queenFile?'../m33c/'+queen.take+'/queen.glb':dir+'/'+name, base))
   assert.equal(hash(source),expected,name)
   const bytes = board ? resizeBoard(source) : source
   const sha256 = hash(bytes)
@@ -51,7 +73,7 @@ for(const [name,expected] of Object.entries(inputs)){
     const { doc } = unpack(bytes)
     assert.ok(doc.images?.every(image => !image.uri) ?? true)
     if(board)assert.equal(sha256,lock.sha256['board70.glb'],'board70.glb')
-    if(board || pawn.sha256[name] || name===queenFile) {
+    if(board || updates[name] || pawn.sha256[name] || name===queenFile) {
       if(board)assert.ok(doc.nodes.some(n=>n.name==='Board64'))
       const { issues } = await validator.validateBytes(bytes)
       assert.equal(issues.numErrors + issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
@@ -77,7 +99,7 @@ await mkdir(out)
 await writeFile(new URL('board70.glb',out),Buffer.from(data['board.glb'],'base64'))
 const script = bundle.output.find(o=>o.type==='chunk')
 await writeFile(new URL('game.js',out),script.code)
-await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,...measurements,combat:combat.metadata,
+await writeFile(new URL('manifest.json',out),JSON.stringify({...manifest,...measurements,scale,kingTake:lap.take,combat:combat.metadata,
   pawn:{clip,sources,rate:48000}},null,2))
 await writeFile(new URL('combat.js',out),combat.script)
 await copyFile(new URL('game/index.html',web),new URL('m32.html',out))
