@@ -10,6 +10,9 @@ import queen from '../../assets/animations/m33c-queen.json' with { type: 'json' 
 import prior from '../../assets/m33b.json' with { type: 'json' }
 import pawn from '../../assets/m33a.json' with { type: 'json' }
 import m2 from '../../assets/animations/m2.json' with { type: 'json' }
+import review from '../../assets/scale-f.json' with {type:'json'}
+import lap from '../../assets/characters/king/lap.json' with {type:'json'}
+import scale from '../../assets/scale.json' with {type:'json'}
 
 export { lock, source }
 const base = new URL('../../artifacts/m31/', import.meta.url)
@@ -41,6 +44,37 @@ export async function verifyCombatInputs() {
   await verify(inputs, current.inputs)
 }
 
+export async function verifyReviewInputs(){
+  assert.equal(lap.status,'approved')
+  assert.equal(scale.status,'approved')
+  assert.equal(review.kingTake,lap.take)
+  assert.equal(lap.scaleTake,scale.take)
+  assert.equal(lap.percent,scale.percent.k)
+  await verify(new URL('../../',base),review.sha256)
+  await verify(new URL('../king-lap/'+lap.take+'/',base),lap.sha256)
+}
+
+// Keep the F candidate separate from the approved M3.3C–D package.
+export async function verifyReview(dir=workDir(review.take)){
+  await verifyReviewInputs()
+  await verify(dir,review.files)
+  const manifest=JSON.parse(await readFile(new URL('manifest.json',dir)))
+  assert.deepEqual(manifest.scale,scale)
+  assert.equal(manifest.kingTake,lap.take)
+  assert.deepEqual(manifest.pawn.clip,pawn.clip)
+  assert.equal(manifest['board.glb'].sha256,lock.sha256['board70.glb'])
+  for(const name of ['bishop','rook','knight']){
+    const file=new URL('../../assets/characters/'+name+'/scale.json',base)
+    const pin=JSON.parse(await readFile(file))
+    assert.equal(pin.status,'approved')
+    assert.equal(pin.take,scale[name+'Take'])
+    const asset=name+(name==='knight'?'':'-'+pin.take)+'.glb'
+    assert.equal(manifest[asset].sha256,pin.sha256[name+'.glb'])
+    await verify(new URL('../scale-review/'+pin.take+'/',base),{[name+'.glb']:manifest[asset].sha256})
+  }
+  return manifest
+}
+
 async function verifyGame(dir, release, boardHash) {
   await verify(dir, release.sha256)
   const { combat, ...manifest } = JSON.parse(await readFile(new URL('manifest.json', dir)))
@@ -67,7 +101,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const args = process.argv.slice(2)
   assert.ok([0, 1, 3].includes(args.length), 'game:check [lượt [bàn quân]]')
   const [take, board, pieces] = args
-  const dir = take ? workDir(take) : new URL(current.take + '/', base)
+  const dir = new URL(current.take + '/', base)
   const boardDir = board ? workDir(board) : new URL(source.board + '/', base)
   const piecesDir = pieces ? workDir(pieces) : new URL(source.pieces + '/', base)
   for (const [name, sha] of Object.entries(source.inputs)) {
@@ -101,5 +135,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     await verify(new URL('../m33a/'+pawn.take+'/',base),{[name]:pawn.sha256[name]})
   }
   assert.equal(current.sha256['combat.js'],game.sha256['combat.js'])
-  console.log(current.stage,take ?? current.take,'✓',new URL('index.html',dir).href)
+  console.log(current.stage,current.take,'✓',new URL('index.html',dir).href)
+  const candidate=workDir(take??review.take)
+  await verifyReview(candidate)
+  console.log(review.stage,take??review.take,review.status,'✓',new URL('index.html',candidate).href)
 }

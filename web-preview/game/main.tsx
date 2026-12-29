@@ -127,6 +127,7 @@ function Game() {
     let alive=true
     loadModels().then(result=>{
       if(alive){setModels(result); fallback(false); load(false)}
+      else result.dispose()
     },()=>{if(alive) failed()})
     return ()=>{alive=false}
   },[loading])

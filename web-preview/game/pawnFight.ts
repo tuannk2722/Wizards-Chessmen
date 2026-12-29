@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Targets } from './fracture.ts'
 import contact from '../../assets/animations/scale-pawn.json' with {type:'json'}
 import { attack,clip } from '../pawn/attack.ts'
-import type { loadPieces } from '../scripts/m31-pieces.ts'
+import type { loadPieces } from './scaledPieces.ts'
 import type { Transaction } from './match.ts'
 import type { Playback } from './duelAudio.ts'
 import { turn } from './duel.ts'
@@ -20,7 +20,7 @@ export function loadPawnFight(targets:Targets,pieces:Pieces){
   const template=pieces.create('p','w').children[0] as T.Mesh
   const xyz=template.geometry.attributes.position
   const points=Array.from({length:xyz.count},(_,i)=>
-    new T.Vector3().fromBufferAttribute(xyz,i).add(template.position).multiplyScalar(1000))
+    new T.Vector3().fromBufferAttribute(xyz,i).multiply(template.scale).add(template.position).multiplyScalar(1000))
   const height=Math.max(...points.map(p=>p.y))
   const sole=points.filter(p=>p.y<8)
   const strikes={p:attack(sole,height),q:attack(sole,contact.crown[1])}

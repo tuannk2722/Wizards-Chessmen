@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import validator from 'gltf-validator'
 import { hash, unpack } from './glb.mjs'
-import { source as sourceLock, lock, verifyCombatInputs, workDir } from './m31-lock.mjs'
-import { boardScale } from '../game/dimensions.ts'
+import { source as sourceLock, lock, verifyCombatInputs, verifyReviewInputs, workDir } from './m31-lock.mjs'
+import { boardScale, cell, knightScale } from '../game/dimensions.ts'
+import { dressKing } from './scale-pack.mjs'
 import { combatAssets } from './m32.mjs'
 import { stoneSounds } from './m33b-sound.mjs'
 import queen from '../../assets/animations/m33c-queen.json' with {type:'json'}
@@ -40,34 +41,34 @@ for(const name of [boardDir,piecesDir]) assert.match(name, /^[a-z0-9][a-z0-9_-]{
 assert.equal(pawn.status,'approved')
 assert.deepEqual(clip,pawn.clip)
 const data = {}, manifest = {}
-for(const [path,sha] of Object.entries(revision.sha256))
-  assert.equal(hash(await readFile(new URL('../'+path,web))),sha,path)
-assert.equal(lap.status,'approved')
-assert.equal(lap.take,revision.kingTake)
-assert.equal(lap.scaleTake,scale.take)
-assert.equal(lap.percent,scale.percent.k)
-for(const [path,sha] of Object.entries(lap.sha256))
-  assert.equal(hash(await readFile(new URL('../artifacts/king-lap/'+lap.take+'/'+path,web))),sha,path)
-const lapPath='artifacts/scale-review/f-king3/lap.glb'
+await verifyReviewInputs()
+assert.equal(scale.cellMm,cell*1000)
+const lapPath=Object.keys(revision.sha256).find(file=>file.endsWith('/lap.glb'))
+assert.ok(lapPath,'Thiếu bản xuất Vua r11')
 const updates={'lap.glb':new URL('../'+lapPath,web)}
 const hashes={'lap.glb':revision.sha256[lapPath]}
 for(const name of ['rook','bishop','knight']){
   const pin=JSON.parse(await readFile(new URL('../assets/characters/'+name+'/scale.json',web)))
   assert.equal(pin.status,'approved')
   assert.equal(pin.take,scale[name+'Take'])
+  if(name==='knight')assert.equal(pin.knightScale,knightScale)
   const file=name==='knight'?'knight.glb':name+'-'+pin.take+'.glb'
   updates[file]=new URL('../artifacts/scale-review/'+pin.take+'/'+name+'.glb',web)
   hashes[file]=pin.sha256[name+'.glb']
 }
 const queenFile='fracture/queen.glb'
-const inputs={...sourceLock.inputs,...hashes,[queenFile]:queen.sha256,'pawn.glb':pawn.sha256['pawn.glb'],
+const retained=Object.fromEntries(['board.glb','queen.glb','queen.json.gz','throne.glb']
+  .map(name=>[name,sourceLock.inputs[name]]))
+const king=await readFile(new URL(piecesDir+'/king.glb',base))
+assert.equal(hash(king),sourceLock.inputs['king.glb'])
+const inputs={...retained,...hashes,[queenFile]:queen.sha256,'pawn.glb':pawn.sha256['pawn.glb'],
   'fracture/chips.glb':pawn.sha256['fracture/chips.glb']}
 for(const [name,expected] of Object.entries(inputs)){
   const board = name==='board.glb'
   const dir=pawn.sha256[name] ? '../m33a/'+pawn.take : board?boardDir:piecesDir
   const source = await readFile(updates[name] ?? new URL(name===queenFile?'../m33c/'+queen.take+'/queen.glb':dir+'/'+name, base))
   assert.equal(hash(source),expected,name)
-  const bytes = board ? resizeBoard(source) : source
+  const bytes = board ? resizeBoard(source) : name==='lap.glb' ? dressKing(source,king) : source
   const sha256 = hash(bytes)
   if(name.endsWith('.glb')) {
     const { doc } = unpack(bytes)

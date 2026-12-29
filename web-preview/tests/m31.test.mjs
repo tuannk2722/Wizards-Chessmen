@@ -1,12 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess } from 'chess.js'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { BoxGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Texture, Vector3 } from 'three'
+import { disposeModels } from '../game/scaledPieces.ts'
 import { Match } from '../game/match.ts'
 import { perspectiveFit, presets, jumpFit } from '../game/view.ts'
 import { workDir } from '../scripts/m31-lock.mjs'
 import { center, squareAt, squares } from '../game/marks.ts'
 import { bounds, facing, planMotion } from '../game/motion.ts'
+
+test('Shared meshes, promoted clones and textures are released exactly once',()=>{
+  const map=new Texture()
+  const piece=new Mesh(new BoxGeometry(),new MeshStandardMaterial({map}))
+  const other=new Mesh(piece.geometry,piece.material.clone())
+  const resources=[map,piece.geometry,piece.material,other.material]
+  const calls=resources.map(()=>0)
+  resources.forEach((item,i)=>item.addEventListener('dispose',()=>calls[i]++))
+  disposeModels([piece,piece.clone(),other])
+  assert.deepEqual(calls,[1,1,1,1])
+})
 
 test('T-19 · Keep approved game outputs and inputs read-only',()=>{
   for (const name of ['r5','R5','r6b','R6B','measure70','BOARD','pieces','../r5','r6b.','r6b/final',

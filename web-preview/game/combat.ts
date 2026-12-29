@@ -10,7 +10,7 @@ import { closestContact, planDuel, travel, turn } from './duel.ts'
 import { duelAudio, type Playback } from './duelAudio.ts'
 import { halfBoard } from './dimensions.ts'
 import { mountedFactor as knightScale, queenFactor } from './scaledPieces.ts'
-import type { loadPieces } from '../scripts/m31-pieces.ts'
+import type { loadPieces } from './scaledPieces.ts'
 import type { Transaction } from './match.ts'
 import { createShot, type Visibility } from './shot.ts'
 
@@ -70,13 +70,18 @@ function makeDust() {
       m.material.opacity=.17*(1-t/.66)**2
     })
   }
-  return {dust,update}
+  function dispose(){
+    for(const m of sprites)m.material.dispose()
+    map.dispose()
+  }
+  return {dust,update,dispose}
 }
 
 export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,targets:Targets={}) {
   const knight=pieces.knight
   const {contact:far,near,delay,slides,cells}=metadata
-  if(!knight || cells.length!==16 || [far,near.straight,near.diagonal,...Object.values(metadata.options).flat()].some(c=>Math.abs(c.knightScale-knightScale)>1e-9))
+  if(!knight || cells.length!==16 || [far,near.straight,near.diagonal,...Object.values(metadata.options).flat()].some(c=>
+    !Number.isFinite(c.knightScale) || Math.abs(c.knightScale-knightScale)>1e-9))
     throw Error('Sai cụm Mã')
   async function bytes(name:string) {
     const file=metadata.files[name]
@@ -95,7 +100,7 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
   const prepared=new T.Group()
   stage.name='Queen × Knight'
   shards.name='Shards'
-  const {dust,update:particles}=makeDust()
+  const {dust,update:particles,dispose:disposeDust}=makeDust()
   const root=gltf.scene, chair=root.getObjectByName('ThroneMesh') as T.Mesh
   const clip=gltf.animations[0]
   if(!chair || clip?.tracks.length!==195)throw Error('Thiếu đòn Hậu')
@@ -298,8 +303,9 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
       const box=new T.Box3()
       for(const child of node.children){
         child.updateMatrix()
-        box.union(new T.Box3().setFromBufferAttribute((child as T.Mesh).geometry.attributes.position as T.BufferAttribute)
-          .applyMatrix4(child.matrix))
+        const geometry=(child as T.Mesh).geometry
+        if(!geometry.boundingBox)geometry.computeBoundingBox()
+        box.union(geometry.boundingBox!.clone().applyMatrix4(child.matrix))
       }
       const half=box.getSize(new V()).multiplyScalar(500)
       const mid=local(node.localToWorld(box.getCenter(new V())))
@@ -407,7 +413,15 @@ export async function loadCombat({metadata,data}:CombatData,pieces:Pieces,target
   }
   function dispose(){
     clear()
-    for(const part of pawnParts??[]){part.skin.dispose();part.cut.dispose()}
+    for(const part of [...parts,...(pawnParts??[])]){part.skin.dispose();part.cut.dispose()}
+    const skeletons=new Set<T.Skeleton>()
+    root.traverse(mesh=>{
+      if(mesh instanceof T.Mesh)mesh.geometry.dispose()
+      if(mesh instanceof T.SkinnedMesh)skeletons.add(mesh.skeleton)
+    })
+    for(const skeleton of skeletons)skeleton.dispose()
+    disposeDust()
+    fracture.dispose()
     core.map?.dispose()
     core.dispose()
     faded.dispose()

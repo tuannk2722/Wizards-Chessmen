@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { loadPieces as loadBase } from '../scripts/m31-pieces.ts'
+import { centered, freeze, jumpingKnight, singleMesh, stone } from '../scripts/m31-pieces.ts'
 import scale from '../../assets/scale.json' with {type:'json'}
-import { cell, knightScale } from './dimensions.ts'
+import { knightScale } from './dimensions.ts'
 
 export const queenFactor = scale.percent.q/100
 export const mountedFactor = knightScale*scale.percent.n/100
@@ -32,42 +32,98 @@ function layers(scene:T.Group, king:boolean) {
   })
 }
 
-export async function loadPieces(load:Parameters<typeof loadBase>[0]) {
-  const base=await loadBase(load)
-  const replacements=new Map<string,T.BufferGeometry[]>()
-  for(const [type,file] of [['k','lap'],['b','bishop-c4'],['r','rook-d4']]){
-    const {scene}=await new GLTFLoader().parseAsync(await load(file+'.glb'),'')
-    replacements.set(type,layers(scene,type==='k'))
+// R3F leaves external primitives to their owner. Both sides and promoted
+// pieces share buffers and textures, so dispose each only once on unload.
+export function disposeModels(roots:Iterable<T.Object3D>){
+  const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>()
+  const textures=new Set<T.Texture>(),skeletons=new Set<T.Skeleton>()
+  for(const root of roots)root.traverse(mesh=>{
+    if(!(mesh instanceof T.Mesh))return
+    geometries.add(mesh.geometry)
+    if(mesh instanceof T.SkinnedMesh)skeletons.add(mesh.skeleton)
+    for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])materials.add(m)
+  })
+  for(const m of materials){
+    for(const value of Object.values(m))if(value instanceof T.Texture)textures.add(value)
+    m.dispose()
+  }
+  for(const t of textures)t.dispose()
+  for(const g of geometries)g.dispose()
+  for(const s of skeletons)s.dispose()
+}
+
+type Reader=(name:string)=>Promise<ArrayBuffer>
+
+export async function loadPieces(load:Reader) {
+  const glb=async(name:string)=>new GLTFLoader().parseAsync(await load(name+'.glb'),'')
+  const pose=async()=>{
+    const stream=new Blob([await load('queen.json.gz')]).stream()
+    return T.AnimationClip.parse(await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).json())
   }
   const templates=new Map<string,T.Group>()
-  for(const [type,percent] of Object.entries(scale.percent)){
+  const rig:{knight:ReturnType<typeof jumpingKnight>}={knight:null}
+  const names={
+    p:'pawn',n:'knight',q:'queen',k:'lap',
+    b:'bishop-'+scale.bishopTake,r:'rook-'+scale.rookTake
+  }
+  async function prepare(type:keyof typeof names){
+    const name=names[type]
+    const asset=await glb(name)
+    const {scene}=asset
+    const carved=type==='b'||type==='r'
+    const palette:T.MeshStandardMaterial[]=carved?[]:await asset.parser.getDependencies('material')
+    let body:T.BufferGeometry, props:T.BufferGeometry|undefined
+    let chair:T.Mesh|undefined
+    if(type==='q'||type==='n'){
+      const mixer=new T.AnimationMixer(scene)
+      mixer.clipAction(type==='n'?asset.animations[0]:await pose()).play()
+      mixer.setTime(0)
+      if(type==='q'){
+        chair=singleMesh(await glb('throne'))
+        scene.getObjectByName('ThroneRoot')!.add(chair)
+      }else rig.knight=jumpingKnight(asset,mixer)
+      body=freeze(scene)
+      if(chair)chair.applyMatrix4(chair.parent!.matrixWorld)
+    }else if(type==='p')body=singleMesh(asset).geometry
+    else [body,props]=layers(scene,type==='k')
+
     for(const side of ['w','b']){
-      const group=base.create(type,side)
-      const replacement=replacements.get(type)
-      if(replacement){
-        const materials=group.children.map(o=>(o as T.Mesh).material as T.MeshStandardMaterial)
-        if(type==='k'){
-          materials[1].vertexColors=false
-          materials[1].color.multiply(new T.Color(0xeed9b1))
-        }
-        group.clear()
-        replacement.forEach((geometry,i)=>group.add(new T.Mesh(geometry,materials[i])))
-        const box=new T.Box3().setFromObject(group,true)
-        const middle=box.getCenter(new T.Vector3()).setY(box.min.y)
-        for(const mesh of group.children)mesh.position.sub(middle)
+      const group=new T.Group()
+      group.name=side+type
+      const material=carved?stone(side):palette.find(m=>m.name===(side==='w'?'Ivory':'Crimson'))
+      if(!material)throw Error('Thiếu vật liệu '+group.name)
+      const figure=new T.Mesh(body,material)
+      if(type==='n')figure.scale.setScalar(knightScale)
+      group.add(figure)
+      if(props||chair){
+        const surface=stone(side)
+        surface.vertexColors=false
+        surface.color.multiply(new T.Color(0xeed9b1))
+        const prop=chair?chair.clone():new T.Mesh(props,surface)
+        if(chair)surface.normalMap=(chair.material as T.MeshStandardMaterial).normalMap
+        prop.material=surface
+        group.add(prop)
       }
-      // The b7 loader already includes 0.87. Scale offsets and meshes
-      // together so K03 and the seated attack can reuse the same origin.
+      centered(group)
       for(const mesh of group.children){
-        mesh.position.multiplyScalar(percent/100)
-        mesh.scale.multiplyScalar(percent/100)
-        mesh.castShadow=mesh.receiveShadow=true
+        mesh.position.multiplyScalar(scale.percent[type]/100)
+        mesh.scale.multiplyScalar(scale.percent[type]/100)
       }
       group.updateMatrixWorld(true)
-      const box=new T.Box3().setFromObject(group,true)
-      if(Math.abs(box.min.y)>1e-6 || box.getSize(new T.Vector3()).x>cell)throw Error(group.name)
       templates.set(group.name,group)
     }
   }
-  return {knight:base.knight,create:(type:string,side:string)=>templates.get(side+type)!.clone()}
+  await Promise.all((Object.keys(names) as (keyof typeof names)[]).map(prepare))
+  function create(type:string,side:string){
+    const model=templates.get(side+type)
+    if(!model)throw Error('Sai loại hoặc phe quân cờ')
+    return model.clone()
+  }
+  const {knight}=rig
+  if(!knight)throw Error('Thiếu động tác nhảy K03')
+  const roots=[...templates.values(),knight.model]
+  function dispose(board:T.Object3D){
+    disposeModels([board,...roots])
+  }
+  return {knight,create,dispose}
 }

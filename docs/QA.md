@@ -1,6 +1,6 @@
 # Kiểm tra, bằng chứng và nghiệm thu
 
-Với [ván F](validation/scale-f.md), dùng `node web-preview/tests/scale-f.mjs` để kiểm gói chờ duyệt, đầu vào, hai phe và cú nhảy. Đo các lượt Chrome lần lượt khi lấy hiệu năng. Giữ riêng kết quả chuyển động, âm thanh, vật lý và kiểm bằng mắt. Các lệnh so byte M3.3C–D dưới đây dùng bản dựng từ `871046b`.
+Với [ván F](validation/scale-f.md), dùng `game:check` để kiểm các mốc đã khóa cùng f-r2 và `game:check -- <lượt>` để so chín tệp F dựng lại. Dùng `node web-preview/tests/scale-f.mjs` để kiểm gói chờ duyệt, đầu vào, lưới và ảnh vật liệu của Vua, hai phe và cú nhảy. Đo các lượt Chrome lần lượt khi lấy hiệu năng. Giữ riêng kết quả chuyển động, âm thanh, vật lý và kiểm bằng mắt. Các lệnh so byte M3.3C–D dưới đây dùng bản dựng từ `871046b`.
 
 Với [M3.3C–D](validation/m33cd.md), chạy [nhóm kiểm cặp](../README.md#m33cd). Kiểm SHA đầu vào, đo tiếp xúc từ GLB trong Blender, ghép và so mặt ngoài Hậu cùng ngai, kiểm 30 cặp từ thế hợp lệ và 4 cặp đã có đòn. Quay và đo hình riêng với phép đo thời gian thật. Kiểm lại hai chiều, rìa bàn, tạm dừng, tua nhanh, khôi phục và mất từng bộ mảnh. Chạy từng lượt Chrome riêng khi đo hiệu năng. Dùng `game:check -- <lượt>` để so chín tệp với r1. Giữ lệnh so byte M3.3B cho mã ở `3704e66`.
 

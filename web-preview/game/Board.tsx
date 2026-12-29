@@ -201,6 +201,7 @@ function Navigation({ select, marks, controls, group, failed, side, views, posit
     }
   },[gl,get,set,overhead,close,invalidate,size,controls,group,side,v,flight,duel])
   const map=useMemo(()=>marker('hover'),[])
+  useEffect(()=>()=>map.dispose(),[map])
   return <mesh ref={hover} visible={false} rotation-x={hor} renderOrder={4}>
     <planeGeometry args={[cell,cell]}/><meshBasicMaterial map={map} transparent depthWrite={false}/>
   </mesh>
@@ -213,6 +214,7 @@ function Markings({ marks, side }:Pick<Props,'marks'|'side'>) {
   })),[])
   const maps=useMemo(()=>new Map((['active','check','last','legal','capture'] as Mark[])
     .map(k=>[k,marker(k)])),[])
+  useEffect(()=>()=>{labels.forEach(({map})=>map.dispose());maps.forEach(map=>map.dispose())},[labels,maps])
   return <>
     {labels.map(({map,file,offset},i)=><sprite key={i} scale={.015*boardScale} position={file?[offset,.013*boardScale,edge]:[-edge,.013*boardScale,offset]}>
       <spriteMaterial map={map} depthWrite={false} transparent/>
@@ -248,6 +250,7 @@ function Scene(props:Props) {
   const fresh=useRef(true)
   const elapsed=useRef(0)
   const shadow=useMemo(()=>contactShadow(),[])
+  useEffect(()=>()=>shadow.dispose(),[shadow])
   const current=move?.before ?? position
   const men=current.men
   const contacts=useRef<T.Group>(null)

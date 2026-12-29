@@ -8,7 +8,7 @@ type Factory = (type: string, color: string) => T.Group
 
 // Freeze the evaluated F0 pose once, including corrective morphs, tangent
 // directions and handedness. Geometry and textures are shared across clones.
-function freeze(root: T.Group) {
+export function freeze(root: T.Group) {
   const layers: T.BufferGeometry[] = []
   const dir = new T.Vector4(), point = new T.Vector3()
   root.updateMatrixWorld(true)
@@ -47,7 +47,7 @@ function freeze(root: T.Group) {
   return mergeGeometries(layers)
 }
 
-function centered(group: T.Group) {
+export function centered(group: T.Group) {
   const bounds = new T.Box3().setFromObject(group, true)
   const middle = bounds.getCenter(new T.Vector3())
   const size = bounds.getSize(new T.Vector3())
@@ -61,7 +61,7 @@ function centered(group: T.Group) {
   return group
 }
 
-function singleMesh(gltf: GLTF) {
+export function singleMesh(gltf: GLTF) {
   const mesh = gltf.scene.children[0]
   if (!(mesh instanceof T.Mesh) || gltf.scene.children.length !== 1) throw Error('Sai lưới tĩnh')
   return mesh
@@ -69,7 +69,7 @@ function singleMesh(gltf: GLTF) {
 
 // Only one ply is presented at a time. Reuse one rig for all blocked jumps,
 // with the exact K01 rest pose on both sides of the transition.
-function jumpingKnight(gltf: GLTF, mixer:T.AnimationMixer) {
+export function jumpingKnight(gltf: GLTF, mixer:T.AnimationMixer) {
   const rest=mixer.clipAction(gltf.animations[0])
   const clip=T.AnimationClip.findByName(gltf.animations,'K03_Fence_Jump')?.clone()
   if (!clip) return null
@@ -175,7 +175,7 @@ export async function loadPieces(load: Reader): Promise<Pieces> {
   return {create,knight}
 }
 
-function stone(color: string) {
+export function stone(color: string) {
   // The same linear multiplier is embedded in all three M2 variants.
   return new T.MeshStandardMaterial({
     vertexColors: true, roughness: .72, side: T.DoubleSide,

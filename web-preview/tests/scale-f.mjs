@@ -5,32 +5,47 @@ import * as T from 'three'
 import {loadPieces} from '../game/scaledPieces.ts'
 import {bounds,planMotion} from '../game/motion.ts'
 import {Match} from '../game/match.ts'
-import {workDir} from '../scripts/m31-lock.mjs'
-import {hash} from '../scripts/glb.mjs'
+import {source as sourceLock,verifyReview,workDir} from '../scripts/m31-lock.mjs'
+import {hash,unpack} from '../scripts/glb.mjs'
 import scale from '../../assets/scale.json' with {type:'json'}
 import review from '../../assets/scale-f.json' with {type:'json'}
-import lap from '../../assets/characters/king/lap.json' with {type:'json'}
 
 const dir=workDir(process.argv[2]??review.take)
 const read=file=>readFile(new URL(file,dir))
-for(const [path,expected] of Object.entries(review.files))
-  assert.equal(hash(await read(path)),expected,path)
-for(const [path,expected] of Object.entries(review.sha256))
-  assert.equal(hash(await readFile(new URL('../../'+path,import.meta.url))),expected,path)
-for(const [path,expected] of Object.entries(lap.sha256))
-  assert.equal(hash(await readFile(new URL('../../artifacts/king-lap/'+lap.take+'/'+path,import.meta.url))),expected,path)
-
-const manifest=JSON.parse(await read('manifest.json'))
-assert.deepEqual(manifest.scale,scale)
-assert.equal(manifest.kingTake,lap.take)
+const manifest=await verifyReview(dir)
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({})
 const data=JSON.parse((await read('models.js')).toString().slice('window.models='.length,-1))
+const used=new Set()
 const pieces=await loadPieces(async file=>{
+  used.add(file)
   const bytes=Buffer.from(data[file],'base64')
   assert.equal(hash(bytes),manifest[file].sha256,file)
   return Uint8Array.from(bytes).buffer
 })
+const extra=['board.glb','move.f32','pawn.f32','fracture/chips.glb','fracture/queen.glb']
+assert.deepEqual(Object.keys(data).filter(k=>!k.endsWith('.sha256')).sort(),[...used,...extra].sort())
+for(const file of extra){
+  const bytes=Buffer.from(data[file],'base64')
+  assert.equal(hash(bytes),manifest[file].sha256,file)
+  if(file!=='board.glb')assert.equal(data[file+'.sha256'],manifest[file].sha256,file)
+}
+const king=unpack(Buffer.from(data['lap.glb'],'base64'))
+const raw=Object.keys(review.sha256).find(file=>file.endsWith('/lap.glb'))
+const source=unpack(await readFile(new URL('../../'+raw,import.meta.url)))
+assert.equal(king.doc.meshes.length,12)
+for(const key of ['scenes','nodes','meshes','accessors'])assert.deepEqual(king.doc[key],source.doc[key])
+for(const i of source.doc.bufferViews.keys())assert.ok(king.view(i).equals(source.view(i)))
+const original=await readFile(new URL('../../artifacts/m31/'+sourceLock.pieces+'/king.glb',import.meta.url))
+assert.equal(hash(original),sourceLock.inputs['king.glb'])
+const palette=unpack(original)
+for(const key of ['materials','textures','samplers'])assert.deepEqual(king.doc[key],palette.doc[key])
+assert.equal(king.doc.images.length,palette.doc.images.length)
+for(const [i,image] of palette.doc.images.entries()){
+  const copy=king.doc.images[i]
+  assert.deepEqual(copy,{...image,bufferView:source.doc.bufferViews.length+i})
+  assert.ok(king.view(copy.bufferView).equals(palette.view(image.bufferView)))
+}
 
 function measure(man){
   const box=new T.Box3(),v=new T.Vector3()
@@ -90,4 +105,5 @@ for(let f=0;f<=120;f++){
 }
 assert.ok(lowRadius<.035 && bottom>=-1e-7 && radius<.056 && top<.227)
 assert.ok(horizontal>.102)
+pieces.dispose(new T.Group())
 console.log(JSON.stringify({measurements,jump:{lowRadius,bottom,top,radius,horizontal,minF,maxF}},null,2))

@@ -5,11 +5,10 @@ import { Match } from '../game/match.ts'
 import { closestContact,encounter,isDuel,planDuel,travel } from '../game/duel.ts'
 import { facing,planMotion } from '../game/motion.ts'
 import { center,squares } from '../game/marks.ts'
-import contact from '../../assets/animations/m32.json' with {type:'json'}
-import headings from '../../assets/animations/m32-yaw.json' with {type:'json'}
-import near from '../../assets/animations/m32-near.json' with {type:'json'}
-import views from '../../assets/animations/m32-views.json' with {type:'json'}
+import headings from '../../assets/animations/scale-knight.json' with {type:'json'}
+import { mountedFactor } from '../game/scaledPieces.ts'
 import { slideTiming } from '../scripts/m2-sound.mjs'
+const contact=headings.far[0]
 
 test('M3.2 · Qxe5 is one legal transaction, then dxe5 removes the queen',()=>{
   const game=new Match(encounter)
@@ -67,11 +66,12 @@ test('T-13 · Aim in board space over legal ranks, files and diagonals of both c
 })
 
 test('ANIM-04 · Keep the actual heading wherever the measured contacts allow it',()=>{
-  for(const [kind,base] of Object.entries({far:contact,...near})){
-    const choices=[base,...headings[kind]]
+  for(const [kind,choices] of Object.entries(headings)){
+    assert.equal(choices.length,{far:8,straight:3,diagonal:8}[kind])
     for(const c of choices){
+      assert.ok(Math.abs(c.knightScale-mountedFactor)<1e-9)
       assert.ok(Math.abs(Math.hypot(...c.impactDir)-1)<1e-5)
-      const v=views[kind][c.knightYaw]
+      const v=c.visibility
       assert.equal(v.views.length,28)
       assert.equal(v.probes.length,5)
       // At -0.01 frames the edge is still moving, faster on the diagonal.
@@ -87,14 +87,14 @@ test('ANIM-04 · Keep the actual heading wherever the measured contacts allow it
     }
   }
   for(const [from,fen,expected] of [
-    ['b8','1qB3k1/8/8/3pN3/3PP3/8/8/6K1',114],
-    ['e6','6k1/8/4q3/3pN2K/3PP3/8/8/8',123],
-    ['f5','6k1/8/8/4Nq2/3PP3/8/8/6K1',270],
+    ['b8','1qB3k1/8/8/3pN3/3PP3/8/8/6K1',125],
+    ['e6','6k1/8/4q3/3pN2K/3PP3/8/8/8',125],
+    ['f5','6k1/8/8/4Nq2/3PP3/8/8/6K1',125],
     ['d6','6k1/8/3q4/3pN2K/3PP3/8/8/8',135],
   ]){
     const game=new Match(fen+' b - - 0 1')
     const plan=planDuel(game.commit(game.position,{from,to:'e5'}),contact.attackReach)
-    const options=[near[plan.kind]??contact,...headings[plan.kind]]
+    const options=headings[plan.kind]
     assert.equal(closestContact(options,plan.defending-plan.yaw).knightYaw,expected)
     if(from==='b8'){
       const bishop=plan.others.find(p=>p.man.square==='c8')

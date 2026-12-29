@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, OrthographicCamera, PerspectiveCamera, Vector3} from 'three'
 import {center} from '../game/marks.ts'
 import {createShot} from '../game/shot.ts'
-import views from '../../assets/animations/m32-views.json' with {type:'json'}
+import headings from '../../assets/animations/scale-knight.json' with {type:'json'}
+const straight=headings.straight.find(c=>c.knightYaw===123)
 
 function setup(pieces=[]) {
   const camera=new PerspectiveCamera(34,1.5,.01,4)
@@ -115,7 +116,7 @@ test('CAM-03 · Limit entry and return speed for close attacks and follow the wi
     config.camera.position.set(.1*side,y,-1)
     config.camera.lookAt(0,0,0)
     config.camera.updateMatrixWorld()
-    const visibility=views.straight[123]
+    const visibility=straight.visibility
     const shot=createShot({...config,approachTime:.4,impactTime:2.73,visibility})
     assert.equal(Math.sign(shot.angle),side)
     const last=config.camera.quaternion.clone()
@@ -130,7 +131,7 @@ test('CAM-03 · Limit entry and return speed for close attacks and follow the wi
   const config=setup([obstacle])
   config.obstructing.add(obstacle)
   config.windows=new Map([[obstacle,[3.9,4.2]]])
-  const shot=createShot({...config,visibility:views.straight[123]})
+  const shot=createShot({...config,visibility:straight.visibility})
   shot.update(3.6,8,true)
   assert.ok(obstacle.visible && !shot.shadow(obstacle))
   shot.update(4,8,true)

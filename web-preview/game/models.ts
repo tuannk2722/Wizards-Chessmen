@@ -70,6 +70,7 @@ export async function loadModels() {
     pawn.dispose()
     for(const target of Object.values(targets))target.dispose()
     stone.dispose()
+    pieces.dispose(gltf.scene)
   }
   return { board:gltf.scene, ...pieces, combat, pawn, stone, battle, dispose }
 }

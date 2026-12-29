@@ -11,16 +11,16 @@
     "assets/scale.json": "1b8bea41f21c11ed32ac764a77f15321ada942aa7885b3b1a7a6c9f0c66d5460",
     "assets/characters/king/lap.json": "3e8d789dcec4273f6dda118b92a3f0720eebb0346eca50902beb5813a0a48fe3"
   },
-  "take": "f-r1",
+  "take": "f-r2",
   "files": {
     "board70.glb": "5c6aaf6b69fe4f4fd8b8a6d77890d46f686e5a184deb6d15864486ae60b34d06",
     "chess.js-LICENSE.txt": "0b3a3c2b4432a26bb18f9d06f5bba4de015bcc980306b7db28b06025495e2186",
     "combat.js": "d173c5d753caf3399e0ea516facba26eba474b7cb6e57ad39409cfd4c3988cd4",
     "game.css": "3eb589698e71b4eb83543c2377ba22eec3a3f7a3a1fb1262671942caa03877c4",
-    "game.js": "b02a6ac4b3db75b8d39fcb3d9890a9ff0ad6defca2398da66912dadc399ac0f2",
+    "game.js": "9f7086421c9885fb2b73574b5f9c7ec333f8ac6e7fdfe539a8f85e55b42cffd4",
     "index.html": "5a3f970b305457571d062eb7dfafa6a62be761b276f8dc33da793a33181a3a00",
     "m32.html": "5a3f970b305457571d062eb7dfafa6a62be761b276f8dc33da793a33181a3a00",
-    "manifest.json": "9887b13e25a1136e5fc631a7b5d6506ba8539bd36e3892158ee25941e5952781",
-    "models.js": "880b50fc1c683cebaf2069feb39c773a4fbfb8cf37bd7ba4a838774eab88850e"
+    "manifest.json": "48da238d08f9839bbcfc7e6c597e2279f4a228168cf12f61724a88e5ab754327",
+    "models.js": "8f94e5cd7c0198318d0b974f5479a5362f061fc1408233853041f2324ad59ecb"
   }
 }
